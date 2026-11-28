@@ -8576,7 +8576,7 @@ Data required to construct a WHERE … NOT IN (…) clause.
 This filter restricts records based on a field’s absence in a collection of values.
 
 The filter supports both `NOT IN` and `!= ALL` operators for collection exclusion.
-Use `prefer_any=True` in `append_to_statement` to use the `ANY` operator.
+Use `prefer_any=True` in `append_to_statement` to use the `!= ALL` operator.
 
 - **Parameters**: - **field_name** (*Any*) – Name of the model attribute to filter on.
 - **values** (*Collection**[**T**]**|**None*) – Values for the `NOT IN` clause. If this is None or empty,
@@ -17583,6 +17583,16 @@ References: [https://github.com/litestar-org/advanced-alchemy/pull/824](https://
 
 ### Bugfixes
 
+- **read the StoredObject and FileObject backend key without a registry lookup**: `repr()` of [`StoredObject`](https://advanced-alchemy.litestar.dev/latest/reference/types.html#advanced_alchemy.types.StoredObject),
+[`storage_key`](https://advanced-alchemy.litestar.dev/latest/reference/types.html#advanced_alchemy.types.StoredObject), and
+`repr()`, equality, hashing and `to_dict()` of
+[`FileObject`](https://advanced-alchemy.litestar.dev/latest/reference/types.html#advanced_alchemy.types.FileObject) use the backend key the
+object was created with instead of looking the backend up in the storage
+registry. Alembic autogenerate can now render a `StoredObject` column, and
+columns, tables and file objects can be printed, when no backend is registered
+under that key.
+
+References: [https://github.com/litestar-org/advanced-alchemy/issues/881](https://github.com/litestar-org/advanced-alchemy/issues/881), [https://github.com/litestar-org/advanced-alchemy/pull/882](https://github.com/litestar-org/advanced-alchemy/pull/882)
 - **use DELETE … RETURNING for delete_where and delete_many**: [`delete_where()`](https://advanced-alchemy.litestar.dev/latest/reference/repository.html#advanced_alchemy.repository.SQLAlchemyAsyncRepository),
 [`delete_where()`](https://advanced-alchemy.litestar.dev/latest/reference/repository.html#advanced_alchemy.repository.SQLAlchemySyncRepository),
 [`delete_many()`](https://advanced-alchemy.litestar.dev/latest/reference/repository.html#advanced_alchemy.repository.SQLAlchemyAsyncRepository),
