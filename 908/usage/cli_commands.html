@@ -199,10 +199,7 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">API Reference</span></p>
 <ul>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/index.html">Overview</a><ul>
-<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/filterset.html">FilterSet</a></li>
-</ul>
-</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/index.html">Overview</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/base.html">Declarative Base</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/mixins/index.html">Mixins</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../reference/mixins/unique.html">Unique Key</a></li>
@@ -223,15 +220,27 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="../reference/config/types.html">Types</a></li>
 </ul>
 </li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/repository.html">Repositories</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/repository_memory.html">Memory Repositories</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/service.html">Services</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/service_conversion.html">Schema Conversion &amp; Pagination</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/service_composition.html">Service Composition</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/repository.html">Repositories</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/repository_query.html">Slug &amp; Query Repositories</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/repository_protocols.html">Protocols &amp; Helpers</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/repository_memory.html">Memory Repositories</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/service.html">Services</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/service_read.html">Read &amp; Query Services</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/service_conversion.html">Schema Conversion &amp; Pagination</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/service_composition.html">Service Composition</a></li>
+</ul>
+</li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/filters.html">Filters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/filterset.html">FilterSet</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/cursor_pagination.html">Cursor Pagination</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/operations.html">Bulk Operations</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/types.html">Custom Types</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/types.html">Custom Types</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/types_storage.html">Object Storage</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/types_security.html">Encryption &amp; Auth</a></li>
+</ul>
+</li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/routing.html">Replica Routing</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/cache.html">Caching</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/extensions/index.html">Framework Extensions</a><ul>
@@ -281,6 +290,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#handling-parallel-git-branches">Handling Parallel Git Branches</a></li>
 <li><a class="reference internal" href="#adopting-an-existing-database-or-exporting-data">Adopting an Existing Database or Exporting Data</a></li>
 <li><a class="reference internal" href="#exporting-large-tables-as-sharded-fixtures">Exporting Large Tables as Sharded Fixtures</a></li>
+<li><a class="reference internal" href="#interactive-database-shell">Interactive Database Shell</a></li>
 </ul>
 </div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/litestar-org/advanced-alchemy"
   data-type="github" data-user="litestar-org" data-repo="advanced-alchemy">
@@ -513,6 +523,16 @@ Reset Local Dev Tables</label><div class="sd-tab-content docutils" id="sd-tab-it
 </span></pre></div>
 </div>
 <p>Running the command again replaces every existing file for each exported table, including leftover shards from an earlier run. Load the files back with the helpers in <a class="reference internal" href="database_seeding.html"><span class="doc">Database Seeding</span></a>.</p>
+</section>
+<section id="interactive-database-shell">
+<h2>Interactive Database Shell<a class="headerlink" href="#interactive-database-shell" title="Link to this heading">#</a></h2>
+<p>Launch a Python REPL pre-loaded with your database helpers and mapped models:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">alchemy<span class="w"> </span>shell
+</span><span data-line="2">alchemy<span class="w"> </span>shell<span class="w"> </span>--bind-key<span class="w"> </span>analytics
+</span><span data-line="3">alchemy<span class="w"> </span>shell<span class="w"> </span>--plain
+</span></pre></div>
+</div>
+<p>The shell namespace exposes <code class="docutils literal notranslate"><span class="pre">config</span></code>, <code class="docutils literal notranslate"><span class="pre">engine</span></code>, <code class="docutils literal notranslate"><span class="pre">session_maker</span></code>, <code class="docutils literal notranslate"><span class="pre">get_session</span></code>, <code class="docutils literal notranslate"><span class="pre">select</span></code>, and every mapped model whose table belongs to the selected configuration’s metadata. When <code class="docutils literal notranslate"><span class="pre">IPython</span></code> is installed it starts automatically; pass <code class="docutils literal notranslate"><span class="pre">--plain</span></code> to use Python’s standard <code class="xref py py-class docutils literal notranslate"><span class="pre">code.InteractiveConsole</span></code> instead. Engine pools (including read/write routing pools) are disposed automatically when you exit.</p>
 <p>See <a class="reference internal" href="../reference/cli.html"><span class="doc">Command-Line Interface</span></a> for every command flag.</p>
 </section>
 </section>
