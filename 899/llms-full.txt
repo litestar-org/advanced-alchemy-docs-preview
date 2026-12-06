@@ -682,8 +682,6 @@ class SecretRecord(BigIntBase):
 
     api_token: Mapped[str] = mapped_column(EncryptedString())
     private_notes: Mapped[str] = mapped_column(EncryptedText())
-
-set_default_encryption_key(None)
 ```
 
 ```python
@@ -716,7 +714,7 @@ from advanced_alchemy.types import TOTPProvider, TOTPSecret, generate_totp_secre
 class MfaEnrollment(BigIntBase):
     __tablename__ = "mfa_enrollment"
 
-    seed: Mapped[str] = mapped_column(TOTPSecret(key="my-secret-key", issuer="ACME"))
+    seed: Mapped[str] = mapped_column(TOTPSecret(issuer="ACME"))
 
 provider = TOTPProvider(generate_totp_secret(), issuer="ACME")
 uri = provider.provisioning_uri(name="alice@example.com")
