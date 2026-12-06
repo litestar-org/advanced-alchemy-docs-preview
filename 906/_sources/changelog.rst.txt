@@ -5,6 +5,77 @@
 
 .. changelog:: 1.13.0
 
+    .. change:: add AuditColumnsIndexed mixin with indexed audit timestamps
+        :type: feature
+        :pr: 906
+        :issue: 382
+
+        Adds the opt-in :class:`~advanced_alchemy.mixins.AuditColumnsIndexed`
+        mixin subclassing ``AuditColumns`` with ``index=True`` on both
+        ``created_at`` and ``updated_at``, exported from
+        ``advanced_alchemy.mixins`` and ``advanced_alchemy.extensions.litestar.mixins``.
+
+    .. change:: add DuckDB native Vector type and distance comparators
+        :type: feature
+        :pr: 904
+
+        Compiles :class:`~advanced_alchemy.types.Vector` to native ``FLOAT[dim]``
+        arrays (or ``FLOAT[]`` lists when ``dim`` is omitted) on DuckDB and maps
+        ``cosine_distance``, ``l2_distance``, and ``max_inner_product`` to
+        DuckDB's native ``array_*`` and ``list_*`` vector distance functions.
+
+    .. change:: optimize filter, upsert, and listener hot paths and simplify internals
+        :type: misc
+        :pr: 903
+
+        Uses weak-keyed caches for ``StoredObject`` mapper inspection and ``FilterSet``
+        path/hook resolution, streamlines multi-filter and upsert fallback hot paths,
+        removes redundant commits inside managed transactions in ``SQLAlchemyStore``,
+        and removes dead mock-repository helpers.
+
+    .. change:: harden cache invalidation, framework lifecycles, and 1.x deprecation shims
+        :type: bugfix
+        :pr: 902
+
+        Queues repository cache invalidation before ``auto_commit`` flush/commit using
+        the resolved primary key, fixes ``PasswordHash`` so ``HashedPassword`` and
+        ``verify_and_update`` hashes are not double-hashed, aligns ``NO_VALUE`` with
+        ``dogpile.cache``, fixes Litestar engine disposal and prefixed ``FilterSet``
+        dependency keys, guarantees FastAPI session cleanup and ``ServiceGroup``
+        config forwarding, prevents multi-config state/context key collisions in
+        Starlette and Sanic, strips ``class_`` in both sync and async routing session
+        makers, emits deprecation warnings for legacy ``RoutingConfig`` fields and
+        ``SentinelKwargs``, and hardens CLI config resolution.
+
+    .. change:: store real SQLAlchemy session on Sanic request.ctx
+        :type: bugfix
+        :pr: 901
+        :issue: 887
+
+        Stores a real ``AsyncSession`` or ``Session`` instance on ``request.ctx``
+        instead of the session context manager so Sanic request handlers, middleware,
+        and dependency injection share the same session.
+
+    .. change:: let ExistsFilter propagate clause construction errors
+        :type: bugfix
+        :pr: 900
+        :issue: 888
+
+        Removes the broad exception fallback in :meth:`~advanced_alchemy.filters.ExistsFilter.get_exists_clause`
+        so invalid models or subquery construction errors propagate like ``NotExistsFilter``.
+
+    .. change:: redact encryption keys in repr, add lazy key resolution, and make vault mounting thread-safe
+        :type: bugfix
+        :pr: 899
+
+        Omits encryption keys from ``EncryptedString``, ``EncryptedText``, and
+        ``TOTPSecret`` ``repr()`` output so secrets never appear in Alembic migrations
+        or logs, adds lazy key resolution via ``set_default_encryption_key()``,
+        ``SQLAlchemy*Config(encryption_key=...)``, and ``ADVANCED_ALCHEMY_ENCRYPTION_KEY``
+        (requiring a configured key for ``TOTPSecret``), guards vault mounting and
+        backend operations with a lock, and disables statement caching for dynamic
+        server-side ``PGCryptoBackend`` keys.
+
     .. change:: convert repository results to dataclasses in to_schema
         :type: feature
         :pr: 886
@@ -22,6 +93,7 @@
         :type: bugfix
         :pr: 885
         :issue: 872
+        :breaking:
 
         Non-integrity SQLAlchemy :class:`~sqlalchemy.exc.StatementError` subclasses
         (``OperationalError``, ``ProgrammingError``, ``DataError``,
@@ -170,10 +242,10 @@
         Litestar and FastAPI providers stay valid. Also rejects boolean cursor
         values for numeric columns, pages by boolean columns, orders ``Enum`` columns
         by their stored value in
-        :meth:`~advanced_alchemy.filters.CursorFilter.paginate_items`, deduplicates
-        repeated key names in :func:`~advanced_alchemy.filters.normalize_cursor_keys`
-        errors, and adds a core-only CI import check. With contributions from
-        `Pavel Kirilin <https://github.com/s3rius>`_.
+        :meth:`~advanced_alchemy.filters.CursorFilter.paginate_items`, and
+        deduplicates repeated key names in
+        :func:`~advanced_alchemy.filters.normalize_cursor_keys` errors. With
+        contributions from `Pavel Kirilin <https://github.com/s3rius>`_.
 
     .. change:: support OpenTelemetry through late-bound engine factories
         :type: feature
@@ -334,9 +406,10 @@
         :pr: 774
         :issue: 492
 
-        Conditionally imports ``alembic_postgresql_enum`` in generated Alembic
-        sync and asyncio ``env.py`` templates when installed and adds the
-        ``postgresql`` optional extra. Upgrade note: newly generated migrations
+        Conditionally imports ``alembic_postgresql_enum`` in ``AlembicCommandConfig``
+        and generated Alembic sync and asyncio ``env.py`` templates when installed,
+        and includes ``alembic-postgresql-enum`` in the ``asyncpg``, ``psycopg``,
+        and ``psycopg2`` extras. Upgrade note: newly generated migrations
         automatically detect PostgreSQL enum changes whenever
         ``alembic-postgresql-enum`` is present in the environment.
 
@@ -366,14 +439,13 @@
         :pr: 789
 
         Adds an optional ``BcryptHasher`` backend for ``PasswordHash`` backed by
-        ``bcrypt``.
+        ``bcrypt`` (installable via ``advanced-alchemy[bcrypt]``).
 
     .. change:: add Python 3.15 support
         :type: feature
         :pr: 818
 
-        Adds Python 3.15 classifier metadata, dependency lock updates, and CI
-        matrix coverage.
+        Adds Python 3.15 support.
 
     .. change:: harden SQLAlchemyDTO reflection and clause-element defaults
         :type: bugfix
@@ -383,7 +455,7 @@
         Updates ``SQLAlchemyDTO`` reflection to skip excluded or un-included
         foreign relationships and unreflectable descriptors while preserving
         self-referential nested filtering, and handles SQL clause-element defaults
-        such as ``func.now()`` and ``null()`` in ``_detect_defaults``.
+        such as ``func.now()`` and ``null()``.
 
     .. change:: classify Cloud Spanner and CockroachDB integrity errors and decouple exception wrapping
         :type: bugfix
@@ -393,8 +465,8 @@
         Classifies Cloud Spanner ``orig.__cause__`` exceptions and constraint
         messages alongside ``"cockroachdb"`` dialect regex aliases, decouples
         ``wrap_sqlalchemy_exception`` classification from ``error_messages``, and
-        passes bound dialect names from ``UniqueMixin._prevent_autoflush`` and
-        repository ``check_health``.
+        passes bound dialect names from ``UniqueMixin`` and repository
+        ``check_health``.
 
     .. change:: align ORA_JSONB and loader option checks with SQLAlchemy 2.1
         :type: bugfix
@@ -430,7 +502,8 @@
 
         Compiles ``GUID(binary=False)`` to ``CHAR(32)`` on Oracle, exports
         ``PGCryptoBackend`` from ``advanced_alchemy.types``, registers ``Vector``
-        in Alembic migration templates, and simplifies ``SentinelMixin._sentinel``.
+        in Alembic migration templates, and simplifies ``SentinelMixin`` sentinel
+        column registration.
         Upgrade note: existing Oracle schemas using ``GUID(binary=False)``
         previously received ``RAW(16)``; switch to ``GUID(binary=True)`` if the
         existing column is ``RAW(16)``.
@@ -454,6 +527,7 @@
 
     .. change:: align filter class names on the ``*Filter`` convention
         :type: misc
+        :pr: 852
 
         :class:`~advanced_alchemy.filters.LimitOffsetFilter`,
         :class:`~advanced_alchemy.filters.OrderByFilter`,
@@ -490,7 +564,7 @@
 
     .. change:: configure field filtering and sorting
         :type: feature
-        :pr: 844
+        :pr: 639 844
 
         ``filter_fields`` and ``sort_fields`` configure model-aware query filters
         and repeatable ``orderBy`` parameters in Litestar and FastAPI. Filters can
