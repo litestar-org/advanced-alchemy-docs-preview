@@ -9,7 +9,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link media="print" rel="stylesheet" type="text/css" href="../../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=9db1225a" />
     <link rel="stylesheet" type="text/css" href="../../_static/syntax-highlighting.css?v=64e51511" />
@@ -24,7 +24,7 @@
 </style>
     
   <meta property="og:type" content="website"/><meta property="og:title" content="Repositories"/>
-  <meta property="og:image" content="https://docs.advanced-alchemy.litestar.dev/latest/_static/og-social-dark.png"/>
+  <meta property="og:image" content="https://advanced-alchemy.litestar.dev/latest/_static/og-social-dark.png"/>
     <meta name="twitter:card" content="summary"/>
   </head>
 <body><div class="sy-head">
@@ -163,12 +163,16 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Repositories</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="basics.html">Repository Basics</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="filtering.html">Filtering and Pagination</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="filtersets.html">Declarative Filters</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="cursor_pagination.html">Cursor Pagination</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="advanced.html">Advanced Repository</a></li>
 </ul>
 </li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../services.html">Services</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../service_composition.html">Service Composition</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../routing.html">Read/Write Routing</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../caching.html">Caching</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../opentelemetry.html">OpenTelemetry</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../cli.html">CLI &amp; Migrations</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../cli_commands.html">Command Workflows</a></li>
 </ul>
@@ -195,7 +199,10 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">API Reference</span></p>
 <ul>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/index.html">Overview</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/index.html">Overview</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/filterset.html">FilterSet</a></li>
+</ul>
+</li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/base.html">Declarative Base</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/mixins/index.html">Mixins</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/mixins/unique.html">Unique Key</a></li>
@@ -219,7 +226,10 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/repository.html">Repositories</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/repository_memory.html">Memory Repositories</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/service.html">Services</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/service_conversion.html">Schema Conversion &amp; Pagination</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/service_composition.html">Service Composition</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/filters.html">Filters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/cursor_pagination.html">Cursor Pagination</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/operations.html">Bulk Operations</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/types.html">Custom Types</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/routing.html">Replica Routing</a></li>
@@ -246,6 +256,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/cli.html">CLI Commands</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/exceptions.html">Exceptions</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/fixtures.html">Fixtures</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/utils.html">Utilities</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Contributing</span></p>
@@ -353,14 +364,13 @@ data-aria-dark="Switch to auto color mode">
 </div><article class="yue" role="main">
           <section id="repositories">
 <h1>Repositories<a class="headerlink" href="#repositories" title="Link to this heading">#</a></h1>
-<p>Without a repository, every web route ends up repeating the same SQLAlchemy query code: building a <code class="docutils literal notranslate"><span class="pre">select()</span></code>, adding <code class="docutils literal notranslate"><span class="pre">where()</span></code> clauses, counting total rows for pagination, and handling <code class="docutils literal notranslate"><span class="pre">NoResultFound</span></code> errors.</p>
-<p>A <strong>Repository</strong> wraps one table model and gives you ready-made, type-checked methods—<code class="docutils literal notranslate"><span class="pre">add</span></code>, <code class="docutils literal notranslate"><span class="pre">get</span></code>, <code class="docutils literal notranslate"><span class="pre">get_many</span></code>, <code class="docutils literal notranslate"><span class="pre">get_many_and_count</span></code>, <code class="docutils literal notranslate"><span class="pre">upsert_many</span></code>, and <code class="docutils literal notranslate"><span class="pre">delete</span></code>—so your routes read like plain English.</p>
+<p>A <strong>Repository</strong> binds to a single SQLAlchemy model and provides typed synchronous or asynchronous methods (<code class="docutils literal notranslate"><span class="pre">add</span></code>, <code class="docutils literal notranslate"><span class="pre">get</span></code>, <code class="docutils literal notranslate"><span class="pre">get_many</span></code>, <code class="docutils literal notranslate"><span class="pre">get_many_and_count</span></code>, <code class="docutils literal notranslate"><span class="pre">upsert_many</span></code>, <code class="docutils literal notranslate"><span class="pre">delete</span></code>) for CRUD, filtering, pagination, and dialect-translated error handling.</p>
 <div class="aa-diagram docutils container">
 <img alt="How a repository connects your code and filters to your SQL database" class="aa-diagram-light" src="../../_images/repository-flow-light.svg" />
 <img alt="How a repository connects your code and filters to your SQL database" class="aa-diagram-dark" src="../../_images/repository-flow-dark.svg" />
 </div>
 <div class="sd-container-fluid sd-sphinx-override sd-mb-4 sd-p-0 docutils">
-<div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-1 sd-row-cols-md-3 sd-row-cols-lg-3 sd-g-3 sd-g-xs-3 sd-g-sm-3 sd-g-md-3 sd-g-lg-3 docutils">
+<div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-1 sd-row-cols-md-2 sd-row-cols-lg-2 sd-g-3 sd-g-xs-3 sd-g-sm-3 sd-g-md-3 sd-g-lg-3 docutils">
 <div class="sd-col sd-d-flex-row docutils">
 <div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
 <div class="sd-card-body docutils">
@@ -378,6 +388,15 @@ data-aria-dark="Switch to auto color mode">
 <p class="sd-card-text">Search text, filter by IDs or dates, and return paginated results with total counts.</p>
 </div>
 <a class="sd-stretched-link sd-hide-link-text reference internal" href="filtering.html"><span class="doc">Filtering and Pagination</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+<svg version="1.1" width="1.0em" height="1.0em" class="sd-octicon sd-octicon-arrow-right" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.22 2.97a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l2.97-2.97H3.75a.75.75 0 0 1 0-1.5h7.44L8.22 4.03a.75.75 0 0 1 0-1.06Z"></path></svg> Cursor Pagination</div>
+<p class="sd-card-text">Page large or changing tables by position, with signed tokens and stable ordering.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="cursor_pagination.html"><span class="doc">Cursor Pagination</span></a></div>
 </div>
 <div class="sd-col sd-d-flex-row docutils">
 <div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
@@ -449,7 +468,7 @@ data-aria-dark="Switch to auto color mode">
       <script>let toggleHintHide = 'Click to hide';</script>
       <script>let toggleOpenOnPrint = 'true';</script>
       <script src="../../_static/togglebutton.js?v=b8b12719"></script>
-      <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
       <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
       <script src="../../_static/shibuya.js?v=50760d75"></script></body>
 </html>

@@ -9,7 +9,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
     <link media="print" rel="stylesheet" type="text/css" href="../../../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=9db1225a" />
     <link rel="stylesheet" type="text/css" href="../../../_static/syntax-highlighting.css?v=64e51511" />
@@ -24,7 +24,7 @@
 </style>
     
   <meta property="og:type" content="website"/><meta property="og:title" content="advanced_alchemy.alembic.commands"/>
-  <meta property="og:image" content="https://docs.advanced-alchemy.litestar.dev/latest/_static/og-social-dark.png"/>
+  <meta property="og:image" content="https://advanced-alchemy.litestar.dev/latest/_static/og-social-dark.png"/>
     <meta name="twitter:card" content="summary"/>
   </head>
 <body><div class="sy-head">
@@ -163,12 +163,16 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../../usage/repositories/index.html">Repositories</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../../usage/repositories/basics.html">Repository Basics</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../../usage/repositories/filtering.html">Filtering and Pagination</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../../usage/repositories/filtersets.html">Declarative Filters</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../../usage/repositories/cursor_pagination.html">Cursor Pagination</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../../usage/repositories/advanced.html">Advanced Repository</a></li>
 </ul>
 </li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../../usage/services.html">Services</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../usage/service_composition.html">Service Composition</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../../usage/routing.html">Read/Write Routing</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../../usage/caching.html">Caching</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../usage/opentelemetry.html">OpenTelemetry</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../../usage/cli.html">CLI &amp; Migrations</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../../usage/cli_commands.html">Command Workflows</a></li>
 </ul>
@@ -195,7 +199,10 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">API Reference</span></p>
 <ul>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../../../reference/index.html">Overview</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../reference/index.html">Overview</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../../reference/filterset.html">FilterSet</a></li>
+</ul>
+</li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../../reference/base.html">Declarative Base</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../../reference/mixins/index.html">Mixins</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../../reference/mixins/unique.html">Unique Key</a></li>
@@ -219,7 +226,10 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../../reference/repository.html">Repositories</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../../reference/repository_memory.html">Memory Repositories</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../../reference/service.html">Services</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../reference/service_conversion.html">Schema Conversion &amp; Pagination</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../reference/service_composition.html">Service Composition</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../../reference/filters.html">Filters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../reference/cursor_pagination.html">Cursor Pagination</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../../reference/operations.html">Bulk Operations</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../../reference/types.html">Custom Types</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../../reference/routing.html">Replica Routing</a></li>
@@ -246,6 +256,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../../reference/cli.html">CLI Commands</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../../reference/exceptions.html">Exceptions</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../reference/fixtures.html">Fixtures</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../../reference/utils.html">Utilities</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Contributing</span></p>
@@ -349,18 +360,18 @@ data-aria-dark="Switch to auto color mode">
 <div class="viewcode-block" id="AlembicSpannerImpl">
 <a class="viewcode-back" href="../../../reference/alembic/commands.html#advanced_alchemy.alembic.commands.AlembicSpannerImpl">[docs]</a>
 </span><span data-line="28"><span class="k">class</span><span class="w"> </span><span class="nc">AlembicSpannerImpl</span><span class="p">(</span><span class="n">DefaultImpl</span><span class="p">):</span>
-</span><span data-line="29"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Alembic implementation for Spanner.&quot;&quot;&quot;</span>
+</span><span data-line="29"><span class="w">    </span><span class="sd">"""Alembic implementation for Spanner."""</span>
 </span><span data-line="30">
-</span><span data-line="31">    <span class="n">__dialect__</span> <span class="o">=</span> <span class="s2">&quot;spanner+spanner&quot;</span></div>
+</span><span data-line="31">    <span class="n">__dialect__</span> <span class="o">=</span> <span class="s2">"spanner+spanner"</span></div>
 
 </span><span data-line="32">
 </span><span data-line="33">
 <div class="viewcode-block" id="AlembicDuckDBImpl">
 <a class="viewcode-back" href="../../../reference/alembic/commands.html#advanced_alchemy.alembic.commands.AlembicDuckDBImpl">[docs]</a>
 </span><span data-line="34"><span class="k">class</span><span class="w"> </span><span class="nc">AlembicDuckDBImpl</span><span class="p">(</span><span class="n">DefaultImpl</span><span class="p">):</span>
-</span><span data-line="35"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Alembic implementation for DuckDB.&quot;&quot;&quot;</span>
+</span><span data-line="35"><span class="w">    </span><span class="sd">"""Alembic implementation for DuckDB."""</span>
 </span><span data-line="36">
-</span><span data-line="37">    <span class="n">__dialect__</span> <span class="o">=</span> <span class="s2">&quot;duckdb&quot;</span></div>
+</span><span data-line="37">    <span class="n">__dialect__</span> <span class="o">=</span> <span class="s2">"duckdb"</span></div>
 
 </span><span data-line="38">
 </span><span data-line="39">
@@ -369,24 +380,24 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="40"><span class="k">class</span><span class="w"> </span><span class="nc">AlembicCommandConfig</span><span class="p">(</span><span class="n">_AlembicCommandConfig</span><span class="p">):</span>
 </span><span data-line="41">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
 </span><span data-line="42">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="43">        <span class="n">engine</span><span class="p">:</span> <span class="s2">&quot;Engine | AsyncEngine&quot;</span><span class="p">,</span>
+</span><span data-line="43">        <span class="n">engine</span><span class="p">:</span> <span class="s2">"Engine | AsyncEngine"</span><span class="p">,</span>
 </span><span data-line="44">        <span class="n">version_table_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="45">        <span class="n">bind_key</span><span class="p">:</span> <span class="s2">&quot;str | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="46">        <span class="n">file_</span><span class="p">:</span> <span class="s2">&quot;str | os.PathLike[str] | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="47">        <span class="n">toml_file</span><span class="p">:</span> <span class="s2">&quot;str | os.PathLike[str] | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="48">        <span class="n">ini_section</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;alembic&quot;</span><span class="p">,</span>
-</span><span data-line="49">        <span class="n">output_buffer</span><span class="p">:</span> <span class="s2">&quot;TextIO | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="50">        <span class="n">stdout</span><span class="p">:</span> <span class="s2">&quot;TextIO&quot;</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="p">,</span>
-</span><span data-line="51">        <span class="n">cmd_opts</span><span class="p">:</span> <span class="s2">&quot;Namespace | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="52">        <span class="n">config_args</span><span class="p">:</span> <span class="s2">&quot;Mapping[str, Any] | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="53">        <span class="n">attributes</span><span class="p">:</span> <span class="s2">&quot;dict[str, Any] | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="54">        <span class="n">template_directory</span><span class="p">:</span> <span class="s2">&quot;Path | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="55">        <span class="n">version_table_schema</span><span class="p">:</span> <span class="s2">&quot;str | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="45">        <span class="n">bind_key</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="46">        <span class="n">file_</span><span class="p">:</span> <span class="s2">"str | os.PathLike[str] | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="47">        <span class="n">toml_file</span><span class="p">:</span> <span class="s2">"str | os.PathLike[str] | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="48">        <span class="n">ini_section</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"alembic"</span><span class="p">,</span>
+</span><span data-line="49">        <span class="n">output_buffer</span><span class="p">:</span> <span class="s2">"TextIO | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="50">        <span class="n">stdout</span><span class="p">:</span> <span class="s2">"TextIO"</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="p">,</span>
+</span><span data-line="51">        <span class="n">cmd_opts</span><span class="p">:</span> <span class="s2">"Namespace | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="52">        <span class="n">config_args</span><span class="p">:</span> <span class="s2">"Mapping[str, Any] | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="53">        <span class="n">attributes</span><span class="p">:</span> <span class="s2">"dict[str, Any] | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="54">        <span class="n">template_directory</span><span class="p">:</span> <span class="s2">"Path | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="55">        <span class="n">version_table_schema</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span data-line="56">        <span class="n">render_as_batch</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 </span><span data-line="57">        <span class="n">compare_type</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="58">        <span class="n">user_module_prefix</span><span class="p">:</span> <span class="s2">&quot;str | None&quot;</span> <span class="o">=</span> <span class="s2">&quot;sa.&quot;</span><span class="p">,</span>
+</span><span data-line="58">        <span class="n">user_module_prefix</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="s2">"sa."</span><span class="p">,</span>
 </span><span data-line="59">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="60"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize the AlembicCommandConfig.</span>
+</span><span data-line="60"><span class="w">        </span><span class="sd">"""Initialize the AlembicCommandConfig.</span>
 </span><span data-line="61">
 </span><span data-line="62"><span class="sd">        Args:</span>
 </span><span data-line="63"><span class="sd">            engine (sqlalchemy.engine.Engine | sqlalchemy.ext.asyncio.AsyncEngine): The SQLAlchemy engine instance.</span>
@@ -405,41 +416,41 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="76"><span class="sd">            render_as_batch (bool): Whether to render migrations as batch.</span>
 </span><span data-line="77"><span class="sd">            compare_type (bool): Whether to compare types during migrations.</span>
 </span><span data-line="78"><span class="sd">            user_module_prefix (str | None): The prefix for user modules.</span>
-</span><span data-line="79"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="79"><span class="sd">        """</span>
 </span><span data-line="80">        <span class="bp">self</span><span class="o">.</span><span class="n">template_directory</span> <span class="o">=</span> <span class="n">template_directory</span>
 </span><span data-line="81">        <span class="bp">self</span><span class="o">.</span><span class="n">bind_key</span> <span class="o">=</span> <span class="n">bind_key</span>
 </span><span data-line="82">        <span class="bp">self</span><span class="o">.</span><span class="n">version_table_name</span> <span class="o">=</span> <span class="n">version_table_name</span>
-</span><span data-line="83">        <span class="bp">self</span><span class="o">.</span><span class="n">version_table_pk</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">dialect</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s2">&quot;spanner+spanner&quot;</span>
+</span><span data-line="83">        <span class="bp">self</span><span class="o">.</span><span class="n">version_table_pk</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">dialect</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s2">"spanner+spanner"</span>
 </span><span data-line="84">        <span class="bp">self</span><span class="o">.</span><span class="n">version_table_schema</span> <span class="o">=</span> <span class="n">version_table_schema</span>
 </span><span data-line="85">        <span class="bp">self</span><span class="o">.</span><span class="n">render_as_batch</span> <span class="o">=</span> <span class="n">render_as_batch</span>
 </span><span data-line="86">        <span class="bp">self</span><span class="o">.</span><span class="n">user_module_prefix</span> <span class="o">=</span> <span class="n">user_module_prefix</span>
 </span><span data-line="87">        <span class="bp">self</span><span class="o">.</span><span class="n">compare_type</span> <span class="o">=</span> <span class="n">compare_type</span>
 </span><span data-line="88">        <span class="bp">self</span><span class="o">.</span><span class="n">engine</span> <span class="o">=</span> <span class="n">engine</span>
 </span><span data-line="89">        <span class="bp">self</span><span class="o">.</span><span class="n">db_url</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">url</span><span class="o">.</span><span class="n">render_as_string</span><span class="p">(</span><span class="n">hide_password</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-</span><span data-line="90">        <span class="k">if</span> <span class="n">engine</span><span class="o">.</span><span class="n">dialect</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;postgresql&quot;</span><span class="p">:</span>
+</span><span data-line="90">        <span class="k">if</span> <span class="n">engine</span><span class="o">.</span><span class="n">dialect</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"postgresql"</span><span class="p">:</span>
 </span><span data-line="91">            <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">ModuleNotFoundError</span><span class="p">):</span>
-</span><span data-line="92">                <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="s2">&quot;alembic_postgresql_enum&quot;</span><span class="p">)</span>
+</span><span data-line="92">                <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="s2">"alembic_postgresql_enum"</span><span class="p">)</span>
 </span><span data-line="93">
 </span><span data-line="94">        <span class="n">_config_args</span> <span class="o">=</span> <span class="p">{}</span> <span class="k">if</span> <span class="n">config_args</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">dict</span><span class="p">(</span><span class="n">config_args</span><span class="p">)</span>
 </span><span data-line="95">
 </span><span data-line="96">        <span class="n">super_init_kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="97">            <span class="s2">&quot;file_&quot;</span><span class="p">:</span> <span class="n">file_</span><span class="p">,</span>
-</span><span data-line="98">            <span class="s2">&quot;ini_section&quot;</span><span class="p">:</span> <span class="n">ini_section</span><span class="p">,</span>
-</span><span data-line="99">            <span class="s2">&quot;output_buffer&quot;</span><span class="p">:</span> <span class="n">output_buffer</span><span class="p">,</span>
-</span><span data-line="100">            <span class="s2">&quot;stdout&quot;</span><span class="p">:</span> <span class="n">stdout</span><span class="p">,</span>
-</span><span data-line="101">            <span class="s2">&quot;cmd_opts&quot;</span><span class="p">:</span> <span class="n">cmd_opts</span><span class="p">,</span>
-</span><span data-line="102">            <span class="s2">&quot;config_args&quot;</span><span class="p">:</span> <span class="n">_config_args</span><span class="p">,</span>
-</span><span data-line="103">            <span class="s2">&quot;attributes&quot;</span><span class="p">:</span> <span class="n">attributes</span><span class="p">,</span>
+</span><span data-line="97">            <span class="s2">"file_"</span><span class="p">:</span> <span class="n">file_</span><span class="p">,</span>
+</span><span data-line="98">            <span class="s2">"ini_section"</span><span class="p">:</span> <span class="n">ini_section</span><span class="p">,</span>
+</span><span data-line="99">            <span class="s2">"output_buffer"</span><span class="p">:</span> <span class="n">output_buffer</span><span class="p">,</span>
+</span><span data-line="100">            <span class="s2">"stdout"</span><span class="p">:</span> <span class="n">stdout</span><span class="p">,</span>
+</span><span data-line="101">            <span class="s2">"cmd_opts"</span><span class="p">:</span> <span class="n">cmd_opts</span><span class="p">,</span>
+</span><span data-line="102">            <span class="s2">"config_args"</span><span class="p">:</span> <span class="n">_config_args</span><span class="p">,</span>
+</span><span data-line="103">            <span class="s2">"attributes"</span><span class="p">:</span> <span class="n">attributes</span><span class="p">,</span>
 </span><span data-line="104">        <span class="p">}</span>
 </span><span data-line="105">
 </span><span data-line="106">        <span class="n">parent_init_sig</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">)</span>
-</span><span data-line="107">        <span class="k">if</span> <span class="s2">&quot;toml_file&quot;</span> <span class="ow">in</span> <span class="n">parent_init_sig</span><span class="o">.</span><span class="n">parameters</span><span class="p">:</span>
-</span><span data-line="108">            <span class="n">super_init_kwargs</span><span class="p">[</span><span class="s2">&quot;toml_file&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">toml_file</span>
+</span><span data-line="107">        <span class="k">if</span> <span class="s2">"toml_file"</span> <span class="ow">in</span> <span class="n">parent_init_sig</span><span class="o">.</span><span class="n">parameters</span><span class="p">:</span>
+</span><span data-line="108">            <span class="n">super_init_kwargs</span><span class="p">[</span><span class="s2">"toml_file"</span><span class="p">]</span> <span class="o">=</span> <span class="n">toml_file</span>
 </span><span data-line="109">        <span class="k">elif</span> <span class="n">toml_file</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
 </span><span data-line="110">            <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="111">                <span class="s2">&quot;The &#39;toml_file&#39; parameter is not supported by your current Alembic version. &quot;</span>
-</span><span data-line="112">                <span class="s2">&quot;Please upgrade Alembic to 1.16.0 or later to use this feature, &quot;</span>
-</span><span data-line="113">                <span class="s2">&quot;or remove the &#39;toml_file&#39; argument from AlembicCommandConfig.&quot;</span>
+</span><span data-line="111">                <span class="s2">"The 'toml_file' parameter is not supported by your current Alembic version. "</span>
+</span><span data-line="112">                <span class="s2">"Please upgrade Alembic to 1.16.0 or later to use this feature, "</span>
+</span><span data-line="113">                <span class="s2">"or remove the 'toml_file' argument from AlembicCommandConfig."</span>
 </span><span data-line="114">            <span class="p">)</span>
 </span><span data-line="115">            <span class="k">raise</span> <span class="n">ImproperConfigurationError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 </span><span data-line="116">
@@ -448,12 +459,12 @@ data-aria-dark="Switch to auto color mode">
 <div class="viewcode-block" id="AlembicCommandConfig.get_template_directory">
 <a class="viewcode-back" href="../../../reference/alembic/commands.html#advanced_alchemy.alembic.commands.AlembicCommandConfig.get_template_directory">[docs]</a>
 </span><span data-line="119">    <span class="k">def</span><span class="w"> </span><span class="nf">get_template_directory</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="120"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the directory where Alembic setup templates are found.</span>
+</span><span data-line="120"><span class="w">        </span><span class="sd">"""Return the directory where Alembic setup templates are found.</span>
 </span><span data-line="121">
 </span><span data-line="122"><span class="sd">        This method is used by the alembic ``init`` and ``list_templates``</span>
 </span><span data-line="123"><span class="sd">        commands.</span>
 </span><span data-line="124">
-</span><span data-line="125"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="125"><span class="sd">        """</span>
 </span><span data-line="126">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">template_directory</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
 </span><span data-line="127">            <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">template_directory</span><span class="p">)</span>
 </span><span data-line="128">        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">get_template_directory</span><span class="p">()</span></div>
@@ -462,108 +473,108 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="129">
 </span><span data-line="130">
 </span><span data-line="131"><span class="k">class</span><span class="w"> </span><span class="nc">AlembicCommands</span><span class="p">:</span>
-</span><span data-line="132">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sqlalchemy_config</span><span class="p">:</span> <span class="s2">&quot;SQLAlchemyAsyncConfig | SQLAlchemySyncConfig&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="133"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize the AlembicCommands.</span>
+</span><span data-line="132">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sqlalchemy_config</span><span class="p">:</span> <span class="s2">"SQLAlchemyAsyncConfig | SQLAlchemySyncConfig"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="133"><span class="w">        </span><span class="sd">"""Initialize the AlembicCommands.</span>
 </span><span data-line="134">
 </span><span data-line="135"><span class="sd">        Args:</span>
 </span><span data-line="136"><span class="sd">            sqlalchemy_config (SQLAlchemyAsyncConfig | SQLAlchemySyncConfig): The SQLAlchemy configuration.</span>
-</span><span data-line="137"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="137"><span class="sd">        """</span>
 </span><span data-line="138">        <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span> <span class="o">=</span> <span class="n">sqlalchemy_config</span>
 </span><span data-line="139">        <span class="bp">self</span><span class="o">.</span><span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_alembic_command_config</span><span class="p">()</span>
 </span><span data-line="140">
 </span><span data-line="141">    <span class="k">def</span><span class="w"> </span><span class="nf">upgrade</span><span class="p">(</span>
 </span><span data-line="142">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="143">        <span class="n">revision</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;head&quot;</span><span class="p">,</span>
+</span><span data-line="143">        <span class="n">revision</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"head"</span><span class="p">,</span>
 </span><span data-line="144">        <span class="n">sql</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="145">        <span class="n">tag</span><span class="p">:</span> <span class="s2">&quot;str | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="145">        <span class="n">tag</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span data-line="146">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="147"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Upgrade the database to a specified revision.</span>
+</span><span data-line="147"><span class="w">        </span><span class="sd">"""Upgrade the database to a specified revision.</span>
 </span><span data-line="148">
 </span><span data-line="149"><span class="sd">        Args:</span>
 </span><span data-line="150"><span class="sd">            revision (str): The target revision to upgrade to.</span>
 </span><span data-line="151"><span class="sd">            sql (bool): If True, generate SQL script instead of applying changes.</span>
 </span><span data-line="152"><span class="sd">            tag (str | None): An optional tag to apply to the migration.</span>
-</span><span data-line="153"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="153"><span class="sd">        """</span>
 </span><span data-line="154">
 </span><span data-line="155">        <span class="k">return</span> <span class="n">migration_command</span><span class="o">.</span><span class="n">upgrade</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">,</span> <span class="n">revision</span><span class="o">=</span><span class="n">revision</span><span class="p">,</span> <span class="n">tag</span><span class="o">=</span><span class="n">tag</span><span class="p">,</span> <span class="n">sql</span><span class="o">=</span><span class="n">sql</span><span class="p">)</span>
 </span><span data-line="156">
 </span><span data-line="157">    <span class="k">def</span><span class="w"> </span><span class="nf">downgrade</span><span class="p">(</span>
 </span><span data-line="158">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="159">        <span class="n">revision</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;head&quot;</span><span class="p">,</span>
+</span><span data-line="159">        <span class="n">revision</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"head"</span><span class="p">,</span>
 </span><span data-line="160">        <span class="n">sql</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="161">        <span class="n">tag</span><span class="p">:</span> <span class="s2">&quot;str | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="161">        <span class="n">tag</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span data-line="162">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="163"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Downgrade the database to a specified revision.</span>
+</span><span data-line="163"><span class="w">        </span><span class="sd">"""Downgrade the database to a specified revision.</span>
 </span><span data-line="164">
 </span><span data-line="165"><span class="sd">        Args:</span>
 </span><span data-line="166"><span class="sd">            revision (str): The target revision to downgrade to.</span>
 </span><span data-line="167"><span class="sd">            sql (bool): If True, generate SQL script instead of applying changes.</span>
 </span><span data-line="168"><span class="sd">            tag (str | None): An optional tag to apply to the migration.</span>
-</span><span data-line="169"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="169"><span class="sd">        """</span>
 </span><span data-line="170">        <span class="k">return</span> <span class="n">migration_command</span><span class="o">.</span><span class="n">downgrade</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">,</span> <span class="n">revision</span><span class="o">=</span><span class="n">revision</span><span class="p">,</span> <span class="n">tag</span><span class="o">=</span><span class="n">tag</span><span class="p">,</span> <span class="n">sql</span><span class="o">=</span><span class="n">sql</span><span class="p">)</span>
 </span><span data-line="171">
 </span><span data-line="172">    <span class="k">def</span><span class="w"> </span><span class="nf">branches</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="173"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Show current branch points in the script directory.</span>
+</span><span data-line="173"><span class="w">        </span><span class="sd">"""Show current branch points in the script directory.</span>
 </span><span data-line="174">
 </span><span data-line="175"><span class="sd">        Args:</span>
 </span><span data-line="176"><span class="sd">            verbose (bool): If True, display detailed information.</span>
-</span><span data-line="177"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="177"><span class="sd">        """</span>
 </span><span data-line="178">        <span class="k">return</span> <span class="n">migration_command</span><span class="o">.</span><span class="n">branches</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="n">verbose</span><span class="p">)</span>
 </span><span data-line="179">
 </span><span data-line="180">    <span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="181"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Check for pending upgrade operations.</span>
+</span><span data-line="181"><span class="w">        </span><span class="sd">"""Check for pending upgrade operations.</span>
 </span><span data-line="182">
 </span><span data-line="183"><span class="sd">        This method checks if there are any pending upgrade operations</span>
 </span><span data-line="184"><span class="sd">        that need to be applied to the database.</span>
-</span><span data-line="185"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="185"><span class="sd">        """</span>
 </span><span data-line="186">        <span class="k">return</span> <span class="n">migration_command</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">)</span>
 </span><span data-line="187">
 </span><span data-line="188">    <span class="k">def</span><span class="w"> </span><span class="nf">current</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="189"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Display the current revision of the database.</span>
+</span><span data-line="189"><span class="w">        </span><span class="sd">"""Display the current revision of the database.</span>
 </span><span data-line="190">
 </span><span data-line="191"><span class="sd">        Args:</span>
 </span><span data-line="192"><span class="sd">            verbose (bool): If True, display detailed information.</span>
-</span><span data-line="193"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="193"><span class="sd">        """</span>
 </span><span data-line="194">        <span class="k">return</span> <span class="n">migration_command</span><span class="o">.</span><span class="n">current</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="n">verbose</span><span class="p">)</span>
 </span><span data-line="195">
 </span><span data-line="196">    <span class="k">def</span><span class="w"> </span><span class="nf">edit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">revision</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="197"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Edit the revision script using the system editor.</span>
+</span><span data-line="197"><span class="w">        </span><span class="sd">"""Edit the revision script using the system editor.</span>
 </span><span data-line="198">
 </span><span data-line="199"><span class="sd">        Args:</span>
 </span><span data-line="200"><span class="sd">            revision (str): The revision identifier to edit.</span>
-</span><span data-line="201"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="201"><span class="sd">        """</span>
 </span><span data-line="202">        <span class="k">return</span> <span class="n">migration_command</span><span class="o">.</span><span class="n">edit</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">,</span> <span class="n">rev</span><span class="o">=</span><span class="n">revision</span><span class="p">)</span>
 </span><span data-line="203">
 </span><span data-line="204">    <span class="k">def</span><span class="w"> </span><span class="nf">ensure_version</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sql</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="205"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Ensure the alembic version table exists.</span>
+</span><span data-line="205"><span class="w">        </span><span class="sd">"""Ensure the alembic version table exists.</span>
 </span><span data-line="206">
 </span><span data-line="207"><span class="sd">        Args:</span>
 </span><span data-line="208"><span class="sd">            sql (bool): If True, generate SQL script instead of applying changes.</span>
-</span><span data-line="209"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="209"><span class="sd">        """</span>
 </span><span data-line="210">        <span class="k">return</span> <span class="n">migration_command</span><span class="o">.</span><span class="n">ensure_version</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">,</span> <span class="n">sql</span><span class="o">=</span><span class="n">sql</span><span class="p">)</span>
 </span><span data-line="211">
 </span><span data-line="212">    <span class="k">def</span><span class="w"> </span><span class="nf">heads</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">resolve_dependencies</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="213"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Show current available heads in the script directory.</span>
+</span><span data-line="213"><span class="w">        </span><span class="sd">"""Show current available heads in the script directory.</span>
 </span><span data-line="214">
 </span><span data-line="215"><span class="sd">        Args:</span>
 </span><span data-line="216"><span class="sd">            verbose (bool): If True, display detailed information.</span>
 </span><span data-line="217"><span class="sd">            resolve_dependencies (bool): If True, resolve dependencies between heads.</span>
-</span><span data-line="218"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="218"><span class="sd">        """</span>
 </span><span data-line="219">        <span class="k">return</span> <span class="n">migration_command</span><span class="o">.</span><span class="n">heads</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="n">verbose</span><span class="p">,</span> <span class="n">resolve_dependencies</span><span class="o">=</span><span class="n">resolve_dependencies</span><span class="p">)</span>
 </span><span data-line="220">
 </span><span data-line="221">    <span class="k">def</span><span class="w"> </span><span class="nf">history</span><span class="p">(</span>
 </span><span data-line="222">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="223">        <span class="n">rev_range</span><span class="p">:</span> <span class="s2">&quot;str | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="223">        <span class="n">rev_range</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span data-line="224">        <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 </span><span data-line="225">        <span class="n">indicate_current</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 </span><span data-line="226">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="227"><span class="w">        </span><span class="sd">&quot;&quot;&quot;List changeset scripts in chronological order.</span>
+</span><span data-line="227"><span class="w">        </span><span class="sd">"""List changeset scripts in chronological order.</span>
 </span><span data-line="228">
 </span><span data-line="229"><span class="sd">        Args:</span>
 </span><span data-line="230"><span class="sd">            rev_range (str | None): The revision range to display.</span>
 </span><span data-line="231"><span class="sd">            verbose (bool): If True, display detailed information.</span>
 </span><span data-line="232"><span class="sd">            indicate_current (bool): If True, indicate the current revision.</span>
-</span><span data-line="233"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="233"><span class="sd">        """</span>
 </span><span data-line="234">        <span class="k">return</span> <span class="n">migration_command</span><span class="o">.</span><span class="n">history</span><span class="p">(</span>
 </span><span data-line="235">            <span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">,</span>
 </span><span data-line="236">            <span class="n">rev_range</span><span class="o">=</span><span class="n">rev_range</span><span class="p">,</span>
@@ -574,11 +585,11 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="241">    <span class="k">def</span><span class="w"> </span><span class="nf">merge</span><span class="p">(</span>
 </span><span data-line="242">        <span class="bp">self</span><span class="p">,</span>
 </span><span data-line="243">        <span class="n">revisions</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="244">        <span class="n">message</span><span class="p">:</span> <span class="s2">&quot;str | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="245">        <span class="n">branch_label</span><span class="p">:</span> <span class="s2">&quot;str | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="246">        <span class="n">rev_id</span><span class="p">:</span> <span class="s2">&quot;str | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="247">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;Script | None&quot;</span><span class="p">:</span>
-</span><span data-line="248"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Merge two revisions together.</span>
+</span><span data-line="244">        <span class="n">message</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="245">        <span class="n">branch_label</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="246">        <span class="n">rev_id</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="247">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Script | None"</span><span class="p">:</span>
+</span><span data-line="248"><span class="w">        </span><span class="sd">"""Merge two revisions together.</span>
 </span><span data-line="249">
 </span><span data-line="250"><span class="sd">        Args:</span>
 </span><span data-line="251"><span class="sd">            revisions (str): The revisions to merge.</span>
@@ -588,7 +599,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="255">
 </span><span data-line="256"><span class="sd">        Returns:</span>
 </span><span data-line="257"><span class="sd">            Script | None: The resulting script from the merge.</span>
-</span><span data-line="258"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="258"><span class="sd">        """</span>
 </span><span data-line="259">        <span class="k">return</span> <span class="n">migration_command</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span>
 </span><span data-line="260">            <span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">,</span>
 </span><span data-line="261">            <span class="n">revisions</span><span class="o">=</span><span class="n">revisions</span><span class="p">,</span>
@@ -599,18 +610,18 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="266">
 </span><span data-line="267">    <span class="k">def</span><span class="w"> </span><span class="nf">revision</span><span class="p">(</span>
 </span><span data-line="268">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="269">        <span class="n">message</span><span class="p">:</span> <span class="s2">&quot;str | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="269">        <span class="n">message</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span data-line="270">        <span class="n">autogenerate</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 </span><span data-line="271">        <span class="n">sql</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="272">        <span class="n">head</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;head&quot;</span><span class="p">,</span>
+</span><span data-line="272">        <span class="n">head</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"head"</span><span class="p">,</span>
 </span><span data-line="273">        <span class="n">splice</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="274">        <span class="n">branch_label</span><span class="p">:</span> <span class="s2">&quot;str | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="275">        <span class="n">version_path</span><span class="p">:</span> <span class="s2">&quot;str | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="276">        <span class="n">rev_id</span><span class="p">:</span> <span class="s2">&quot;str | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="277">        <span class="n">depends_on</span><span class="p">:</span> <span class="s2">&quot;str | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="278">        <span class="n">process_revision_directives</span><span class="p">:</span> <span class="s2">&quot;ProcessRevisionDirectiveFn | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="279">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;Script | list[Script | None] | None&quot;</span><span class="p">:</span>
-</span><span data-line="280"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Create a new revision file.</span>
+</span><span data-line="274">        <span class="n">branch_label</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="275">        <span class="n">version_path</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="276">        <span class="n">rev_id</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="277">        <span class="n">depends_on</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="278">        <span class="n">process_revision_directives</span><span class="p">:</span> <span class="s2">"ProcessRevisionDirectiveFn | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="279">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Script | list[Script | None] | None"</span><span class="p">:</span>
+</span><span data-line="280"><span class="w">        </span><span class="sd">"""Create a new revision file.</span>
 </span><span data-line="281">
 </span><span data-line="282"><span class="sd">        Args:</span>
 </span><span data-line="283"><span class="sd">            message (str | None): The commit message for the revision.</span>
@@ -626,7 +637,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="293">
 </span><span data-line="294"><span class="sd">        Returns:</span>
 </span><span data-line="295"><span class="sd">            Script | List[Script | None] | None: The resulting script(s) from the revision.</span>
-</span><span data-line="296"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="296"><span class="sd">        """</span>
 </span><span data-line="297">        <span class="k">return</span> <span class="n">migration_command</span><span class="o">.</span><span class="n">revision</span><span class="p">(</span>
 </span><span data-line="298">            <span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">,</span>
 </span><span data-line="299">            <span class="n">message</span><span class="o">=</span><span class="n">message</span><span class="p">,</span>
@@ -645,11 +656,11 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="312">        <span class="bp">self</span><span class="p">,</span>
 </span><span data-line="313">        <span class="n">rev</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 </span><span data-line="314">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="315"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Show the revision(s) denoted by the given symbol.</span>
+</span><span data-line="315"><span class="w">        </span><span class="sd">"""Show the revision(s) denoted by the given symbol.</span>
 </span><span data-line="316">
 </span><span data-line="317"><span class="sd">        Args:</span>
 </span><span data-line="318"><span class="sd">            rev (Any): The revision symbol to display.</span>
-</span><span data-line="319"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="319"><span class="sd">        """</span>
 </span><span data-line="320">        <span class="k">return</span> <span class="n">migration_command</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">,</span> <span class="n">rev</span><span class="o">=</span><span class="n">rev</span><span class="p">)</span>
 </span><span data-line="321">
 </span><span data-line="322">    <span class="k">def</span><span class="w"> </span><span class="nf">init</span><span class="p">(</span>
@@ -658,19 +669,19 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="325">        <span class="n">package</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 </span><span data-line="326">        <span class="n">multidb</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 </span><span data-line="327">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="328"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize a new scripts directory.</span>
+</span><span data-line="328"><span class="w">        </span><span class="sd">"""Initialize a new scripts directory.</span>
 </span><span data-line="329">
 </span><span data-line="330"><span class="sd">        Args:</span>
 </span><span data-line="331"><span class="sd">            directory (str): The directory to initialize.</span>
 </span><span data-line="332"><span class="sd">            package (bool): If True, create a package.</span>
 </span><span data-line="333"><span class="sd">            multidb (bool): If True, initialize for multiple databases.</span>
-</span><span data-line="334"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span data-line="335">        <span class="n">template</span> <span class="o">=</span> <span class="s2">&quot;sync&quot;</span>
+</span><span data-line="334"><span class="sd">        """</span>
+</span><span data-line="335">        <span class="n">template</span> <span class="o">=</span> <span class="s2">"sync"</span>
 </span><span data-line="336">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="p">,</span> <span class="n">SQLAlchemyAsyncConfig</span><span class="p">):</span>
-</span><span data-line="337">            <span class="n">template</span> <span class="o">=</span> <span class="s2">&quot;asyncio&quot;</span>
+</span><span data-line="337">            <span class="n">template</span> <span class="o">=</span> <span class="s2">"asyncio"</span>
 </span><span data-line="338">        <span class="k">if</span> <span class="n">multidb</span><span class="p">:</span>
-</span><span data-line="339">            <span class="n">template</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">template</span><span class="si">}</span><span class="s2">-multidb&quot;</span>
-</span><span data-line="340">            <span class="n">msg</span> <span class="o">=</span> <span class="s2">&quot;Multi database Alembic configurations are not currently supported.&quot;</span>
+</span><span data-line="339">            <span class="n">template</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">template</span><span class="si">}</span><span class="s2">-multidb"</span>
+</span><span data-line="340">            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Multi database Alembic configurations are not currently supported."</span>
 </span><span data-line="341">            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 </span><span data-line="342">        <span class="k">return</span> <span class="n">migration_command</span><span class="o">.</span><span class="n">init</span><span class="p">(</span>
 </span><span data-line="343">            <span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">,</span>
@@ -680,55 +691,55 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="347">        <span class="p">)</span>
 </span><span data-line="348">
 </span><span data-line="349">    <span class="k">def</span><span class="w"> </span><span class="nf">list_templates</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="350"><span class="w">        </span><span class="sd">&quot;&quot;&quot;List available templates.</span>
+</span><span data-line="350"><span class="w">        </span><span class="sd">"""List available templates.</span>
 </span><span data-line="351">
 </span><span data-line="352"><span class="sd">        This method lists all available templates for alembic initialization.</span>
-</span><span data-line="353"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="353"><span class="sd">        """</span>
 </span><span data-line="354">        <span class="k">return</span> <span class="n">migration_command</span><span class="o">.</span><span class="n">list_templates</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">)</span>
 </span><span data-line="355">
 </span><span data-line="356">    <span class="k">def</span><span class="w"> </span><span class="nf">stamp</span><span class="p">(</span>
 </span><span data-line="357">        <span class="bp">self</span><span class="p">,</span>
 </span><span data-line="358">        <span class="n">revision</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
 </span><span data-line="359">        <span class="n">sql</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="360">        <span class="n">tag</span><span class="p">:</span> <span class="s2">&quot;str | None&quot;</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="360">        <span class="n">tag</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span data-line="361">        <span class="n">purge</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 </span><span data-line="362">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="363"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Stamp the revision table with the given revision.</span>
+</span><span data-line="363"><span class="w">        </span><span class="sd">"""Stamp the revision table with the given revision.</span>
 </span><span data-line="364">
 </span><span data-line="365"><span class="sd">        Args:</span>
 </span><span data-line="366"><span class="sd">            revision (str): The revision to stamp.</span>
 </span><span data-line="367"><span class="sd">            sql (bool): If True, generate SQL script instead of applying changes.</span>
 </span><span data-line="368"><span class="sd">            tag (str | None): An optional tag to apply to the migration.</span>
 </span><span data-line="369"><span class="sd">            purge (bool): If True, purge the revision history.</span>
-</span><span data-line="370"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="370"><span class="sd">        """</span>
 </span><span data-line="371">        <span class="k">return</span> <span class="n">migration_command</span><span class="o">.</span><span class="n">stamp</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">,</span> <span class="n">revision</span><span class="o">=</span><span class="n">revision</span><span class="p">,</span> <span class="n">sql</span><span class="o">=</span><span class="n">sql</span><span class="p">,</span> <span class="n">tag</span><span class="o">=</span><span class="n">tag</span><span class="p">,</span> <span class="n">purge</span><span class="o">=</span><span class="n">purge</span><span class="p">)</span>
 </span><span data-line="372">
-</span><span data-line="373">    <span class="k">def</span><span class="w"> </span><span class="nf">_get_alembic_command_config</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;AlembicCommandConfig&quot;</span><span class="p">:</span>
-</span><span data-line="374"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Get the Alembic command configuration.</span>
+</span><span data-line="373">    <span class="k">def</span><span class="w"> </span><span class="nf">_get_alembic_command_config</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"AlembicCommandConfig"</span><span class="p">:</span>
+</span><span data-line="374"><span class="w">        </span><span class="sd">"""Get the Alembic command configuration.</span>
 </span><span data-line="375">
 </span><span data-line="376"><span class="sd">        Returns:</span>
 </span><span data-line="377"><span class="sd">            AlembicCommandConfig: The configuration for Alembic commands.</span>
-</span><span data-line="378"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="378"><span class="sd">        """</span>
 </span><span data-line="379">        <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 </span><span data-line="380">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">toml_file</span><span class="p">:</span>
-</span><span data-line="381">            <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;toml_file&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">toml_file</span>
+</span><span data-line="381">            <span class="n">kwargs</span><span class="p">[</span><span class="s2">"toml_file"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">toml_file</span>
 </span><span data-line="382">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">script_config</span><span class="p">:</span>
-</span><span data-line="383">            <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;file_&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">script_config</span>
+</span><span data-line="383">            <span class="n">kwargs</span><span class="p">[</span><span class="s2">"file_"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">script_config</span>
 </span><span data-line="384">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">template_path</span><span class="p">:</span>
-</span><span data-line="385">            <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;template_directory&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">template_path</span>
+</span><span data-line="385">            <span class="n">kwargs</span><span class="p">[</span><span class="s2">"template_directory"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">template_path</span>
 </span><span data-line="386">        <span class="n">kwargs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
 </span><span data-line="387">            <span class="p">{</span>
-</span><span data-line="388">                <span class="s2">&quot;engine&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">get_engine</span><span class="p">(),</span>
-</span><span data-line="389">                <span class="s2">&quot;bind_key&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">bind_key</span><span class="p">,</span>
-</span><span data-line="390">                <span class="s2">&quot;version_table_name&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">version_table_name</span><span class="p">,</span>
-</span><span data-line="391">                <span class="s2">&quot;version_table_schema&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">version_table_schema</span><span class="p">,</span>
-</span><span data-line="392">                <span class="s2">&quot;render_as_batch&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">render_as_batch</span><span class="p">,</span>
-</span><span data-line="393">                <span class="s2">&quot;compare_type&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">compare_type</span><span class="p">,</span>
-</span><span data-line="394">                <span class="s2">&quot;user_module_prefix&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">user_module_prefix</span><span class="p">,</span>
+</span><span data-line="388">                <span class="s2">"engine"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">get_engine</span><span class="p">(),</span>
+</span><span data-line="389">                <span class="s2">"bind_key"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">bind_key</span><span class="p">,</span>
+</span><span data-line="390">                <span class="s2">"version_table_name"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">version_table_name</span><span class="p">,</span>
+</span><span data-line="391">                <span class="s2">"version_table_schema"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">version_table_schema</span><span class="p">,</span>
+</span><span data-line="392">                <span class="s2">"render_as_batch"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">render_as_batch</span><span class="p">,</span>
+</span><span data-line="393">                <span class="s2">"compare_type"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">compare_type</span><span class="p">,</span>
+</span><span data-line="394">                <span class="s2">"user_module_prefix"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">user_module_prefix</span><span class="p">,</span>
 </span><span data-line="395">            <span class="p">},</span>
 </span><span data-line="396">        <span class="p">)</span>
 </span><span data-line="397">        <span class="bp">self</span><span class="o">.</span><span class="n">config</span> <span class="o">=</span> <span class="n">AlembicCommandConfig</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="398">        <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set_main_option</span><span class="p">(</span><span class="s2">&quot;script_location&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">script_location</span><span class="p">)</span>
+</span><span data-line="398">        <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">set_main_option</span><span class="p">(</span><span class="s2">"script_location"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sqlalchemy_config</span><span class="o">.</span><span class="n">alembic_config</span><span class="o">.</span><span class="n">script_location</span><span class="p">)</span>
 </span><span data-line="399">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span>
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -772,10 +783,12 @@ data-aria-dark="Switch to auto color mode">
       <script>let toggleHintHide = 'Click to hide';</script>
       <script>let toggleOpenOnPrint = 'true';</script>
       <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
-      <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
       <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
       <script src="../../../_static/shibuya.js?v=50760d75"></script>
       <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+
+
 
 
 

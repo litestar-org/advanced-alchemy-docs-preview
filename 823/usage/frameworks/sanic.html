@@ -9,7 +9,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link media="print" rel="stylesheet" type="text/css" href="../../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=9db1225a" />
     <link rel="stylesheet" type="text/css" href="../../_static/syntax-highlighting.css?v=64e51511" />
@@ -24,7 +24,7 @@
 </style>
     
   <meta property="og:type" content="website"/><meta property="og:title" content="Sanic Integration"/>
-  <meta property="og:image" content="https://docs.advanced-alchemy.litestar.dev/latest/_static/og-social-dark.png"/>
+  <meta property="og:image" content="https://advanced-alchemy.litestar.dev/latest/_static/og-social-dark.png"/>
     <meta name="twitter:card" content="summary"/>
   </head>
 <body><div class="sy-head">
@@ -163,12 +163,16 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../repositories/index.html">Repositories</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../repositories/basics.html">Repository Basics</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../repositories/filtering.html">Filtering and Pagination</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../repositories/filtersets.html">Declarative Filters</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../repositories/cursor_pagination.html">Cursor Pagination</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../repositories/advanced.html">Advanced Repository</a></li>
 </ul>
 </li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../services.html">Services</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../service_composition.html">Service Composition</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../routing.html">Read/Write Routing</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../caching.html">Caching</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../opentelemetry.html">OpenTelemetry</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../cli.html">CLI &amp; Migrations</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../cli_commands.html">Command Workflows</a></li>
 </ul>
@@ -195,7 +199,10 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">API Reference</span></p>
 <ul>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/index.html">Overview</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/index.html">Overview</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/filterset.html">FilterSet</a></li>
+</ul>
+</li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/base.html">Declarative Base</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/mixins/index.html">Mixins</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/mixins/unique.html">Unique Key</a></li>
@@ -219,7 +226,10 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/repository.html">Repositories</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/repository_memory.html">Memory Repositories</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/service.html">Services</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/service_conversion.html">Schema Conversion &amp; Pagination</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/service_composition.html">Service Composition</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/filters.html">Filters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/cursor_pagination.html">Cursor Pagination</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/operations.html">Bulk Operations</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/types.html">Custom Types</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/routing.html">Replica Routing</a></li>
@@ -246,6 +256,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/cli.html">CLI Commands</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/exceptions.html">Exceptions</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/fixtures.html">Fixtures</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/utils.html">Utilities</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Contributing</span></p>
@@ -358,7 +369,7 @@ data-aria-dark="Switch to auto color mode">
 </div><article class="yue" role="main">
           <section id="sanic-integration">
 <h1>Sanic Integration<a class="headerlink" href="#sanic-integration" title="Link to this heading">#</a></h1>
-<p>Advanced Alchemy integrates with Sanic through <code class="docutils literal notranslate"><span class="pre">sanic-ext</span></code>, managing engines on <code class="docutils literal notranslate"><span class="pre">app.ctx</span></code>, creating lazy per-request sessions on <code class="docutils literal notranslate"><span class="pre">request.ctx</span></code>, and injecting <code class="docutils literal notranslate"><span class="pre">AsyncSession</span></code> straight into route handlers.</p>
+<p>Advanced Alchemy integrates with Sanic and <code class="docutils literal notranslate"><span class="pre">sanic-ext</span></code>, managing engine lifecycles on <code class="docutils literal notranslate"><span class="pre">app.ctx</span></code>, attaching per-request sessions on <code class="docutils literal notranslate"><span class="pre">request.ctx</span></code>, and injecting <code class="docutils literal notranslate"><span class="pre">AsyncSession</span></code> or <code class="docutils literal notranslate"><span class="pre">Session</span></code> into route handlers.</p>
 <section id="what-s-included-for-sanic">
 <h2>What’s Included for Sanic<a class="headerlink" href="#what-s-included-for-sanic" title="Link to this heading">#</a></h2>
 <div class="table-wrapper colwidths-given docutils container">
@@ -370,7 +381,7 @@ data-aria-dark="Switch to auto color mode">
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Feature</p></th>
-<th class="head"><p>What It Gives You</p></th>
+<th class="head"><p>Capabilities</p></th>
 <th class="head"><p>Reference</p></th>
 </tr>
 </thead>
@@ -380,7 +391,7 @@ data-aria-dark="Switch to auto color mode">
 <td><p><a class="reference internal" href="../../reference/extensions/sanic/index.html"><span class="doc">API</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>Request Context Sessions</strong></p></td>
-<td><p>Lazily opens one session per request on <code class="docutils literal notranslate"><span class="pre">request.ctx</span></code> and cleans it up when the response finishes.</p></td>
+<td><p>Attaches a SQLAlchemy session on <code class="docutils literal notranslate"><span class="pre">request.ctx</span></code> during <code class="docutils literal notranslate"><span class="pre">on_request</span></code> middleware and commits or closes it when the response completes.</p></td>
 <td><p><a class="reference internal" href="../../reference/extensions/sanic/index.html"><span class="doc">API</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Multiple Databases</strong></p></td>
@@ -395,30 +406,30 @@ data-aria-dark="Switch to auto color mode">
 <h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">#</a></h2>
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
-<label class="sd-tab-label" data-sync-group="pkg" data-sync-id="uv" for="sd-tab-item-0">
-uv</label><div class="sd-tab-content docutils">
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">uv<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;advanced-alchemy[sanic,aiosqlite]&quot;</span>
+<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" data-sync-group="pkg" data-sync-id="uv" for="sd-tab-item-0">
+uv</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">uv<span class="w"> </span>add<span class="w"> </span><span class="s2">"advanced-alchemy[sanic,aiosqlite]"</span>
 </span></pre></div>
 </div>
 </div>
 <input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
-<label class="sd-tab-label" data-sync-group="pkg" data-sync-id="pip" for="sd-tab-item-1">
-pip</label><div class="sd-tab-content docutils">
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;advanced-alchemy[sanic,aiosqlite]&quot;</span>
+<label aria-controls="sd-tab-item-1-content" class="sd-tab-label" data-sync-group="pkg" data-sync-id="pip" for="sd-tab-item-1">
+pip</label><div class="sd-tab-content docutils" id="sd-tab-item-1-content">
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"advanced-alchemy[sanic,aiosqlite]"</span>
 </span></pre></div>
 </div>
 </div>
 <input id="sd-tab-item-2" name="sd-tab-set-0" type="radio">
-<label class="sd-tab-label" data-sync-group="pkg" data-sync-id="pdm" for="sd-tab-item-2">
-pdm</label><div class="sd-tab-content docutils">
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pdm<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;advanced-alchemy[sanic,aiosqlite]&quot;</span>
+<label aria-controls="sd-tab-item-2-content" class="sd-tab-label" data-sync-group="pkg" data-sync-id="pdm" for="sd-tab-item-2">
+pdm</label><div class="sd-tab-content docutils" id="sd-tab-item-2-content">
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pdm<span class="w"> </span>add<span class="w"> </span><span class="s2">"advanced-alchemy[sanic,aiosqlite]"</span>
 </span></pre></div>
 </div>
 </div>
 <input id="sd-tab-item-3" name="sd-tab-set-0" type="radio">
-<label class="sd-tab-label" data-sync-group="pkg" data-sync-id="poetry" for="sd-tab-item-3">
-poetry</label><div class="sd-tab-content docutils">
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">poetry<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;advanced-alchemy[sanic,aiosqlite]&quot;</span>
+<label aria-controls="sd-tab-item-3-content" class="sd-tab-label" data-sync-group="pkg" data-sync-id="poetry" for="sd-tab-item-3">
+poetry</label><div class="sd-tab-content docutils" id="sd-tab-item-3-content">
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">poetry<span class="w"> </span>add<span class="w"> </span><span class="s2">"advanced-alchemy[sanic,aiosqlite]"</span>
 </span></pre></div>
 </div>
 </div>
@@ -428,8 +439,8 @@ poetry</label><div class="sd-tab-content docutils">
 <h2>Setup and Route Handlers<a class="headerlink" href="#setup-and-route-handlers" title="Link to this heading">#</a></h2>
 <div class="sd-tab-set docutils">
 <input checked="checked" id="sd-tab-item-4" name="sd-tab-set-1" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-4">
-1. Register Extension</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-4-content" class="sd-tab-label" for="sd-tab-item-4">
+1. Register Extension</label><div class="sd-tab-content docutils" id="sd-tab-item-4-content">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">sanic</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sanic</span>
 </span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy.ext.asyncio</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncSession</span>
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.extensions.sanic</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -439,12 +450,12 @@ poetry</label><div class="sd-tab-content docutils">
 </span><span data-line="7"><span class="p">)</span>
 </span><span data-line="8">
 </span><span data-line="9"><span class="n">alchemy_config</span> <span class="o">=</span> <span class="n">SQLAlchemyAsyncConfig</span><span class="p">(</span>
-</span><span data-line="10">    <span class="n">connection_string</span><span class="o">=</span><span class="s2">&quot;sqlite+aiosqlite:///:memory:&quot;</span><span class="p">,</span>
+</span><span data-line="10">    <span class="n">connection_string</span><span class="o">=</span><span class="s2">"sqlite+aiosqlite:///:memory:"</span><span class="p">,</span>
 </span><span data-line="11">    <span class="n">session_config</span><span class="o">=</span><span class="n">AsyncSessionConfig</span><span class="p">(</span><span class="n">expire_on_commit</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
 </span><span data-line="12">    <span class="n">create_all</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 </span><span data-line="13"><span class="p">)</span>
 </span><span data-line="14">
-</span><span data-line="15"><span class="n">app</span> <span class="o">=</span> <span class="n">Sanic</span><span class="p">(</span><span class="s2">&quot;AlchemySanicApp&quot;</span><span class="p">)</span>
+</span><span data-line="15"><span class="n">app</span> <span class="o">=</span> <span class="n">Sanic</span><span class="p">(</span><span class="s2">"AlchemySanicApp"</span><span class="p">)</span>
 </span><span data-line="16"><span class="n">alchemy</span> <span class="o">=</span> <span class="n">AdvancedAlchemy</span><span class="p">(</span><span class="n">sqlalchemy_config</span><span class="o">=</span><span class="n">alchemy_config</span><span class="p">)</span>
 </span><span data-line="17"><span class="n">alchemy</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
 </span><span data-line="18"><span class="n">alchemy</span><span class="o">.</span><span class="n">add_session_dependency</span><span class="p">(</span><span class="n">AsyncSession</span><span class="p">)</span>
@@ -452,8 +463,8 @@ poetry</label><div class="sd-tab-content docutils">
 </div>
 </div>
 <input id="sd-tab-item-5" name="sd-tab-set-1" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-5">
-2. Service &amp; Route</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-5-content" class="sd-tab-label" for="sd-tab-item-5">
+2. Service &amp; Route</label><div class="sd-tab-content docutils" id="sd-tab-item-5-content">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">uuid</span><span class="w"> </span><span class="kn">import</span> <span class="n">UUID</span>
 </span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">msgspec</span>
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">sanic</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTTPResponse</span><span class="p">,</span> <span class="n">Request</span><span class="p">,</span> <span class="n">raw</span>
@@ -462,7 +473,7 @@ poetry</label><div class="sd-tab-content docutils">
 </span><span data-line="6">
 </span><span data-line="7">
 </span><span data-line="8"><span class="k">class</span><span class="w"> </span><span class="nc">AuthorModel</span><span class="p">(</span><span class="n">base</span><span class="o">.</span><span class="n">UUIDBase</span><span class="p">):</span>
-</span><span data-line="9">    <span class="n">__tablename__</span> <span class="o">=</span> <span class="s2">&quot;sanic_author&quot;</span>
+</span><span data-line="9">    <span class="n">__tablename__</span> <span class="o">=</span> <span class="s2">"sanic_author"</span>
 </span><span data-line="10">    <span class="n">name</span><span class="p">:</span> <span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
 </span><span data-line="11">
 </span><span data-line="12">
@@ -478,11 +489,11 @@ poetry</label><div class="sd-tab-content docutils">
 </span><span data-line="22">    <span class="n">repository_type</span> <span class="o">=</span> <span class="n">Repo</span>
 </span><span data-line="23">
 </span><span data-line="24">
-</span><span data-line="25"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;/authors&quot;</span><span class="p">)</span>
+</span><span data-line="25"><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/authors"</span><span class="p">)</span>
 </span><span data-line="26"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">list_authors</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span> <span class="n">db_session</span><span class="p">:</span> <span class="n">AsyncSession</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HTTPResponse</span><span class="p">:</span>
-</span><span data-line="27">    <span class="n">page</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;currentPage&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
-</span><span data-line="28">    <span class="n">size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;pageSize&quot;</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
-</span><span data-line="29">    <span class="n">limit_offset</span> <span class="o">=</span> <span class="n">filters</span><span class="o">.</span><span class="n">LimitOffset</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="n">size</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="n">size</span> <span class="o">*</span> <span class="p">(</span><span class="n">page</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+</span><span data-line="27">    <span class="n">page</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"currentPage"</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+</span><span data-line="28">    <span class="n">size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pageSize"</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+</span><span data-line="29">    <span class="n">limit_offset</span> <span class="o">=</span> <span class="n">filters</span><span class="o">.</span><span class="n">LimitOffsetFilter</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="n">size</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="n">size</span> <span class="o">*</span> <span class="p">(</span><span class="n">page</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
 </span><span data-line="30">
 </span><span data-line="31">    <span class="n">authors_service</span> <span class="o">=</span> <span class="n">AuthorService</span><span class="p">(</span><span class="n">session</span><span class="o">=</span><span class="n">db_session</span><span class="p">)</span>
 </span><span data-line="32">    <span class="n">results</span><span class="p">,</span> <span class="n">total</span> <span class="o">=</span> <span class="k">await</span> <span class="n">authors_service</span><span class="o">.</span><span class="n">get_many_and_count</span><span class="p">(</span><span class="n">limit_offset</span><span class="p">)</span>
@@ -492,26 +503,26 @@ poetry</label><div class="sd-tab-content docutils">
 </span><span data-line="36">        <span class="n">filters</span><span class="o">=</span><span class="p">[</span><span class="n">limit_offset</span><span class="p">],</span>
 </span><span data-line="37">        <span class="n">schema_type</span><span class="o">=</span><span class="n">AuthorSchema</span><span class="p">,</span>
 </span><span data-line="38">    <span class="p">)</span>
-</span><span data-line="39">    <span class="k">return</span> <span class="n">raw</span><span class="p">(</span><span class="n">msgspec</span><span class="o">.</span><span class="n">json</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">payload</span><span class="p">),</span> <span class="n">content_type</span><span class="o">=</span><span class="s2">&quot;application/json&quot;</span><span class="p">)</span>
+</span><span data-line="39">    <span class="k">return</span> <span class="n">raw</span><span class="p">(</span><span class="n">msgspec</span><span class="o">.</span><span class="n">json</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">payload</span><span class="p">),</span> <span class="n">content_type</span><span class="o">=</span><span class="s2">"application/json"</span><span class="p">)</span>
 </span></pre></div>
 </div>
 </div>
 <input id="sd-tab-item-6" name="sd-tab-set-1" type="radio">
-<label class="sd-tab-label" for="sd-tab-item-6">
-3. Multiple Databases</label><div class="sd-tab-content docutils">
+<label aria-controls="sd-tab-item-6-content" class="sd-tab-label" for="sd-tab-item-6">
+3. Multiple Databases</label><div class="sd-tab-content docutils" id="sd-tab-item-6-content">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.extensions.sanic</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLAlchemySyncConfig</span>
 </span><span data-line="2">
-</span><span data-line="3"><span class="n">reporting_app</span> <span class="o">=</span> <span class="n">Sanic</span><span class="p">(</span><span class="s2">&quot;AlchemySanicMultiBindApp&quot;</span><span class="p">)</span>
+</span><span data-line="3"><span class="n">reporting_app</span> <span class="o">=</span> <span class="n">Sanic</span><span class="p">(</span><span class="s2">"AlchemySanicMultiBindApp"</span><span class="p">)</span>
 </span><span data-line="4"><span class="n">reporting_alchemy</span> <span class="o">=</span> <span class="n">AdvancedAlchemy</span><span class="p">(</span>
 </span><span data-line="5">    <span class="n">sqlalchemy_config</span><span class="o">=</span><span class="p">[</span>
-</span><span data-line="6">        <span class="n">SQLAlchemyAsyncConfig</span><span class="p">(</span><span class="n">connection_string</span><span class="o">=</span><span class="s2">&quot;sqlite+aiosqlite:///:memory:&quot;</span><span class="p">),</span>
-</span><span data-line="7">        <span class="n">SQLAlchemySyncConfig</span><span class="p">(</span><span class="n">connection_string</span><span class="o">=</span><span class="s2">&quot;sqlite+pysqlite:///:memory:&quot;</span><span class="p">,</span> <span class="n">bind_key</span><span class="o">=</span><span class="s2">&quot;reporting&quot;</span><span class="p">),</span>
+</span><span data-line="6">        <span class="n">SQLAlchemyAsyncConfig</span><span class="p">(</span><span class="n">connection_string</span><span class="o">=</span><span class="s2">"sqlite+aiosqlite:///:memory:"</span><span class="p">),</span>
+</span><span data-line="7">        <span class="n">SQLAlchemySyncConfig</span><span class="p">(</span><span class="n">connection_string</span><span class="o">=</span><span class="s2">"sqlite+pysqlite:///:memory:"</span><span class="p">,</span> <span class="n">bind_key</span><span class="o">=</span><span class="s2">"reporting"</span><span class="p">),</span>
 </span><span data-line="8">    <span class="p">],</span>
 </span><span data-line="9">    <span class="n">sanic_app</span><span class="o">=</span><span class="n">reporting_app</span><span class="p">,</span>
 </span><span data-line="10"><span class="p">)</span>
 </span><span data-line="11">
-</span><span data-line="12"><span class="k">assert</span> <span class="n">reporting_alchemy</span><span class="o">.</span><span class="n">get_config</span><span class="p">()</span><span class="o">.</span><span class="n">bind_key</span> <span class="o">==</span> <span class="s2">&quot;default&quot;</span>
-</span><span data-line="13"><span class="k">assert</span> <span class="n">reporting_alchemy</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s2">&quot;reporting&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">bind_key</span> <span class="o">==</span> <span class="s2">&quot;reporting&quot;</span>
+</span><span data-line="12"><span class="k">assert</span> <span class="n">reporting_alchemy</span><span class="o">.</span><span class="n">get_config</span><span class="p">()</span><span class="o">.</span><span class="n">bind_key</span> <span class="o">==</span> <span class="s2">"default"</span>
+</span><span data-line="13"><span class="k">assert</span> <span class="n">reporting_alchemy</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s2">"reporting"</span><span class="p">)</span><span class="o">.</span><span class="n">bind_key</span> <span class="o">==</span> <span class="s2">"reporting"</span>
 </span></pre></div>
 </div>
 </div>
@@ -575,7 +586,7 @@ poetry</label><div class="sd-tab-content docutils">
       <script>let toggleHintHide = 'Click to hide';</script>
       <script>let toggleOpenOnPrint = 'true';</script>
       <script src="../../_static/togglebutton.js?v=b8b12719"></script>
-      <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
       <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
       <script src="../../_static/shibuya.js?v=50760d75"></script></body>
 </html>

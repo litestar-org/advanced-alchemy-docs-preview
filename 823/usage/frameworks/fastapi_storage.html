@@ -9,7 +9,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link media="print" rel="stylesheet" type="text/css" href="../../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=9db1225a" />
     <link rel="stylesheet" type="text/css" href="../../_static/syntax-highlighting.css?v=64e51511" />
@@ -24,7 +24,7 @@
 </style>
     
   <meta property="og:type" content="website"/><meta property="og:title" content="FastAPI File Storage and Multi-Binds"/>
-  <meta property="og:image" content="https://docs.advanced-alchemy.litestar.dev/latest/_static/og-social-dark.png"/>
+  <meta property="og:image" content="https://advanced-alchemy.litestar.dev/latest/_static/og-social-dark.png"/>
     <meta name="twitter:card" content="summary"/>
   </head>
 <body><div class="sy-head">
@@ -163,12 +163,16 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../repositories/index.html">Repositories</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../repositories/basics.html">Repository Basics</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../repositories/filtering.html">Filtering and Pagination</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../repositories/filtersets.html">Declarative Filters</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../repositories/cursor_pagination.html">Cursor Pagination</a></li>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../repositories/advanced.html">Advanced Repository</a></li>
 </ul>
 </li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../services.html">Services</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../service_composition.html">Service Composition</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../routing.html">Read/Write Routing</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../caching.html">Caching</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../opentelemetry.html">OpenTelemetry</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../cli.html">CLI &amp; Migrations</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../cli_commands.html">Command Workflows</a></li>
 </ul>
@@ -195,7 +199,10 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">API Reference</span></p>
 <ul>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/index.html">Overview</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/index.html">Overview</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/filterset.html">FilterSet</a></li>
+</ul>
+</li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/base.html">Declarative Base</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/mixins/index.html">Mixins</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/mixins/unique.html">Unique Key</a></li>
@@ -219,7 +226,10 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/repository.html">Repositories</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/repository_memory.html">Memory Repositories</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/service.html">Services</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/service_conversion.html">Schema Conversion &amp; Pagination</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/service_composition.html">Service Composition</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/filters.html">Filters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/cursor_pagination.html">Cursor Pagination</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/operations.html">Bulk Operations</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/types.html">Custom Types</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/routing.html">Replica Routing</a></li>
@@ -246,6 +256,7 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/cli.html">CLI Commands</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/exceptions.html">Exceptions</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/fixtures.html">Fixtures</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/utils.html">Utilities</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Contributing</span></p>
@@ -365,7 +376,7 @@ data-aria-dark="Switch to auto color mode">
 <p>This guide shows how to attach uploaded files to SQLAlchemy models in FastAPI and how to connect a single FastAPI app to more than one database.</p>
 <section id="storing-uploaded-files">
 <h2>Storing Uploaded Files<a class="headerlink" href="#storing-uploaded-files" title="Link to this heading">#</a></h2>
-<p>Register a local folder or cloud bucket (S3, GCS, Azure) in <code class="docutils literal notranslate"><span class="pre">storages</span></code> and add a <code class="docutils literal notranslate"><span class="pre">StoredObject</span></code> column to your model. In FastAPI routes that receive an <code class="docutils literal notranslate"><span class="pre">UploadFile</span></code>, pass <code class="docutils literal notranslate"><span class="pre">FileObject(backend=...,</span> <span class="pre">filename=file.filename,</span> <span class="pre">content=await</span> <span class="pre">file.read())</span></code> to <code class="docutils literal notranslate"><span class="pre">service.create(...)</span></code>—Advanced Alchemy saves the file when the transaction commits and deletes it if the row is deleted:</p>
+<p>Register a local folder or cloud bucket (S3, GCS, Azure) in <code class="docutils literal notranslate"><span class="pre">storages</span></code> and add a <code class="docutils literal notranslate"><span class="pre">StoredObject</span></code> column to your model. In FastAPI routes that receive an <code class="docutils literal notranslate"><span class="pre">UploadFile</span></code>, pass <code class="docutils literal notranslate"><span class="pre">FileObject(backend=...,</span> <span class="pre">filename=file.filename,</span> <span class="pre">content=await</span> <span class="pre">file.read())</span></code> to <code class="docutils literal notranslate"><span class="pre">service.create(...)</span></code>. Pending files are written when the transaction commits and deleted when the row is removed:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 </span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">uuid</span><span class="w"> </span><span class="kn">import</span> <span class="n">UUID</span>
@@ -375,15 +386,15 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">FileObject</span><span class="p">,</span> <span class="n">StoredObject</span><span class="p">,</span> <span class="n">storages</span>
 </span><span data-line="8">
 </span><span data-line="9"><span class="n">storage_tmp</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">()</span>
-</span><span data-line="10"><span class="n">storages</span><span class="o">.</span><span class="n">register_backend</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;file://</span><span class="si">{</span><span class="n">Path</span><span class="p">(</span><span class="n">storage_tmp</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="s2">&quot;fastapi_documents&quot;</span><span class="p">)</span>
+</span><span data-line="10"><span class="n">storages</span><span class="o">.</span><span class="n">register_backend</span><span class="p">(</span><span class="sa">f</span><span class="s2">"file://</span><span class="si">{</span><span class="n">Path</span><span class="p">(</span><span class="n">storage_tmp</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="s2">"fastapi_documents"</span><span class="p">)</span>
 </span><span data-line="11">
 </span><span data-line="12">
 </span><span data-line="13"><span class="k">class</span><span class="w"> </span><span class="nc">DocumentModel</span><span class="p">(</span><span class="n">base</span><span class="o">.</span><span class="n">UUIDBase</span><span class="p">):</span>
-</span><span data-line="14">    <span class="n">__tablename__</span> <span class="o">=</span> <span class="s2">&quot;fastapi_document&quot;</span>
+</span><span data-line="14">    <span class="n">__tablename__</span> <span class="o">=</span> <span class="s2">"fastapi_document"</span>
 </span><span data-line="15">
 </span><span data-line="16">    <span class="n">name</span><span class="p">:</span> <span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
 </span><span data-line="17">    <span class="n">file</span><span class="p">:</span> <span class="n">Mapped</span><span class="p">[</span><span class="n">FileObject</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="n">mapped_column</span><span class="p">(</span>
-</span><span data-line="18">        <span class="n">StoredObject</span><span class="p">(</span><span class="n">backend</span><span class="o">=</span><span class="s2">&quot;fastapi_documents&quot;</span><span class="p">),</span>
+</span><span data-line="18">        <span class="n">StoredObject</span><span class="p">(</span><span class="n">backend</span><span class="o">=</span><span class="s2">"fastapi_documents"</span><span class="p">),</span>
 </span><span data-line="19">        <span class="n">nullable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 </span><span data-line="20">    <span class="p">)</span>
 </span><span data-line="21">
@@ -397,7 +408,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="29">
 </span><span data-line="30">
 </span><span data-line="31"><span class="k">class</span><span class="w"> </span><span class="nc">DocumentResponse</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-</span><span data-line="32">    <span class="n">model_config</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;from_attributes&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
+</span><span data-line="32">    <span class="n">model_config</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"from_attributes"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
 </span><span data-line="33">
 </span><span data-line="34">    <span class="nb">id</span><span class="p">:</span> <span class="n">UUID</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 </span><span data-line="35">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
@@ -410,7 +421,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 <section id="connecting-multiple-databases">
 <h2>Connecting Multiple Databases<a class="headerlink" href="#connecting-multiple-databases" title="Link to this heading">#</a></h2>
-<p>Pass a list of configs with distinct <code class="docutils literal notranslate"><span class="pre">bind_key</span></code> names when your FastAPI app talks to more than one database (for example, an async main database and a sync reporting database):</p>
+<p>Pass a list of configs with distinct <code class="docutils literal notranslate"><span class="pre">bind_key</span></code> names when your FastAPI app connects to multiple databases (for example, an async primary database and a sync reporting database):</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
 </span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.extensions.fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 </span><span data-line="3">    <span class="n">AdvancedAlchemy</span><span class="p">,</span>
@@ -421,24 +432,24 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="8"><span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
 </span><span data-line="9"><span class="n">alchemy</span> <span class="o">=</span> <span class="n">AdvancedAlchemy</span><span class="p">(</span>
 </span><span data-line="10">    <span class="n">config</span><span class="o">=</span><span class="p">[</span>
-</span><span data-line="11">        <span class="n">SQLAlchemyAsyncConfig</span><span class="p">(</span><span class="n">connection_string</span><span class="o">=</span><span class="s2">&quot;sqlite+aiosqlite:///:memory:&quot;</span><span class="p">),</span>
+</span><span data-line="11">        <span class="n">SQLAlchemyAsyncConfig</span><span class="p">(</span><span class="n">connection_string</span><span class="o">=</span><span class="s2">"sqlite+aiosqlite:///:memory:"</span><span class="p">),</span>
 </span><span data-line="12">        <span class="n">SQLAlchemySyncConfig</span><span class="p">(</span>
-</span><span data-line="13">            <span class="n">connection_string</span><span class="o">=</span><span class="s2">&quot;sqlite+pysqlite:///:memory:&quot;</span><span class="p">,</span>
-</span><span data-line="14">            <span class="n">bind_key</span><span class="o">=</span><span class="s2">&quot;reporting&quot;</span><span class="p">,</span>
+</span><span data-line="13">            <span class="n">connection_string</span><span class="o">=</span><span class="s2">"sqlite+pysqlite:///:memory:"</span><span class="p">,</span>
+</span><span data-line="14">            <span class="n">bind_key</span><span class="o">=</span><span class="s2">"reporting"</span><span class="p">,</span>
 </span><span data-line="15">        <span class="p">),</span>
 </span><span data-line="16">    <span class="p">],</span>
 </span><span data-line="17">    <span class="n">app</span><span class="o">=</span><span class="n">app</span><span class="p">,</span>
 </span><span data-line="18"><span class="p">)</span>
-</span><span data-line="19"><span class="k">assert</span> <span class="n">alchemy</span><span class="o">.</span><span class="n">get_async_config</span><span class="p">()</span><span class="o">.</span><span class="n">bind_key</span> <span class="o">==</span> <span class="s2">&quot;default&quot;</span>
-</span><span data-line="20"><span class="k">assert</span> <span class="n">alchemy</span><span class="o">.</span><span class="n">get_sync_config</span><span class="p">(</span><span class="s2">&quot;reporting&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">bind_key</span> <span class="o">==</span> <span class="s2">&quot;reporting&quot;</span>
+</span><span data-line="19"><span class="k">assert</span> <span class="n">alchemy</span><span class="o">.</span><span class="n">get_async_config</span><span class="p">()</span><span class="o">.</span><span class="n">bind_key</span> <span class="o">==</span> <span class="s2">"default"</span>
+</span><span data-line="20"><span class="k">assert</span> <span class="n">alchemy</span><span class="o">.</span><span class="n">get_sync_config</span><span class="p">(</span><span class="s2">"reporting"</span><span class="p">)</span><span class="o">.</span><span class="n">bind_key</span> <span class="o">==</span> <span class="s2">"reporting"</span>
 </span></pre></div>
 </div>
 </section>
 <section id="related-guides">
 <h2>Related Guides<a class="headerlink" href="#related-guides" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="fastapi.html"><span class="doc">FastAPI Integration</span></a> — Core FastAPI setup, <code class="docutils literal notranslate"><span class="pre">Depends</span></code> services, and query filters.</p></li>
-<li><p><a class="reference internal" href="../../reference/extensions/fastapi/index.html"><span class="doc">FastAPI</span></a> — FastAPI extension API reference.</p></li>
+<li><p><a class="reference internal" href="fastapi.html"><span class="doc">FastAPI Integration</span></a>: Core FastAPI setup, <code class="docutils literal notranslate"><span class="pre">Depends</span></code> services, and query filters.</p></li>
+<li><p><a class="reference internal" href="../../reference/extensions/fastapi/index.html"><span class="doc">FastAPI</span></a>: FastAPI extension API reference.</p></li>
 </ul>
 </section>
 </section>
@@ -498,7 +509,7 @@ data-aria-dark="Switch to auto color mode">
       <script>let toggleHintHide = 'Click to hide';</script>
       <script>let toggleOpenOnPrint = 'true';</script>
       <script src="../../_static/togglebutton.js?v=b8b12719"></script>
-      <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
       <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
       <script src="../../_static/shibuya.js?v=50760d75"></script></body>
 </html>
