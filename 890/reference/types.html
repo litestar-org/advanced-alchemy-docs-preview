@@ -822,9 +822,10 @@ If None, internal pending data is used.</p></li>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">advanced_alchemy.types.</span></span><span class="sig-name descname"><span class="pre">EncryptedString</span></span><span class="sig-paren">(</span>
 
 <dl>
-<dd><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">DEFAULT_ENCRYPTION_KEY</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">FernetBackend</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">length</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">key_env</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">DEFAULT_ENCRYPTION_KEY_ENV</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em>,</dd>
 </dl>
 
@@ -833,20 +834,30 @@ If None, internal pending data is used.</p></li>
 <p>SQLAlchemy TypeDecorator for storing encrypted string values in a database.</p>
 <p>This type provides transparent encryption/decryption of string values using the specified backend.
 It extends <code class="xref py py-class docutils literal notranslate"><span class="pre">sqlalchemy.types.TypeDecorator</span></code> and implements String as its underlying type.</p>
+<p>When <code class="docutils literal notranslate"><span class="pre">key</span></code> is omitted, the key is resolved lazily when the vault is mounted in the following order:</p>
+<ol class="arabic simple">
+<li><p>Explicit <code class="docutils literal notranslate"><span class="pre">key</span></code> argument (if provided; called if callable).</p></li>
+<li><p>Process-wide default configured via <a class="reference internal" href="#advanced_alchemy.types.set_default_encryption_key" title="advanced_alchemy.types.set_default_encryption_key"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_default_encryption_key()</span></code></a> or
+<code class="docutils literal notranslate"><span class="pre">SQLAlchemy*Config(encryption_key=...)</span></code> (called if callable).</p></li>
+<li><p>Environment variable named by <code class="docutils literal notranslate"><span class="pre">key_env</span></code> (defaults to <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ENCRYPTION_KEY</span></code>).</p></li>
+<li><p>Deprecated process-random fallback key (scheduled for removal in 2.0.0).</p></li>
+</ol>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>key</strong> (<em>Union</em><em>[</em><em>str</em><em>, </em><em>bytes</em><em>, </em><em>Callable</em><em>[</em><em>[</em><em>]</em><em>, </em><em>Union</em><em>[</em><em>str</em><em>, </em><em>bytes</em><em>]</em><em>]</em><em>]</em>) – The encryption key. Can be a string, bytes, or callable returning either. Defaults to <code class="docutils literal notranslate"><span class="pre">os.urandom(32)</span></code>.</p></li>
+<li><p><strong>key</strong> (<em>Optional</em><em>[</em><em>Union</em><em>[</em><em>str</em><em>, </em><em>bytes</em><em>, </em><em>Callable</em><em>[</em><em>[</em><em>]</em><em>, </em><em>Union</em><em>[</em><em>str</em><em>, </em><em>bytes</em><em>]</em><em>]</em><em>]</em><em>]</em>) – Optional encryption key (<code class="docutils literal notranslate"><span class="pre">str</span></code>, <code class="docutils literal notranslate"><span class="pre">bytes</span></code>, or callable returning either).</p></li>
 <li><p><strong>backend</strong> (<em>type</em><em>[</em><a class="reference internal" href="#advanced_alchemy.types.EncryptionBackend" title="advanced_alchemy.types.EncryptionBackend"><em>EncryptionBackend</em></a><em>]</em>) – The encryption backend class to use. Defaults to <a class="reference internal" href="#advanced_alchemy.types.FernetBackend" title="advanced_alchemy.types.FernetBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">FernetBackend</span></code></a>.</p></li>
 <li><p><strong>length</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – The length of the unencrypted string. This is used for documentation and validation purposes only, as encrypted strings will be longer.</p></li>
+<li><p><strong>key_env</strong> (<em>str</em>) – Environment variable name consulted when no explicit or default key is configured. Defaults to <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ENCRYPTION_KEY</span></code>.</p></li>
 <li><p><strong>**kwargs</strong> (<em>Any</em>) – Additional arguments passed to the underlying String type.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Variables<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><strong>key</strong> – The encryption key.</p></li>
+<li><p><strong>key</strong> – The explicitly configured encryption key, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when resolved lazily.</p></li>
 <li><p><strong>backend</strong> – The encryption backend instance.</p></li>
 <li><p><strong>length</strong> – The unencrypted string length.</p></li>
+<li><p><strong>key_env</strong> – The environment variable name used for fallback key lookup.</p></li>
 </ul>
 </dd>
 </dl>
@@ -863,9 +874,11 @@ This is suitable for storing larger encrypted text content compared to Encrypted
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>key</strong> (<em>Union</em><em>[</em><em>str</em><em>, </em><em>bytes</em><em>, </em><em>Callable</em><em>[</em><em>[</em><em>]</em><em>, </em><em>Union</em><em>[</em><em>str</em><em>, </em><em>bytes</em><em>]</em><em>]</em><em>]</em>) – The encryption key. Can be a string, bytes, or callable returning either. Defaults to <code class="docutils literal notranslate"><span class="pre">os.urandom(32)</span></code>.</p></li>
+<li><p><strong>key</strong> (<em>Optional</em><em>[</em><em>Union</em><em>[</em><em>str</em><em>, </em><em>bytes</em><em>, </em><em>Callable</em><em>[</em><em>[</em><em>]</em><em>, </em><em>Union</em><em>[</em><em>str</em><em>, </em><em>bytes</em><em>]</em><em>]</em><em>]</em><em>]</em>) – Optional encryption key (<code class="docutils literal notranslate"><span class="pre">str</span></code>, <code class="docutils literal notranslate"><span class="pre">bytes</span></code>, or callable returning either).</p></li>
 <li><p><strong>backend</strong> (<em>type</em><em>[</em><a class="reference internal" href="#advanced_alchemy.types.EncryptionBackend" title="advanced_alchemy.types.EncryptionBackend"><em>EncryptionBackend</em></a><em>]</em>) – The encryption backend class to use. Defaults to <a class="reference internal" href="#advanced_alchemy.types.FernetBackend" title="advanced_alchemy.types.FernetBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">FernetBackend</span></code></a>.</p></li>
-<li><p><strong>**kwargs</strong> (<em>Any</em>) – Additional arguments passed to the underlying String type.</p></li>
+<li><p><strong>length</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – Optional maximum unencrypted string length for validation.</p></li>
+<li><p><strong>key_env</strong> (<em>str</em>) – Environment variable name consulted when no explicit or default key is configured.</p></li>
+<li><p><strong>**kwargs</strong> (<em>Any</em>) – Additional arguments passed to the underlying Text type.</p></li>
 </ul>
 </dd>
 </dl>
@@ -916,6 +929,38 @@ the ASCII-armored ciphertext is stored as text so the column type is unchanged.<
 <dl class="field-list simple">
 <dt class="field-odd">Variables<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>passphrase</strong> – The base64-encoded passphrase used for encryption and decryption.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="advanced_alchemy.types.DEFAULT_ENCRYPTION_KEY_ENV">
+<span class="sig-prename descclassname"><span class="pre">advanced_alchemy.types.</span></span><span class="sig-name descname"><span class="pre">DEFAULT_ENCRYPTION_KEY_ENV</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#advanced_alchemy.types.DEFAULT_ENCRYPTION_KEY_ENV" title="Link to this definition">#</a></dt>
+<dd><p>Default environment variable name (<code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ENCRYPTION_KEY</span></code>) consulted by encrypted column types when no explicit or default key is configured.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="advanced_alchemy.types.get_default_encryption_key">
+<span class="sig-prename descclassname"><span class="pre">advanced_alchemy.types.</span></span><span class="sig-name descname"><span class="pre">get_default_encryption_key</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#advanced_alchemy.types.get_default_encryption_key" title="Link to this definition">#</a></dt>
+<dd><p>Return the configured process-wide default encryption key, if any.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The configured key or callable, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if no process-wide default is set.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Optional</em>[<em>Union</em>[<em>str</em>, <em>bytes</em>, <em>Callable</em>[[], <em>Union</em>[<em>str</em>, <em>bytes</em>]]]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="advanced_alchemy.types.set_default_encryption_key">
+<span class="sig-prename descclassname"><span class="pre">advanced_alchemy.types.</span></span><span class="sig-name descname"><span class="pre">set_default_encryption_key</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#advanced_alchemy.types.set_default_encryption_key" title="Link to this definition">#</a></dt>
+<dd><p>Configure the process-wide default encryption key used by encrypted column types.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>key</strong> (<em>Optional</em><em>[</em><em>Union</em><em>[</em><em>str</em><em>, </em><em>bytes</em><em>, </em><em>Callable</em><em>[</em><em>[</em><em>]</em><em>, </em><em>Union</em><em>[</em><em>str</em><em>, </em><em>bytes</em><em>]</em><em>]</em><em>]</em><em>]</em>) – A static key (<code class="docutils literal notranslate"><span class="pre">str</span></code> or <code class="docutils literal notranslate"><span class="pre">bytes</span></code>), a zero-argument callable returning one,
+or <code class="docutils literal notranslate"><span class="pre">None</span></code> to clear the process-wide default.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1037,13 +1082,14 @@ commit it to persist single-use and attempt tracking.</p>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">advanced_alchemy.types.</span></span><span class="sig-name descname"><span class="pre">TOTPSecret</span></span><span class="sig-paren">(</span>
 
 <dl>
-<dd><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">FernetBackend</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">digits</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">6</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">interval</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">digest</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">issuer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">length</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">key_env</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">DEFAULT_ENCRYPTION_KEY_ENV</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em>,</dd>
 </dl>
 

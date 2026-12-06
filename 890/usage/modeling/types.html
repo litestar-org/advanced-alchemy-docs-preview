@@ -279,7 +279,10 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#common-column-types-at-a-glance">Common Column Types at a Glance</a></li>
 <li><a class="reference internal" href="#oracle-json-storage">Oracle JSON storage</a></li>
 <li><a class="reference internal" href="#examples-by-type">Examples by Type</a></li>
-<li><a class="reference internal" href="#storing-python-enums">Storing Python Enums</a></li>
+<li><a class="reference internal" href="#storing-python-enums">Storing Python Enums</a><ul>
+<li><a class="reference internal" href="#postgresql-enum-best-practices">PostgreSQL Enum Best Practices</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#related-guides">Related Guides</a></li>
 </ul>
 </div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/litestar-org/advanced-alchemy"
@@ -485,7 +488,7 @@ Vector Embeddings</label><div class="sd-tab-content docutils" id="sd-tab-item-2-
 </section>
 <section id="storing-python-enums">
 <h2>Storing Python Enums<a class="headerlink" href="#storing-python-enums" title="Link to this heading">#</a></h2>
-<p>By default, SQLAlchemy’s <code class="docutils literal notranslate"><span class="pre">Enum</span></code> persists member <strong>names</strong> (such as <code class="docutils literal notranslate"><span class="pre">&quot;ACTIVE&quot;</span></code>). Pass <code class="docutils literal notranslate"><span class="pre">values_callable</span></code> when your database schema stores member <strong>values</strong> (such as <code class="docutils literal notranslate"><span class="pre">&quot;active&quot;</span></code>), and set <code class="docutils literal notranslate"><span class="pre">native_enum=False</span></code> for portable <code class="docutils literal notranslate"><span class="pre">VARCHAR</span></code> constraints across backends:</p>
+<p>By default, SQLAlchemy’s <code class="docutils literal notranslate"><span class="pre">Enum</span></code> persists member <strong>names</strong> (such as <code class="docutils literal notranslate"><span class="pre">&quot;PENDING&quot;</span></code>). For <code class="docutils literal notranslate"><span class="pre">StrEnum</span></code> or <code class="docutils literal notranslate"><span class="pre">(str,</span> <span class="pre">enum.Enum)</span></code> classes, pass <code class="docutils literal notranslate"><span class="pre">values_callable</span></code> so the database stores member <strong>values</strong> (such as <code class="docutils literal notranslate"><span class="pre">&quot;pending&quot;</span></code>) consistently with JSON APIs and Pydantic/msgspec schemas:</p>
 <div class="sd-tab-set docutils">
 <input id="sd-tab-item-3" name="sd-tab-set-1" type="radio">
 <label aria-controls="sd-tab-item-3-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="3.9" for="sd-tab-item-3">
@@ -534,6 +537,15 @@ Python 3.11+</label><div class="sd-tab-content docutils" id="sd-tab-item-4-conte
 </div>
 </div>
 </div>
+<section id="postgresql-enum-best-practices">
+<h3>PostgreSQL Enum Best Practices<a class="headerlink" href="#postgresql-enum-best-practices" title="Link to this heading">#</a></h3>
+<p>Choose between portable <code class="docutils literal notranslate"><span class="pre">VARCHAR</span></code> enums and PostgreSQL native <code class="docutils literal notranslate"><span class="pre">ENUM</span></code> types based on how often your enum values change:</p>
+<ul class="simple">
+<li><p><strong>Portable ``VARCHAR`` with ``CHECK`` constraint (``native_enum=False``)</strong>: Preferred when enum values change frequently or when the same models target SQLite/MySQL alongside PostgreSQL. Adding or removing values does not require PostgreSQL <code class="docutils literal notranslate"><span class="pre">ALTER</span> <span class="pre">TYPE</span></code> DDL.</p></li>
+<li><p><strong>Native PostgreSQL ``ENUM`` (``native_enum=True``, the default on PostgreSQL)</strong>: Enforces strict database-level validation with compact 4-byte storage. Always supply a stable <code class="docutils literal notranslate"><span class="pre">name</span></code> (for example, <code class="docutils literal notranslate"><span class="pre">sa.Enum(JobState,</span> <span class="pre">name=&quot;job_state&quot;,</span> <span class="pre">values_callable=lambda</span> <span class="pre">obj:</span> <span class="pre">[item.value</span> <span class="pre">for</span> <span class="pre">item</span> <span class="pre">in</span> <span class="pre">obj])</span></code>) so Alembic tracks a predictable type name.</p></li>
+<li><p><strong>Automatic migration detection</strong>: Alembic does not detect added or removed PostgreSQL <code class="docutils literal notranslate"><span class="pre">ENUM</span></code> values on its own. Advanced Alchemy automatically enables <code class="docutils literal notranslate"><span class="pre">alembic-postgresql-enum</span></code> detection for PostgreSQL connections when installed (included with the <code class="docutils literal notranslate"><span class="pre">asyncpg</span></code>, <code class="docutils literal notranslate"><span class="pre">psycopg</span></code>, and <code class="docutils literal notranslate"><span class="pre">psycopg2</span></code> extras); see <a class="reference internal" href="../cli_commands.html"><span class="doc">CLI Command Workflows</span></a> for configuration details.</p></li>
+</ul>
+</section>
 </section>
 <section id="related-guides">
 <h2>Related Guides<a class="headerlink" href="#related-guides" title="Link to this heading">#</a></h2>
