@@ -199,10 +199,7 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">API Reference</span></p>
 <ul>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/index.html">Overview</a><ul>
-<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/filterset.html">FilterSet</a></li>
-</ul>
-</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/index.html">Overview</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/base.html">Declarative Base</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/mixins/index.html">Mixins</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../reference/mixins/unique.html">Unique Key</a></li>
@@ -223,15 +220,27 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="../reference/config/types.html">Types</a></li>
 </ul>
 </li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/repository.html">Repositories</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/repository_memory.html">Memory Repositories</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/service.html">Services</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/service_conversion.html">Schema Conversion &amp; Pagination</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/service_composition.html">Service Composition</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/repository.html">Repositories</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/repository_query.html">Slug &amp; Query Repositories</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/repository_protocols.html">Protocols &amp; Helpers</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/repository_memory.html">Memory Repositories</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/service.html">Services</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/service_read.html">Read &amp; Query Services</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/service_conversion.html">Schema Conversion &amp; Pagination</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/service_composition.html">Service Composition</a></li>
+</ul>
+</li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/filters.html">Filters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/filterset.html">FilterSet</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/cursor_pagination.html">Cursor Pagination</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/operations.html">Bulk Operations</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/types.html">Custom Types</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/types.html">Custom Types</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/types_storage.html">Object Storage</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/types_security.html">Encryption &amp; Auth</a></li>
+</ul>
+</li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/routing.html">Replica Routing</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/cache.html">Caching</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/extensions/index.html">Framework Extensions</a><ul>
@@ -374,7 +383,7 @@ data-aria-dark="Switch to auto color mode">
 <p><code class="docutils literal notranslate"><span class="pre">ServiceGroup</span></code> coordinates multiple services on one shared SQLAlchemy session so multi-model workflows commit or roll back as a single unit of work.</p>
 <section id="defining-a-servicegroup">
 <h2>Defining a ServiceGroup<a class="headerlink" href="#defining-a-servicegroup" title="Link to this heading">#</a></h2>
-<p>Declare a subclass of <a class="reference internal" href="../reference/service_composition.html#advanced_alchemy.service._group.ServiceGroup" title="advanced_alchemy.service.ServiceGroup"><code class="xref py py-class docutils literal notranslate"><span class="pre">ServiceGroup</span></code></a> with type annotations for each member service:</p>
+<p>Declare a subclass of <a class="reference internal" href="../reference/service_composition.html#advanced_alchemy.service.ServiceGroup" title="advanced_alchemy.service.ServiceGroup"><code class="xref py py-class docutils literal notranslate"><span class="pre">ServiceGroup</span></code></a> with type annotations for each member service:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
 </span><span data-line="2">
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy</span><span class="w"> </span><span class="kn">import</span> <span class="n">ForeignKey</span><span class="p">,</span> <span class="n">String</span>
@@ -495,7 +504,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 <section id="managed-member-lifetimes">
 <h2>Managed Member Lifetimes<a class="headerlink" href="#managed-member-lifetimes" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">Group.new(...)</span></code> enters custom member <code class="docutils literal notranslate"><span class="pre">.new()</span></code> contexts and nested groups on the same session. Group options are forwarded when the factory accepts them, including explicit <code class="docutils literal notranslate"><span class="pre">False</span></code> values. Members close in reverse acquisition order; acquisition failures and cancellation reach previously entered contexts before propagating.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Group.new(...)</span></code> enters custom member <code class="docutils literal notranslate"><span class="pre">.new()</span></code> contexts and nested groups on the same session. Group options are forwarded when the factory accepts them, including explicit <code class="docutils literal notranslate"><span class="pre">False</span></code> values. Members close in reverse acquisition order; acquisition failures and cancellation reach already-entered contexts before propagating.</p>
 <p>Direct <code class="docutils literal notranslate"><span class="pre">Group(session,</span> <span class="pre">...)</span></code> construction calls member constructors only. Use <code class="docutils literal notranslate"><span class="pre">.new()</span></code> when members require managed setup or cleanup. A supplied session remains owned by the caller. Group acquisition shares a session but does not commit it automatically; commit explicitly or configure the session owner to manage transactions.</p>
 </section>
 <section id="litestar-integration">

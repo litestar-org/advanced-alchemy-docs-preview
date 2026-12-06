@@ -199,10 +199,7 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">API Reference</span></p>
 <ul>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/index.html">Overview</a><ul>
-<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/filterset.html">FilterSet</a></li>
-</ul>
-</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/index.html">Overview</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/base.html">Declarative Base</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/mixins/index.html">Mixins</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../reference/mixins/unique.html">Unique Key</a></li>
@@ -223,15 +220,27 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="../reference/config/types.html">Types</a></li>
 </ul>
 </li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/repository.html">Repositories</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/repository_memory.html">Memory Repositories</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/service.html">Services</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/service_conversion.html">Schema Conversion &amp; Pagination</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/service_composition.html">Service Composition</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/repository.html">Repositories</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/repository_query.html">Slug &amp; Query Repositories</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/repository_protocols.html">Protocols &amp; Helpers</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/repository_memory.html">Memory Repositories</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/service.html">Services</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/service_read.html">Read &amp; Query Services</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/service_conversion.html">Schema Conversion &amp; Pagination</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/service_composition.html">Service Composition</a></li>
+</ul>
+</li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/filters.html">Filters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/filterset.html">FilterSet</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/cursor_pagination.html">Cursor Pagination</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/operations.html">Bulk Operations</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/types.html">Custom Types</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/types.html">Custom Types</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/types_storage.html">Object Storage</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../reference/types_security.html">Encryption &amp; Auth</a></li>
+</ul>
+</li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/routing.html">Replica Routing</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/cache.html">Caching</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/extensions/index.html">Framework Extensions</a><ul>
@@ -635,7 +644,7 @@ Python 3.10+</label><div class="sd-tab-content docutils" id="sd-tab-item-5-conte
 </section>
 <section id="safe-re-runs-across-deployments">
 <h2>Safe Re-Runs Across Deployments<a class="headerlink" href="#safe-re-runs-across-deployments" title="Link to this heading">#</a></h2>
-<p>Use <code class="docutils literal notranslate"><span class="pre">upsert_many</span></code> instead of <code class="docutils literal notranslate"><span class="pre">add_many</span></code> when a seed script runs on every deployment so existing rows are updated cleanly without duplicate errors:</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">upsert_many</span></code> instead of <code class="docutils literal notranslate"><span class="pre">add_many</span></code> when a seed script runs on every deployment so existing rows are updated in place without duplicate errors:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">seed_roles</span><span class="p">(</span><span class="n">role_service</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">fixtures_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 </span><span data-line="2">    <span class="n">rows</span> <span class="o">=</span> <span class="k">await</span> <span class="n">open_fixture_async</span><span class="p">(</span><span class="n">fixtures_path</span><span class="p">,</span> <span class="s2">"role"</span><span class="p">)</span>
 </span><span data-line="3">    <span class="k">await</span> <span class="n">role_service</span><span class="o">.</span><span class="n">upsert_many</span><span class="p">(</span><span class="n">match_fields</span><span class="o">=</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">data</span><span class="o">=</span><span class="n">rows</span><span class="p">,</span> <span class="n">auto_commit</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>

@@ -199,10 +199,7 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">API Reference</span></p>
 <ul>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/index.html">Overview</a><ul>
-<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/filterset.html">FilterSet</a></li>
-</ul>
-</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/index.html">Overview</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/base.html">Declarative Base</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/mixins/index.html">Mixins</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/mixins/unique.html">Unique Key</a></li>
@@ -223,15 +220,27 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/config/types.html">Types</a></li>
 </ul>
 </li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/repository.html">Repositories</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/repository_memory.html">Memory Repositories</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/service.html">Services</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/service_conversion.html">Schema Conversion &amp; Pagination</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/service_composition.html">Service Composition</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/repository.html">Repositories</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/repository_query.html">Slug &amp; Query Repositories</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/repository_protocols.html">Protocols &amp; Helpers</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/repository_memory.html">Memory Repositories</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/service.html">Services</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/service_read.html">Read &amp; Query Services</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/service_conversion.html">Schema Conversion &amp; Pagination</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/service_composition.html">Service Composition</a></li>
+</ul>
+</li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/filters.html">Filters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/filterset.html">FilterSet</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/cursor_pagination.html">Cursor Pagination</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/operations.html">Bulk Operations</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/types.html">Custom Types</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/types.html">Custom Types</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/types_storage.html">Object Storage</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/types_security.html">Encryption &amp; Auth</a></li>
+</ul>
+</li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/routing.html">Replica Routing</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/cache.html">Caching</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/extensions/index.html">Framework Extensions</a><ul>
@@ -483,7 +492,7 @@ Tuple Key &amp; Bulk Delete</label><div class="sd-tab-content docutils" id="sd-t
 </section>
 <section id="handling-database-exceptions">
 <h2>Handling Database Exceptions<a class="headerlink" href="#handling-database-exceptions" title="Link to this heading">#</a></h2>
-<p>Database drivers raise backend-specific DBAPI error codes when unique or foreign-key constraints fail. Repositories translate native constraint errors across PostgreSQL, CockroachDB, SQLite, MySQL, MariaDB, DuckDB, Oracle, SQL Server, and Spanner into typed Python exceptions:</p>
+<p>Database drivers raise backend-specific DBAPI error codes when unique or foreign-key constraints fail. Repositories translate native constraint errors across PostgreSQL, CockroachDB, SQLite, MySQL, MariaDB, DuckDB, Oracle, SQL Server, and Spanner into typed Python exceptions (<code class="docutils literal notranslate"><span class="pre">DuplicateKeyError</span></code>, <code class="docutils literal notranslate"><span class="pre">ForeignKeyError</span></code>, <code class="docutils literal notranslate"><span class="pre">CheckConstraintError</span></code>, <code class="docutils literal notranslate"><span class="pre">IntegrityError</span></code>). Non-integrity SQLAlchemy <code class="docutils literal notranslate"><span class="pre">StatementError</span></code> subclasses (such as <code class="docutils literal notranslate"><span class="pre">OperationalError</span></code>, <code class="docutils literal notranslate"><span class="pre">ProgrammingError</span></code>, <code class="docutils literal notranslate"><span class="pre">DataError</span></code>, and <code class="docutils literal notranslate"><span class="pre">InterfaceError</span></code>) raise <code class="docutils literal notranslate"><span class="pre">RepositoryError</span></code> instead of <code class="docutils literal notranslate"><span class="pre">IntegrityError</span></code>:</p>
 <div class="sd-tab-set docutils">
 <input id="sd-tab-item-3" name="sd-tab-set-1" type="radio">
 <label aria-controls="sd-tab-item-3-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="3.9" for="sd-tab-item-3">
