@@ -199,10 +199,7 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">API Reference</span></p>
 <ul>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/index.html">Overview</a><ul>
-<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/filterset.html">FilterSet</a></li>
-</ul>
-</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/index.html">Overview</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/base.html">Declarative Base</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/mixins/index.html">Mixins</a><ul>
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/mixins/unique.html">Unique Key</a></li>
@@ -223,15 +220,27 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/config/types.html">Types</a></li>
 </ul>
 </li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/repository.html">Repositories</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/repository_memory.html">Memory Repositories</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/service.html">Services</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/service_conversion.html">Schema Conversion &amp; Pagination</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/service_composition.html">Service Composition</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/repository.html">Repositories</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/repository_query.html">Slug &amp; Query Repositories</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/repository_protocols.html">Protocols &amp; Helpers</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/repository_memory.html">Memory Repositories</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/service.html">Services</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/service_read.html">Read &amp; Query Services</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/service_conversion.html">Schema Conversion &amp; Pagination</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/service_composition.html">Service Composition</a></li>
+</ul>
+</li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/filters.html">Filters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/filterset.html">FilterSet</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/cursor_pagination.html">Cursor Pagination</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/operations.html">Bulk Operations</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/types.html">Custom Types</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/types.html">Custom Types</a><ul>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/types_storage.html">Object Storage</a></li>
+<li class="toctree-l2 _expand"><a class="reference internal" href="../../reference/types_security.html">Encryption &amp; Auth</a></li>
+</ul>
+</li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/routing.html">Replica Routing</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/cache.html">Caching</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/extensions/index.html">Framework Extensions</a><ul>
@@ -374,7 +383,7 @@ data-aria-dark="Switch to auto color mode">
 </div><article class="yue" role="main">
           <section id="litestar-database-and-server-sessions">
 <h1>Litestar Database and Server Sessions<a class="headerlink" href="#litestar-database-and-server-sessions" title="Link to this heading">#</a></h1>
-<p>This guide covers two distinct session layers in Litestar:</p>
+<p>Litestar uses two session layers:</p>
 <ol class="arabic simple">
 <li><p><strong>Database sessions</strong>: Per-request SQLAlchemy <code class="docutils literal notranslate"><span class="pre">Session</span></code> or <code class="docutils literal notranslate"><span class="pre">AsyncSession</span></code> instances used by repositories and services.</p></li>
 <li><p><strong>Server-side HTTP sessions and key-value stores</strong>: Persisting Litestar server-side session payloads and store entries in a SQL table instead of Redis.</p></li>
@@ -472,23 +481,26 @@ data-aria-dark="Switch to auto color mode">
 <input id="sd-tab-item-3" name="sd-tab-set-0" type="radio">
 <label aria-controls="sd-tab-item-3-content" class="sd-tab-label" for="sd-tab-item-3">
 Dedicated Session Backend</label><div class="sd-tab-content docutils" id="sd-tab-item-3-content">
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.extensions.litestar.session</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-</span><span data-line="2">    <span class="n">SQLAlchemyAsyncSessionBackend</span><span class="p">,</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">UUIDBase</span>
+</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.extensions.litestar.session</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 </span><span data-line="3">    <span class="n">SessionModelMixin</span><span class="p">,</span>
 </span><span data-line="4"><span class="p">)</span>
 </span><span data-line="5">
 </span><span data-line="6">
-</span><span data-line="7"><span class="k">class</span><span class="w"> </span><span class="nc">UserSessionModel</span><span class="p">(</span><span class="n">SessionModelMixin</span><span class="p">):</span>
+</span><span data-line="7"><span class="k">class</span><span class="w"> </span><span class="nc">UserSessionModel</span><span class="p">(</span><span class="n">UUIDBase</span><span class="p">,</span> <span class="n">SessionModelMixin</span><span class="p">):</span>
 </span><span data-line="8">    <span class="n">__tablename__</span> <span class="o">=</span> <span class="s2">"litestar_user_sessions"</span>
-</span><span data-line="9">
-</span><span data-line="10">
-</span><span data-line="11"><span class="k">assert</span> <span class="nb">issubclass</span><span class="p">(</span><span class="n">UserSessionModel</span><span class="p">,</span> <span class="n">SessionModelMixin</span><span class="p">)</span>
-</span><span data-line="12"><span class="k">assert</span> <span class="n">SQLAlchemyAsyncSessionBackend</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
 </span></pre></div>
 </div>
 </div>
 </div>
-<p>Both backends use native database upserts and expose <code class="docutils literal notranslate"><span class="pre">delete_expired()</span></code> for removing expired rows from scheduled jobs or lifecycle hooks.</p>
+<p>Both backends use native database upserts. Call <code class="docutils literal notranslate"><span class="pre">await</span> <span class="pre">store.delete_expired()</span></code> from a scheduled job or lifecycle hook (on a store with a <code class="docutils literal notranslate"><span class="pre">namespace</span></code> configured) to remove expired rows:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.extensions.litestar.store</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLAlchemyStore</span>
+</span><span data-line="2">
+</span><span data-line="3">
+</span><span data-line="4"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">purge_expired_entries</span><span class="p">(</span><span class="n">store</span><span class="p">:</span> <span class="n">SQLAlchemyStore</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="5">    <span class="k">await</span> <span class="n">store</span><span class="o">.</span><span class="n">delete_expired</span><span class="p">()</span>
+</span></pre></div>
+</div>
 </section>
 <section id="related-guides">
 <h2>Related Guides<a class="headerlink" href="#related-guides" title="Link to this heading">#</a></h2>
