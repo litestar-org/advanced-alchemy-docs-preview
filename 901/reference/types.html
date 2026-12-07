@@ -825,7 +825,7 @@ If None, internal pending data is used.</p></li>
 <dd><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">FernetBackend</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">length</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">key_env</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">DEFAULT_ENCRYPTION_KEY_ENV</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">key_env</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em>,</dd>
 </dl>
 
@@ -837,10 +837,11 @@ It extends <code class="xref py py-class docutils literal notranslate"><span cla
 <p>When <code class="docutils literal notranslate"><span class="pre">key</span></code> is omitted, the key is resolved lazily when the vault is mounted in the following order:</p>
 <ol class="arabic simple">
 <li><p>Explicit <code class="docutils literal notranslate"><span class="pre">key</span></code> argument (if provided; called if callable).</p></li>
-<li><p>Process-wide default configured via <a class="reference internal" href="#advanced_alchemy.types.set_default_encryption_key" title="advanced_alchemy.types.set_default_encryption_key"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_default_encryption_key()</span></code></a> or
-<code class="docutils literal notranslate"><span class="pre">SQLAlchemy*Config(encryption_key=...)</span></code> (called if callable).</p></li>
-<li><p>Environment variable named by <code class="docutils literal notranslate"><span class="pre">key_env</span></code> (defaults to <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ENCRYPTION_KEY</span></code>).</p></li>
-<li><p>Deprecated process-random fallback key (scheduled for removal in 2.0.0).</p></li>
+<li><p>Explicit <code class="docutils literal notranslate"><span class="pre">key_env</span></code> environment variable (when passed to the constructor; missing or empty raises).</p></li>
+<li><p>Engine-scoped key configured via <code class="docutils literal notranslate"><span class="pre">SQLAlchemy*Config(encryption_key=...)</span></code> (called if callable).</p></li>
+<li><p>Process-wide default configured via <a class="reference internal" href="#advanced_alchemy.types.set_default_encryption_key" title="advanced_alchemy.types.set_default_encryption_key"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_default_encryption_key()</span></code></a> (called if callable).</p></li>
+<li><p>Default <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ENCRYPTION_KEY</span></code> environment variable (empty raises).</p></li>
+<li><p>Deprecated process-random fallback key (scheduled for removal in 2.0.0; disallowed by <a class="reference internal" href="#advanced_alchemy.types.TOTPSecret" title="advanced_alchemy.types.TOTPSecret"><code class="xref py py-class docutils literal notranslate"><span class="pre">TOTPSecret</span></code></a>).</p></li>
 </ol>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -848,7 +849,8 @@ It extends <code class="xref py py-class docutils literal notranslate"><span cla
 <li><p><strong>key</strong> (<em>Optional</em><em>[</em><em>Union</em><em>[</em><em>str</em><em>, </em><em>bytes</em><em>, </em><em>Callable</em><em>[</em><em>[</em><em>]</em><em>, </em><em>Union</em><em>[</em><em>str</em><em>, </em><em>bytes</em><em>]</em><em>]</em><em>]</em><em>]</em>) – Optional encryption key (<code class="docutils literal notranslate"><span class="pre">str</span></code>, <code class="docutils literal notranslate"><span class="pre">bytes</span></code>, or callable returning either).</p></li>
 <li><p><strong>backend</strong> (<em>type</em><em>[</em><a class="reference internal" href="#advanced_alchemy.types.EncryptionBackend" title="advanced_alchemy.types.EncryptionBackend"><em>EncryptionBackend</em></a><em>]</em>) – The encryption backend class to use. Defaults to <a class="reference internal" href="#advanced_alchemy.types.FernetBackend" title="advanced_alchemy.types.FernetBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">FernetBackend</span></code></a>.</p></li>
 <li><p><strong>length</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – The length of the unencrypted string. This is used for documentation and validation purposes only, as encrypted strings will be longer.</p></li>
-<li><p><strong>key_env</strong> (<em>str</em>) – Environment variable name consulted when no explicit or default key is configured. Defaults to <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ENCRYPTION_KEY</span></code>.</p></li>
+<li><p><strong>key_env</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em>) – Optional environment variable name consulted for key lookup. When explicitly passed,
+the variable must be set and non-empty. Defaults to <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ENCRYPTION_KEY</span></code>.</p></li>
 <li><p><strong>**kwargs</strong> (<em>Any</em>) – Additional arguments passed to the underlying String type.</p></li>
 </ul>
 </dd>
@@ -877,7 +879,7 @@ This is suitable for storing larger encrypted text content compared to Encrypted
 <li><p><strong>key</strong> (<em>Optional</em><em>[</em><em>Union</em><em>[</em><em>str</em><em>, </em><em>bytes</em><em>, </em><em>Callable</em><em>[</em><em>[</em><em>]</em><em>, </em><em>Union</em><em>[</em><em>str</em><em>, </em><em>bytes</em><em>]</em><em>]</em><em>]</em><em>]</em>) – Optional encryption key (<code class="docutils literal notranslate"><span class="pre">str</span></code>, <code class="docutils literal notranslate"><span class="pre">bytes</span></code>, or callable returning either).</p></li>
 <li><p><strong>backend</strong> (<em>type</em><em>[</em><a class="reference internal" href="#advanced_alchemy.types.EncryptionBackend" title="advanced_alchemy.types.EncryptionBackend"><em>EncryptionBackend</em></a><em>]</em>) – The encryption backend class to use. Defaults to <a class="reference internal" href="#advanced_alchemy.types.FernetBackend" title="advanced_alchemy.types.FernetBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">FernetBackend</span></code></a>.</p></li>
 <li><p><strong>length</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – Optional maximum unencrypted string length for validation.</p></li>
-<li><p><strong>key_env</strong> (<em>str</em>) – Environment variable name consulted when no explicit or default key is configured.</p></li>
+<li><p><strong>key_env</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em>) – Environment variable name consulted when no explicit or default key is configured.</p></li>
 <li><p><strong>**kwargs</strong> (<em>Any</em>) – Additional arguments passed to the underlying Text type.</p></li>
 </ul>
 </dd>
@@ -1089,7 +1091,7 @@ commit it to persist single-use and attempt tracking.</p>
 <dd><em class="sig-param"><span class="n"><span class="pre">digest</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">issuer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">length</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">key_env</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">DEFAULT_ENCRYPTION_KEY_ENV</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">key_env</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em>,</dd>
 </dl>
 
