@@ -5,6 +5,55 @@
 
 .. changelog:: 1.13.0
 
+    .. change:: harden cache invalidation, framework lifecycles, and 1.x deprecation shims
+        :type: bugfix
+        :pr: 902
+
+        Queues repository cache invalidation before ``auto_commit`` flush/commit using
+        the resolved primary key (including ``get_and_update`` and ``get_or_upsert``),
+        fixes ``PasswordHash`` so ``HashedPassword`` and ``verify_and_update`` hashes
+        are not double-hashed, aligns ``NO_VALUE`` with ``dogpile.cache``, fixes
+        Litestar engine disposal and prefixed ``FilterSet`` dependency keys, guarantees
+        FastAPI session cleanup and ``ServiceGroup`` config forwarding, prevents
+        multi-config state/context key collisions in Starlette and Sanic, strips
+        ``class_`` in both sync and async routing session makers, emits deprecation
+        warnings for ``SentinelKwargs``, and hardens CLI config resolution.
+
+    .. change:: fix Sanic session lifecycle, commit error handling, and request cleanup
+        :type: bugfix
+        :pr: 901
+        :issue: 887
+
+        Stores a real ``AsyncSession`` or ``Session`` lazily on ``request.ctx`` instead
+        of eagerly storing an un-entered session context manager, propagates autocommit
+        failures as 500 error responses (with rollback and ``ERROR`` logging) rather
+        than returning silent 2xx responses, and registers ``http.lifecycle.complete``
+        cleanup so streaming, WebSocket, and disconnected requests close any opened
+        session.
+
+    .. change:: let ExistsFilter propagate clause construction errors
+        :type: bugfix
+        :pr: 900
+        :issue: 888
+
+        Removes the broad exception fallback in :meth:`~advanced_alchemy.filters.ExistsFilter.get_exists_clause`
+        so invalid models or subquery construction errors propagate like ``NotExistsFilter``.
+
+    .. change:: redact encryption keys and credentials in repr, add engine-scoped lazy key resolution, and make vault mounting thread-safe
+        :type: bugfix
+        :pr: 899
+
+        Omits encryption keys from ``EncryptedString``, ``EncryptedText``, and
+        ``TOTPSecret`` ``repr()`` output and redacts credentials in SQLAlchemy and
+        routing config ``repr()`` output so secrets never appear in Alembic migrations
+        or logs, adds lazy key resolution via engine-scoped
+        ``SQLAlchemy*Config(encryption_key=...)``, ``set_default_encryption_key()``,
+        and ``ADVANCED_ALCHEMY_ENCRYPTION_KEY`` (raising on empty or missing explicit
+        environment variables and requiring a configured key for ``TOTPSecret``),
+        guards vault mounting and backend operations with a lock, and resolves
+        ``PGCryptoBackend`` passphrases per execution and dialect without leaking
+        stale passphrases across cached statements or engines.
+
     .. change:: read the StoredObject and FileObject backend key without a registry lookup
         :type: bugfix
         :pr: 882
