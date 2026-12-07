@@ -655,7 +655,8 @@ multiple configs.</p>
 <dd><p>Key that signs cursor pagination tokens issued by Litestar and FastAPI filter dependencies.</p>
 <p>Applies to every filter dependency of the application that sets no secret of its own. When unset, the
 <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_PAGINATION_CURSOR_SECRET</span></code> and <code class="docutils literal notranslate"><span class="pre">SECRET_KEY</span></code> environment variables are used.
-Configurations of one application must agree on the value.</p>
+Configurations of one application must agree on the value. Excluded from <code class="docutils literal notranslate"><span class="pre">repr(config)</span></code> so secrets
+are never written to logs.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="../../usage/repositories/cursor_pagination.html"><span class="doc">Cursor Pagination</span></a></p>
@@ -677,13 +678,11 @@ Configurations of one application must agree on the value.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="advanced_alchemy.config.common.GenericSQLAlchemyConfig.encryption_key">
 <span class="sig-name descname"><span class="pre">encryption_key</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">bytes</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">bytes</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#advanced_alchemy.config.common.GenericSQLAlchemyConfig.encryption_key" title="Link to this definition">#</a></dt>
-<dd><p>Optional process-wide encryption key for <a class="reference internal" href="../types_security.html#advanced_alchemy.types.EncryptedString" title="advanced_alchemy.types.EncryptedString"><code class="xref py py-class docutils literal notranslate"><span class="pre">EncryptedString</span></code></a>,
+<dd><p>Optional engine-scoped encryption key for <a class="reference internal" href="../types_security.html#advanced_alchemy.types.EncryptedString" title="advanced_alchemy.types.EncryptedString"><code class="xref py py-class docutils literal notranslate"><span class="pre">EncryptedString</span></code></a>,
 <a class="reference internal" href="../types_security.html#advanced_alchemy.types.EncryptedText" title="advanced_alchemy.types.EncryptedText"><code class="xref py py-class docutils literal notranslate"><span class="pre">EncryptedText</span></code></a>, and
 <a class="reference internal" href="../types_security.html#advanced_alchemy.types.TOTPSecret" title="advanced_alchemy.types.TOTPSecret"><code class="xref py py-class docutils literal notranslate"><span class="pre">TOTPSecret</span></code></a> columns.</p>
-<p>When provided, <code class="docutils literal notranslate"><span class="pre">__post_init__</span></code> registers the key via
-<a class="reference internal" href="../types_security.html#advanced_alchemy.types.set_default_encryption_key" title="advanced_alchemy.types.set_default_encryption_key"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_default_encryption_key</span></code></a>.
-This setting is process-global: the most recently initialized configuration with an
-<code class="docutils literal notranslate"><span class="pre">encryption_key</span></code> sets the process-wide default for columns that omit an explicit <code class="docutils literal notranslate"><span class="pre">key</span></code>.
+<p>When provided, the key is associated with the SQLAlchemy engine(s) created or managed by this
+configuration so multiple configurations with different keys do not overwrite one another.
 Excluded from <code class="docutils literal notranslate"><span class="pre">repr(config)</span></code> so secrets are never written to logs.</p>
 </dd></dl>
 
