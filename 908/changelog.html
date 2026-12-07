@@ -639,19 +639,23 @@ data-aria-dark="Switch to auto color mode">
 <p>Adds the <code class="docutils literal notranslate"><span class="pre">shell</span></code> command to the standalone and framework database CLI
 groups, launching IPython (or Python’s standard REPL with <code class="docutils literal notranslate"><span class="pre">--plain</span></code>)
 pre-populated with <code class="docutils literal notranslate"><span class="pre">config</span></code>, <code class="docutils literal notranslate"><span class="pre">engine</span></code>, <code class="docutils literal notranslate"><span class="pre">session_maker</span></code>,
-<code class="docutils literal notranslate"><span class="pre">get_session</span></code>, <code class="docutils literal notranslate"><span class="pre">select</span></code>, and discovered models for the selected
-<code class="docutils literal notranslate"><span class="pre">--bind-key</span></code>, with automatic engine and routing pool disposal on exit.</p>
+<code class="docutils literal notranslate"><span class="pre">get_session</span></code>, <code class="docutils literal notranslate"><span class="pre">select</span></code>, <code class="docutils literal notranslate"><span class="pre">run</span></code> (for async configs), and discovered
+models for the selected <code class="docutils literal notranslate"><span class="pre">--bind-key</span></code> (supporting repeatable <code class="docutils literal notranslate"><span class="pre">--import</span></code>
+flags for unimported model modules), using <code class="docutils literal notranslate"><span class="pre">NullPool</span></code> for non-memory async
+configs and disposing engine and routing pools safely on exit.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/908">https://github.com/litestar-org/advanced-alchemy/pull/908</a></span></p>
 </div>
 </dd>
-<dt>support environment variable and pyproject.toml configuration<a class="headerlink reference internal" href="#1.13.0-support environment variable and pyproject.toml configuration" id="1.13.0-support environment variable and pyproject.toml configuration">#</a></dt><dd><div class="changelog-change docutils container">
-<p>Resolves unset scalar, engine, and Alembic settings on
-<a class="reference internal" href="reference/config/asyncio.html#advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig" title="advanced_alchemy.config.SQLAlchemyAsyncConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">SQLAlchemyAsyncConfig</span></code></a> and
-<a class="reference internal" href="reference/config/sync.html#advanced_alchemy.config.sync.SQLAlchemySyncConfig" title="advanced_alchemy.config.SQLAlchemySyncConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">SQLAlchemySyncConfig</span></code></a> from
-<code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_*</span></code> environment variables and <code class="docutils literal notranslate"><span class="pre">[tool.advanced-alchemy]</span></code>
-tables in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> (also accepting <code class="docutils literal notranslate"><span class="pre">[tool.advanced_alchemy]</span></code> and
-<code class="docutils literal notranslate"><span class="pre">[tool.alchemy]</span></code>), while preserving explicit constructor arguments and
-redacting <code class="docutils literal notranslate"><span class="pre">pagination_cursor_secret</span></code> from <code class="docutils literal notranslate"><span class="pre">repr()</span></code>.</p>
+<dt>add opt-in environment variable and pyproject.toml configuration loaders<a class="headerlink reference internal" href="#1.13.0-add opt-in environment variable and pyproject.toml configuration loaders" id="1.13.0-add opt-in environment variable and pyproject.toml configuration loaders">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Adds opt-in <a class="reference internal" href="reference/config/common.html#advanced_alchemy.config.common.GenericSQLAlchemyConfig.from_env" title="advanced_alchemy.config.GenericSQLAlchemyConfig.from_env"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_env()</span></code></a>
+and <a class="reference internal" href="reference/config/common.html#advanced_alchemy.config.common.GenericSQLAlchemyConfig.from_pyproject" title="advanced_alchemy.config.GenericSQLAlchemyConfig.from_pyproject"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pyproject()</span></code></a>
+classmethods on <a class="reference internal" href="reference/config/asyncio.html#advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig" title="advanced_alchemy.config.SQLAlchemyAsyncConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">SQLAlchemyAsyncConfig</span></code></a> and
+<a class="reference internal" href="reference/config/sync.html#advanced_alchemy.config.sync.SQLAlchemySyncConfig" title="advanced_alchemy.config.SQLAlchemySyncConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">SQLAlchemySyncConfig</span></code></a> to resolve unset
+scalar, engine, and Alembic settings from <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_*</span></code> environment
+variables and <code class="docutils literal notranslate"><span class="pre">[tool.advanced-alchemy]</span></code> tables in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> (also
+accepting <code class="docutils literal notranslate"><span class="pre">[tool.advanced_alchemy]</span></code> and <code class="docutils literal notranslate"><span class="pre">[tool.alchemy]</span></code>), preserving
+explicit keyword arguments without reading ambient <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> files
+during plain config construction.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/issues/373">https://github.com/litestar-org/advanced-alchemy/issues/373</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/907">https://github.com/litestar-org/advanced-alchemy/pull/907</a></span></p>
 </div>
 </dd>
@@ -667,7 +671,11 @@ mixin subclassing <code class="docutils literal notranslate"><span class="pre">A
 <p>Compiles <a class="reference internal" href="reference/types.html#advanced_alchemy.types.Vector" title="advanced_alchemy.types.Vector"><code class="xref py py-class docutils literal notranslate"><span class="pre">Vector</span></code></a> to native <code class="docutils literal notranslate"><span class="pre">FLOAT[dim]</span></code>
 arrays (or <code class="docutils literal notranslate"><span class="pre">FLOAT[]</span></code> lists when <code class="docutils literal notranslate"><span class="pre">dim</span></code> is omitted) on DuckDB and maps
 <code class="docutils literal notranslate"><span class="pre">cosine_distance</span></code>, <code class="docutils literal notranslate"><span class="pre">l2_distance</span></code>, and <code class="docutils literal notranslate"><span class="pre">max_inner_product</span></code> to
-DuckDB’s native <code class="docutils literal notranslate"><span class="pre">array_*</span></code> and <code class="docutils literal notranslate"><span class="pre">list_*</span></code> vector distance functions.</p>
+DuckDB’s native <code class="docutils literal notranslate"><span class="pre">array_*</span></code> and <code class="docutils literal notranslate"><span class="pre">list_*</span></code> vector distance functions.
+Upgrade note: new DuckDB tables created with <code class="docutils literal notranslate"><span class="pre">Vector</span></code> now use native
+<code class="docutils literal notranslate"><span class="pre">FLOAT[dim]</span></code>/<code class="docutils literal notranslate"><span class="pre">FLOAT[]</span></code> storage instead of <code class="docutils literal notranslate"><span class="pre">JSON</span></code>; existing <code class="docutils literal notranslate"><span class="pre">JSON</span></code>
+columns remain readable as <code class="docutils literal notranslate"><span class="pre">list[float]</span></code>, while distance comparators
+require migrating existing columns to <code class="docutils literal notranslate"><span class="pre">FLOAT[dim]</span></code>/<code class="docutils literal notranslate"><span class="pre">FLOAT[]</span></code>.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/904">https://github.com/litestar-org/advanced-alchemy/pull/904</a></span></p>
 </div>
 </dd>
@@ -927,21 +935,24 @@ repository as the second generic parameter, for example
 <dl>
 <dt>harden cache invalidation, framework lifecycles, and 1.x deprecation shims<a class="headerlink reference internal" href="#1.13.0-harden cache invalidation, framework lifecycles, and 1.x deprecation shims" id="1.13.0-harden cache invalidation, framework lifecycles, and 1.x deprecation shims">#</a></dt><dd><div class="changelog-change docutils container">
 <p>Queues repository cache invalidation before <code class="docutils literal notranslate"><span class="pre">auto_commit</span></code> flush/commit using
-the resolved primary key, fixes <code class="docutils literal notranslate"><span class="pre">PasswordHash</span></code> so <code class="docutils literal notranslate"><span class="pre">HashedPassword</span></code> and
-<code class="docutils literal notranslate"><span class="pre">verify_and_update</span></code> hashes are not double-hashed, aligns <code class="docutils literal notranslate"><span class="pre">NO_VALUE</span></code> with
-<code class="docutils literal notranslate"><span class="pre">dogpile.cache</span></code>, fixes Litestar engine disposal and prefixed <code class="docutils literal notranslate"><span class="pre">FilterSet</span></code>
-dependency keys, guarantees FastAPI session cleanup and <code class="docutils literal notranslate"><span class="pre">ServiceGroup</span></code>
-config forwarding, prevents multi-config state/context key collisions in
-Starlette and Sanic, strips <code class="docutils literal notranslate"><span class="pre">class_</span></code> in both sync and async routing session
-makers, emits deprecation warnings for legacy <code class="docutils literal notranslate"><span class="pre">RoutingConfig</span></code> fields and
-<code class="docutils literal notranslate"><span class="pre">SentinelKwargs</span></code>, and hardens CLI config resolution.</p>
+the resolved primary key (including <code class="docutils literal notranslate"><span class="pre">get_and_update</span></code> and <code class="docutils literal notranslate"><span class="pre">get_or_upsert</span></code>),
+fixes <code class="docutils literal notranslate"><span class="pre">PasswordHash</span></code> so <code class="docutils literal notranslate"><span class="pre">HashedPassword</span></code> and <code class="docutils literal notranslate"><span class="pre">verify_and_update</span></code> hashes
+are not double-hashed, aligns <code class="docutils literal notranslate"><span class="pre">NO_VALUE</span></code> with <code class="docutils literal notranslate"><span class="pre">dogpile.cache</span></code>, fixes
+Litestar engine disposal and prefixed <code class="docutils literal notranslate"><span class="pre">FilterSet</span></code> dependency keys, guarantees
+FastAPI session cleanup and <code class="docutils literal notranslate"><span class="pre">ServiceGroup</span></code> config forwarding, prevents
+multi-config state/context key collisions in Starlette and Sanic, strips
+<code class="docutils literal notranslate"><span class="pre">class_</span></code> in both sync and async routing session makers, emits deprecation
+warnings for <code class="docutils literal notranslate"><span class="pre">SentinelKwargs</span></code>, and hardens CLI config resolution.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/902">https://github.com/litestar-org/advanced-alchemy/pull/902</a></span></p>
 </div>
 </dd>
-<dt>store real SQLAlchemy session on Sanic request.ctx<a class="headerlink reference internal" href="#1.13.0-store real sqlalchemy session on sanic request.ctx" id="1.13.0-store real sqlalchemy session on sanic request.ctx">#</a></dt><dd><div class="changelog-change docutils container">
-<p>Stores a real <code class="docutils literal notranslate"><span class="pre">AsyncSession</span></code> or <code class="docutils literal notranslate"><span class="pre">Session</span></code> instance on <code class="docutils literal notranslate"><span class="pre">request.ctx</span></code>
-instead of the session context manager so Sanic request handlers, middleware,
-and dependency injection share the same session.</p>
+<dt>fix Sanic session lifecycle, commit error handling, and request cleanup<a class="headerlink reference internal" href="#1.13.0-fix sanic session lifecycle, commit error handling, and request cleanup" id="1.13.0-fix sanic session lifecycle, commit error handling, and request cleanup">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Stores a real <code class="docutils literal notranslate"><span class="pre">AsyncSession</span></code> or <code class="docutils literal notranslate"><span class="pre">Session</span></code> lazily on <code class="docutils literal notranslate"><span class="pre">request.ctx</span></code> instead
+of eagerly storing an un-entered session context manager, propagates autocommit
+failures as 500 error responses (with rollback and <code class="docutils literal notranslate"><span class="pre">ERROR</span></code> logging) rather
+than returning silent 2xx responses, and registers <code class="docutils literal notranslate"><span class="pre">http.lifecycle.complete</span></code>
+cleanup so streaming, WebSocket, and disconnected requests close any opened
+session.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/issues/887">https://github.com/litestar-org/advanced-alchemy/issues/887</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/901">https://github.com/litestar-org/advanced-alchemy/pull/901</a></span></p>
 </div>
 </dd>
@@ -951,14 +962,17 @@ so invalid models or subquery construction errors propagate like <code class="do
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/issues/888">https://github.com/litestar-org/advanced-alchemy/issues/888</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/900">https://github.com/litestar-org/advanced-alchemy/pull/900</a></span></p>
 </div>
 </dd>
-<dt>redact encryption keys in repr, add lazy key resolution, and make vault mounting thread-safe<a class="headerlink reference internal" href="#1.13.0-redact encryption keys in repr, add lazy key resolution, and make vault mounting thread-safe" id="1.13.0-redact encryption keys in repr, add lazy key resolution, and make vault mounting thread-safe">#</a></dt><dd><div class="changelog-change docutils container">
+<dt>redact encryption keys and credentials in repr, add engine-scoped lazy key resolution, and make vault mounting thread-safe<a class="headerlink reference internal" href="#1.13.0-redact encryption keys and credentials in repr, add engine-scoped lazy key resolution, and make vault mounting thread-safe" id="1.13.0-redact encryption keys and credentials in repr, add engine-scoped lazy key resolution, and make vault mounting thread-safe">#</a></dt><dd><div class="changelog-change docutils container">
 <p>Omits encryption keys from <code class="docutils literal notranslate"><span class="pre">EncryptedString</span></code>, <code class="docutils literal notranslate"><span class="pre">EncryptedText</span></code>, and
-<code class="docutils literal notranslate"><span class="pre">TOTPSecret</span></code> <code class="docutils literal notranslate"><span class="pre">repr()</span></code> output so secrets never appear in Alembic migrations
-or logs, adds lazy key resolution via <code class="docutils literal notranslate"><span class="pre">set_default_encryption_key()</span></code>,
-<code class="docutils literal notranslate"><span class="pre">SQLAlchemy*Config(encryption_key=...)</span></code>, and <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ENCRYPTION_KEY</span></code>
-(requiring a configured key for <code class="docutils literal notranslate"><span class="pre">TOTPSecret</span></code>), guards vault mounting and
-backend operations with a lock, and disables statement caching for dynamic
-server-side <code class="docutils literal notranslate"><span class="pre">PGCryptoBackend</span></code> keys.</p>
+<code class="docutils literal notranslate"><span class="pre">TOTPSecret</span></code> <code class="docutils literal notranslate"><span class="pre">repr()</span></code> output and redacts credentials in SQLAlchemy and
+routing config <code class="docutils literal notranslate"><span class="pre">repr()</span></code> output so secrets never appear in Alembic migrations
+or logs, adds lazy key resolution via engine-scoped
+<code class="docutils literal notranslate"><span class="pre">SQLAlchemy*Config(encryption_key=...)</span></code>, <code class="docutils literal notranslate"><span class="pre">set_default_encryption_key()</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ENCRYPTION_KEY</span></code> (raising on empty or missing explicit
+environment variables and requiring a configured key for <code class="docutils literal notranslate"><span class="pre">TOTPSecret</span></code>),
+guards vault mounting and backend operations with a lock, and resolves
+<code class="docutils literal notranslate"><span class="pre">PGCryptoBackend</span></code> passphrases per execution and dialect without leaking
+stale passphrases across cached statements or engines.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/899">https://github.com/litestar-org/advanced-alchemy/pull/899</a></span></p>
 </div>
 </dd>
@@ -1178,6 +1192,7 @@ need to be updated.</p>
 <p>Uses weak-keyed caches for <code class="docutils literal notranslate"><span class="pre">StoredObject</span></code> mapper inspection and <code class="docutils literal notranslate"><span class="pre">FilterSet</span></code>
 path/hook resolution, streamlines multi-filter and upsert fallback hot paths,
 removes redundant commits inside managed transactions in <code class="docutils literal notranslate"><span class="pre">SQLAlchemyStore</span></code>,
+emits caller-attributed deprecation warnings for legacy <code class="docutils literal notranslate"><span class="pre">RoutingConfig</span></code> fields,
 and removes dead mock-repository helpers.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/903">https://github.com/litestar-org/advanced-alchemy/pull/903</a></span></p>
 </div>
