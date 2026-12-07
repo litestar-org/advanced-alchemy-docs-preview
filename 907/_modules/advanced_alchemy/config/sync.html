@@ -403,7 +403,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="56">
 <div class="viewcode-block" id="SQLAlchemySyncConfig">
 <a class="viewcode-back" href="../../../reference/config/sync.html#advanced_alchemy.config.sync.SQLAlchemySyncConfig">[docs]</a>
-</span><span data-line="57"><span class="nd">@dataclass</span>
+</span><span data-line="57"><span class="nd">@dataclass</span><span class="p">(</span><span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </span><span data-line="58"><span class="k">class</span><span class="w"> </span><span class="nc">SQLAlchemySyncConfig</span><span class="p">(</span><span class="n">GenericSQLAlchemyConfig</span><span class="p">[</span><span class="n">Engine</span><span class="p">,</span> <span class="n">Session</span><span class="p">,</span> <span class="n">sessionmaker</span><span class="p">[</span><span class="n">Session</span><span class="p">]]):</span>
 </span><span data-line="59"><span class="w">    </span><span class="sd">"""Synchronous SQLAlchemy Configuration.</span>
 </span><span data-line="60">
@@ -500,59 +500,63 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="149">        <span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.routing</span><span class="w"> </span><span class="kn">import</span> <span class="n">RoutingSyncSessionMaker</span>
 </span><span data-line="150">
 </span><span data-line="151">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">routing_config</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="152">            <span class="n">routing_maker</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">Session</span><span class="p">]</span> <span class="o">=</span> <span class="n">RoutingSyncSessionMaker</span><span class="p">(</span>
+</span><span data-line="152">            <span class="n">routing_maker</span> <span class="o">=</span> <span class="n">RoutingSyncSessionMaker</span><span class="p">(</span>
 </span><span data-line="153">                <span class="n">routing_config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">routing_config</span><span class="p">,</span>
 </span><span data-line="154">                <span class="n">engine_config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">engine_config_dict</span><span class="p">,</span>
 </span><span data-line="155">                <span class="n">session_config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">session_config_dict</span><span class="p">,</span>
 </span><span data-line="156">                <span class="n">create_engine_callable</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">create_engine_callable</span><span class="p">,</span>
 </span><span data-line="157">            <span class="p">)</span>
-</span><span data-line="158">            <span class="bp">self</span><span class="o">.</span><span class="n">session_maker</span> <span class="o">=</span> <span class="n">routing_maker</span>
-</span><span data-line="159">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="160">            <span class="bp">self</span><span class="o">.</span><span class="n">session_maker</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">create_session_maker</span><span class="p">()</span>
-</span><span data-line="161">
-</span><span data-line="162">        <span class="n">event_target</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">sessionmaker</span><span class="p">[</span><span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="163">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">session_maker</span><span class="p">,</span> <span class="n">sessionmaker</span><span class="p">):</span>
-</span><span data-line="164">            <span class="n">event_target</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span>
-</span><span data-line="165">                <span class="s2">"sessionmaker[Session]"</span><span class="p">,</span>
-</span><span data-line="166">                <span class="bp">self</span><span class="o">.</span><span class="n">session_maker</span><span class="p">,</span>  <span class="c1"># pyright: ignore[reportUnknownMemberType]</span>
-</span><span data-line="167">            <span class="p">)</span>
-</span><span data-line="168">        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">session_maker</span><span class="p">,</span> <span class="n">RoutingSyncSessionMaker</span><span class="p">):</span>
-</span><span data-line="169">            <span class="n">event_target</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">session_maker</span><span class="o">.</span><span class="n">session_maker</span>
-</span><span data-line="170">
-</span><span data-line="171">        <span class="k">if</span> <span class="n">event_target</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="172">            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">enable_file_object_listener</span><span class="p">:</span>
-</span><span data-line="173">                <span class="n">event</span><span class="o">.</span><span class="n">listen</span><span class="p">(</span><span class="n">event_target</span><span class="p">,</span> <span class="s2">"before_flush"</span><span class="p">,</span> <span class="n">SyncFileObjectListener</span><span class="o">.</span><span class="n">before_flush</span><span class="p">)</span>
-</span><span data-line="174">                <span class="n">event</span><span class="o">.</span><span class="n">listen</span><span class="p">(</span><span class="n">event_target</span><span class="p">,</span> <span class="s2">"after_commit"</span><span class="p">,</span> <span class="n">SyncFileObjectListener</span><span class="o">.</span><span class="n">after_commit</span><span class="p">)</span>
-</span><span data-line="175">                <span class="n">event</span><span class="o">.</span><span class="n">listen</span><span class="p">(</span><span class="n">event_target</span><span class="p">,</span> <span class="s2">"after_rollback"</span><span class="p">,</span> <span class="n">SyncFileObjectListener</span><span class="o">.</span><span class="n">after_rollback</span><span class="p">)</span>
-</span><span data-line="176">            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">enable_touch_updated_timestamp_listener</span><span class="p">:</span>
-</span><span data-line="177">                <span class="n">event</span><span class="o">.</span><span class="n">listen</span><span class="p">(</span><span class="n">event_target</span><span class="p">,</span> <span class="s2">"before_flush"</span><span class="p">,</span> <span class="n">touch_updated_timestamp</span><span class="p">)</span>
-</span><span data-line="178">            <span class="n">event</span><span class="o">.</span><span class="n">listen</span><span class="p">(</span><span class="n">event_target</span><span class="p">,</span> <span class="s2">"after_commit"</span><span class="p">,</span> <span class="n">SyncCacheListener</span><span class="o">.</span><span class="n">after_commit</span><span class="p">)</span>
-</span><span data-line="179">            <span class="n">event</span><span class="o">.</span><span class="n">listen</span><span class="p">(</span><span class="n">event_target</span><span class="p">,</span> <span class="s2">"after_rollback"</span><span class="p">,</span> <span class="n">SyncCacheListener</span><span class="o">.</span><span class="n">after_rollback</span><span class="p">)</span>
-</span><span data-line="180">
-</span><span data-line="181">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">session_maker</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># pyright: ignore</span>
-</span><span data-line="182">            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Session maker was not initialized."</span>  <span class="c1"># type: ignore[unreachable]</span>
-</span><span data-line="183">            <span class="k">raise</span> <span class="n">ImproperConfigurationError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-</span><span data-line="184">        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">"sessionmaker[Session]"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">session_maker</span><span class="p">)</span>  <span class="c1"># pyright: ignore[reportUnknownMemberType]</span></div>
+</span><span data-line="158">            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">encryption_key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="159">                <span class="k">for</span> <span class="n">group_engines</span> <span class="ow">in</span> <span class="n">routing_maker</span><span class="o">.</span><span class="n">engines</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+</span><span data-line="160">                    <span class="k">for</span> <span class="n">eng</span> <span class="ow">in</span> <span class="n">group_engines</span><span class="p">:</span>
+</span><span data-line="161">                        <span class="bp">self</span><span class="o">.</span><span class="n">_register_engine_encryption_key</span><span class="p">(</span><span class="n">eng</span><span class="p">)</span>
+</span><span data-line="162">            <span class="bp">self</span><span class="o">.</span><span class="n">session_maker</span> <span class="o">=</span> <span class="n">routing_maker</span>
+</span><span data-line="163">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="164">            <span class="bp">self</span><span class="o">.</span><span class="n">session_maker</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">create_session_maker</span><span class="p">()</span>
+</span><span data-line="165">
+</span><span data-line="166">        <span class="n">event_target</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">sessionmaker</span><span class="p">[</span><span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="167">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">session_maker</span><span class="p">,</span> <span class="n">sessionmaker</span><span class="p">):</span>
+</span><span data-line="168">            <span class="n">event_target</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span>
+</span><span data-line="169">                <span class="s2">"sessionmaker[Session]"</span><span class="p">,</span>
+</span><span data-line="170">                <span class="bp">self</span><span class="o">.</span><span class="n">session_maker</span><span class="p">,</span>  <span class="c1"># pyright: ignore[reportUnknownMemberType]</span>
+</span><span data-line="171">            <span class="p">)</span>
+</span><span data-line="172">        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">session_maker</span><span class="p">,</span> <span class="n">RoutingSyncSessionMaker</span><span class="p">):</span>
+</span><span data-line="173">            <span class="n">event_target</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">session_maker</span><span class="o">.</span><span class="n">session_maker</span>
+</span><span data-line="174">
+</span><span data-line="175">        <span class="k">if</span> <span class="n">event_target</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="176">            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">enable_file_object_listener</span><span class="p">:</span>
+</span><span data-line="177">                <span class="n">event</span><span class="o">.</span><span class="n">listen</span><span class="p">(</span><span class="n">event_target</span><span class="p">,</span> <span class="s2">"before_flush"</span><span class="p">,</span> <span class="n">SyncFileObjectListener</span><span class="o">.</span><span class="n">before_flush</span><span class="p">)</span>
+</span><span data-line="178">                <span class="n">event</span><span class="o">.</span><span class="n">listen</span><span class="p">(</span><span class="n">event_target</span><span class="p">,</span> <span class="s2">"after_commit"</span><span class="p">,</span> <span class="n">SyncFileObjectListener</span><span class="o">.</span><span class="n">after_commit</span><span class="p">)</span>
+</span><span data-line="179">                <span class="n">event</span><span class="o">.</span><span class="n">listen</span><span class="p">(</span><span class="n">event_target</span><span class="p">,</span> <span class="s2">"after_rollback"</span><span class="p">,</span> <span class="n">SyncFileObjectListener</span><span class="o">.</span><span class="n">after_rollback</span><span class="p">)</span>
+</span><span data-line="180">            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">enable_touch_updated_timestamp_listener</span><span class="p">:</span>
+</span><span data-line="181">                <span class="n">event</span><span class="o">.</span><span class="n">listen</span><span class="p">(</span><span class="n">event_target</span><span class="p">,</span> <span class="s2">"before_flush"</span><span class="p">,</span> <span class="n">touch_updated_timestamp</span><span class="p">)</span>
+</span><span data-line="182">            <span class="n">event</span><span class="o">.</span><span class="n">listen</span><span class="p">(</span><span class="n">event_target</span><span class="p">,</span> <span class="s2">"after_commit"</span><span class="p">,</span> <span class="n">SyncCacheListener</span><span class="o">.</span><span class="n">after_commit</span><span class="p">)</span>
+</span><span data-line="183">            <span class="n">event</span><span class="o">.</span><span class="n">listen</span><span class="p">(</span><span class="n">event_target</span><span class="p">,</span> <span class="s2">"after_rollback"</span><span class="p">,</span> <span class="n">SyncCacheListener</span><span class="o">.</span><span class="n">after_rollback</span><span class="p">)</span>
+</span><span data-line="184">
+</span><span data-line="185">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">session_maker</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># pyright: ignore</span>
+</span><span data-line="186">            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Session maker was not initialized."</span>  <span class="c1"># type: ignore[unreachable]</span>
+</span><span data-line="187">            <span class="k">raise</span> <span class="n">ImproperConfigurationError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+</span><span data-line="188">        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">"sessionmaker[Session]"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">session_maker</span><span class="p">)</span>  <span class="c1"># pyright: ignore[reportUnknownMemberType]</span></div>
 
-</span><span data-line="185">
+</span><span data-line="189">
 <div class="viewcode-block" id="SQLAlchemySyncConfig.get_session">
 <a class="viewcode-back" href="../../../reference/config/sync.html#advanced_alchemy.config.sync.SQLAlchemySyncConfig.get_session">[docs]</a>
-</span><span data-line="186">    <span class="nd">@contextmanager</span>
-</span><span data-line="187">    <span class="k">def</span><span class="w"> </span><span class="nf">get_session</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Generator[Session, None, None]"</span><span class="p">:</span>
-</span><span data-line="188"><span class="w">        </span><span class="sd">"""Get a session context manager.</span>
-</span><span data-line="189">
-</span><span data-line="190"><span class="sd">        Yields:</span>
-</span><span data-line="191"><span class="sd">            A context manager yielding an active SQLAlchemy :class:`~sqlalchemy.orm.Session`.</span>
-</span><span data-line="192">
-</span><span data-line="193"><span class="sd">        Examples:</span>
-</span><span data-line="194"><span class="sd">            Using the session context manager:</span>
-</span><span data-line="195">
-</span><span data-line="196"><span class="sd">            &gt;&gt;&gt; with config.get_session() as session:</span>
-</span><span data-line="197"><span class="sd">            ...     session.execute(...)</span>
-</span><span data-line="198"><span class="sd">        """</span>
-</span><span data-line="199">        <span class="n">session_maker</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">create_session_maker</span><span class="p">()</span>
-</span><span data-line="200">        <span class="k">with</span> <span class="n">session_maker</span><span class="p">()</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
-</span><span data-line="201">            <span class="k">yield</span> <span class="n">session</span></div>
+</span><span data-line="190">    <span class="nd">@contextmanager</span>
+</span><span data-line="191">    <span class="k">def</span><span class="w"> </span><span class="nf">get_session</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Generator[Session, None, None]"</span><span class="p">:</span>
+</span><span data-line="192"><span class="w">        </span><span class="sd">"""Get a session context manager.</span>
+</span><span data-line="193">
+</span><span data-line="194"><span class="sd">        Yields:</span>
+</span><span data-line="195"><span class="sd">            A context manager yielding an active SQLAlchemy :class:`~sqlalchemy.orm.Session`.</span>
+</span><span data-line="196">
+</span><span data-line="197"><span class="sd">        Examples:</span>
+</span><span data-line="198"><span class="sd">            Using the session context manager:</span>
+</span><span data-line="199">
+</span><span data-line="200"><span class="sd">            &gt;&gt;&gt; with config.get_session() as session:</span>
+</span><span data-line="201"><span class="sd">            ...     session.execute(...)</span>
+</span><span data-line="202"><span class="sd">        """</span>
+</span><span data-line="203">        <span class="n">session_maker</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">create_session_maker</span><span class="p">()</span>
+</span><span data-line="204">        <span class="k">with</span> <span class="n">session_maker</span><span class="p">()</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+</span><span data-line="205">            <span class="k">yield</span> <span class="n">session</span></div>
 </div>
 
 </span></pre></div>

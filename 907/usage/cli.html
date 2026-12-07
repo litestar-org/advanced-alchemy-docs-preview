@@ -454,17 +454,22 @@ Command Flag</label><div class="sd-tab-content docutils" id="sd-tab-item-6-conte
 </section>
 <section id="environment-variable-and-pyproject-toml-settings">
 <h2>Environment Variable and pyproject.toml Settings<a class="headerlink" href="#environment-variable-and-pyproject-toml-settings" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">SQLAlchemyAsyncConfig</span></code> and <code class="docutils literal notranslate"><span class="pre">SQLAlchemySyncConfig</span></code> resolve unset scalar, engine, and Alembic settings automatically with strict precedence: explicit constructor arguments, then <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_*</span></code> environment variables (for example <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_CONNECTION_STRING</span></code>, <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ECHO</span></code>, <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_POOL_SIZE</span></code>, <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ALEMBIC_SCRIPT_LOCATION</span></code>), then <code class="docutils literal notranslate"><span class="pre">[tool.advanced-alchemy]</span></code> (including nested <code class="docutils literal notranslate"><span class="pre">.engine_config</span></code> and <code class="docutils literal notranslate"><span class="pre">.alembic_config</span></code> tables) in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>, then defaults:</p>
+<p>Opt in to external configuration with <a class="reference internal" href="../reference/config/asyncio.html#advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig" title="advanced_alchemy.config.SQLAlchemyAsyncConfig.from_env"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_env()</span></code></a> or <a class="reference internal" href="../reference/config/asyncio.html#advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig" title="advanced_alchemy.config.SQLAlchemyAsyncConfig.from_pyproject"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_pyproject()</span></code></a> (also available on <a class="reference internal" href="../reference/config/sync.html#advanced_alchemy.config.sync.SQLAlchemySyncConfig" title="advanced_alchemy.config.SQLAlchemySyncConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">SQLAlchemySyncConfig</span></code></a>). Explicit keyword arguments take precedence over <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_*</span></code> environment variables (for example <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_CONNECTION_STRING</span></code>, <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ECHO</span></code>, <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_POOL_SIZE</span></code>, <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ALEMBIC_SCRIPT_LOCATION</span></code>), which take precedence over <code class="docutils literal notranslate"><span class="pre">[tool.advanced-alchemy]</span></code> in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>. Keep credentials in environment variables rather than <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>:</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">[tool.advanced-alchemy]</span>
-</span><span data-line="2"><span class="n">connection_string</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"postgresql+asyncpg://user:pass@localhost/app"</span>
-</span><span data-line="3"><span class="n">create_all</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
-</span><span data-line="4">
-</span><span data-line="5"><span class="k">[tool.advanced-alchemy.engine_config]</span>
-</span><span data-line="6"><span class="n">pool_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span>
-</span><span data-line="7"><span class="n">pool_pre_ping</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
-</span><span data-line="8">
-</span><span data-line="9"><span class="k">[tool.advanced-alchemy.alembic_config]</span>
-</span><span data-line="10"><span class="n">script_location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"migrations"</span>
+</span><span data-line="2"><span class="n">create_all</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="k">[tool.advanced-alchemy.engine_config]</span>
+</span><span data-line="5"><span class="n">pool_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span>
+</span><span data-line="6"><span class="n">pool_pre_ping</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+</span><span data-line="7">
+</span><span data-line="8"><span class="k">[tool.advanced-alchemy.alembic_config]</span>
+</span><span data-line="9"><span class="n">script_location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"migrations"</span>
+</span></pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLAlchemyAsyncConfig</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="c1"># Reads ADVANCED_ALCHEMY_CONNECTION_STRING and other env vars over pyproject.toml defaults</span>
+</span><span data-line="4"><span class="n">alchemy_config</span> <span class="o">=</span> <span class="n">SQLAlchemyAsyncConfig</span><span class="o">.</span><span class="n">from_pyproject</span><span class="p">()</span>
 </span></pre></div>
 </div>
 </section>

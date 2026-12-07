@@ -2476,11 +2476,10 @@ alchemy_config = SQLAlchemySyncConfig(
 
 ## Environment Variable and pyproject.toml Settings
 
-`SQLAlchemyAsyncConfig` and `SQLAlchemySyncConfig` resolve unset scalar, engine, and Alembic settings automatically with strict precedence: explicit constructor arguments, then `ADVANCED_ALCHEMY_*` environment variables (for example `ADVANCED_ALCHEMY_CONNECTION_STRING`, `ADVANCED_ALCHEMY_ECHO`, `ADVANCED_ALCHEMY_POOL_SIZE`, `ADVANCED_ALCHEMY_ALEMBIC_SCRIPT_LOCATION`), then `[tool.advanced-alchemy]` (including nested `.engine_config` and `.alembic_config` tables) in `pyproject.toml`, then defaults:
+Opt in to external configuration with [`from_env()`](https://advanced-alchemy.litestar.dev/latest/reference/config/asyncio.html#advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig) or [`from_pyproject()`](https://advanced-alchemy.litestar.dev/latest/reference/config/asyncio.html#advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig) (also available on [`SQLAlchemySyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/sync.html#advanced_alchemy.config.sync.SQLAlchemySyncConfig)). Explicit keyword arguments take precedence over `ADVANCED_ALCHEMY_*` environment variables (for example `ADVANCED_ALCHEMY_CONNECTION_STRING`, `ADVANCED_ALCHEMY_ECHO`, `ADVANCED_ALCHEMY_POOL_SIZE`, `ADVANCED_ALCHEMY_ALEMBIC_SCRIPT_LOCATION`), which take precedence over `[tool.advanced-alchemy]` in `pyproject.toml`. Keep credentials in environment variables rather than `pyproject.toml`:
 
 ```toml
 [tool.advanced-alchemy]
-connection_string = "postgresql+asyncpg://user:pass@localhost/app"
 create_all = false
 
 [tool.advanced-alchemy.engine_config]
@@ -2489,6 +2488,13 @@ pool_pre_ping = true
 
 [tool.advanced-alchemy.alembic_config]
 script_location = "migrations"
+```
+
+```python
+from advanced_alchemy.config import SQLAlchemyAsyncConfig
+
+# Reads ADVANCED_ALCHEMY_CONNECTION_STRING and other env vars over pyproject.toml defaults
+alchemy_config = SQLAlchemyAsyncConfig.from_pyproject()
 ```
 
 ## Common Flags
@@ -3453,12 +3459,9 @@ def create_app(db_path: Path, storage_dir: Path) -> Litestar:
 ```
 
 ```python
-from advanced_alchemy.base import UUIDBase
-from advanced_alchemy.extensions.litestar.session import (
-    SessionModelMixin,
-)
+from advanced_alchemy.extensions.litestar.session import SessionModelMixin
 
-class UserSessionModel(UUIDBase, SessionModelMixin):
+class UserSessionModel(SessionModelMixin):
     __tablename__ = "litestar_user_sessions"
 ```
 
@@ -5741,7 +5744,7 @@ alias of [`Empty`](https://advanced-alchemy.litestar.dev/latest/reference/utils.
 ### `advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig`
 
 ```python
-class advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig(*args, **kwargs)[source]
+class advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig(create_engine_callable=<function _create_async_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.ext.asyncio.session.async_sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None, alembic_config=<factory>, routing_config=None)[source]
 ```
 
 Bases: [`GenericSQLAlchemyConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/common.html#advanced_alchemy.config.common.GenericSQLAlchemyConfig)  [`AsyncEngine`, `AsyncSession`, `async_sessionmaker`  [`AsyncSession`]]
@@ -5986,7 +5989,7 @@ Template path.
 ### `advanced_alchemy.config.common.GenericSQLAlchemyConfig`
 
 ```python
-class advanced_alchemy.config.common.GenericSQLAlchemyConfig(*args, **kwargs)[source]
+class advanced_alchemy.config.common.GenericSQLAlchemyConfig(create_engine_callable, session_config, session_maker_class, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None)[source]
 ```
 
 Bases: `Generic`  [[`EngineT`](https://advanced-alchemy.litestar.dev/latest/reference/config/common.html#advanced_alchemy.config.common.EngineT), [`SessionT`](https://advanced-alchemy.litestar.dev/latest/reference/config/common.html#advanced_alchemy.config.common.SessionT), [`SessionMakerT`](https://advanced-alchemy.litestar.dev/latest/reference/config/common.html#advanced_alchemy.config.common.SessionMakerT)]
@@ -6192,14 +6195,12 @@ Encrypt cursor pagination tokens so clients cannot read the key values.
 encryption_key: str | bytes | Callable[[], str | bytes] | None = None
 ```
 
-Optional process-wide encryption key for [`EncryptedString`](https://advanced-alchemy.litestar.dev/latest/reference/types_security.html#advanced_alchemy.types.EncryptedString),
+Optional engine-scoped encryption key for [`EncryptedString`](https://advanced-alchemy.litestar.dev/latest/reference/types_security.html#advanced_alchemy.types.EncryptedString),
 [`EncryptedText`](https://advanced-alchemy.litestar.dev/latest/reference/types_security.html#advanced_alchemy.types.EncryptedText), and
 [`TOTPSecret`](https://advanced-alchemy.litestar.dev/latest/reference/types_security.html#advanced_alchemy.types.TOTPSecret) columns.
 
-When provided, `__post_init__` registers the key via
-[`set_default_encryption_key`](https://advanced-alchemy.litestar.dev/latest/reference/types_security.html#advanced_alchemy.types.set_default_encryption_key).
-This setting is process-global: the most recently initialized configuration with an
-`encryption_key` sets the process-wide default for columns that omit an explicit `key`.
+When provided, the key is associated with the SQLAlchemy engine(s) created or managed by this
+configuration so multiple configurations with different keys do not overwrite one another.
 Excluded from `repr(config)` so secrets are never written to logs.
 
 ##### `engine_config_dict`
@@ -6246,6 +6247,44 @@ Get a session maker. If none exists yet, create one.
 
 - **Returns**: `sqlalchemy.orm.sessionmaker` or `sqlalchemy.ext.asyncio.async_sessionmaker` factory used by the plugin.
 - **Return type**: *Callable*[[], [*SessionT*](https://advanced-alchemy.litestar.dev/latest/reference/config/common.html#advanced_alchemy.config.common.SessionT)]
+
+##### `from_env`
+
+```python
+classmethod from_env(**kwargs)[source]
+```
+
+Build a configuration populated from `ADVANCED_ALCHEMY_*` environment variables.
+
+Explicit keyword arguments always take precedence over environment variables.
+`ADVANCED_ALCHEMY_CONNECTION_STRING` is ignored when `connection_string`,
+`engine_instance`, or `routing_config` is passed explicitly.
+
+- **Parameters**: ****kwargs** (*Any*) – Explicit configuration arguments passed to `cls(...)`.
+- **Returns**: A configured instance of `cls`.
+- **Return type**: *Self*
+
+##### `from_pyproject`
+
+```python
+classmethod from_pyproject(path=None, *, include_env=True, **kwargs)[source]
+```
+
+Build a configuration populated from `pyproject.toml` (and optionally env vars).
+
+Reads `[tool.advanced-alchemy]` (or `[tool.advanced_alchemy]` / `[tool.alchemy]`)
+along with nested `engine_config` / `engine` and `alembic_config` / `alembic`
+tables. Explicit keyword arguments take precedence over environment variables (when
+`include_env=True`), which take precedence over `pyproject.toml`.
+
+- **Parameters**: - **path** (*Optional**[**Union**[**str**,**Path**]**]*) – Optional explicit path to a `pyproject.toml` file. When `None`, walks
+upward from the current working directory until a `pyproject.toml` or
+`.git` boundary is found.
+- **include_env** (*bool*) – Whether `ADVANCED_ALCHEMY_*` environment variables override values
+loaded from `pyproject.toml`. Defaults to `True`.
+- ****kwargs** (*Any*) – Explicit configuration arguments passed to `cls(...)`.
+- **Returns**: A configured instance of `cls`.
+- **Return type**: *Self*
 
 ### `advanced_alchemy.config.common.GenericSessionConfig`
 
@@ -6938,7 +6977,7 @@ For details see: [https://alembic.sqlalchemy.org/en/latest/api/config.html](http
 ### `advanced_alchemy.config.sync.SQLAlchemySyncConfig`
 
 ```python
-class advanced_alchemy.config.sync.SQLAlchemySyncConfig(*args, **kwargs)[source]
+class advanced_alchemy.config.sync.SQLAlchemySyncConfig(create_engine_callable=<function _create_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.orm.session.sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None, alembic_config=<factory>, routing_config=None)[source]
 ```
 
 Bases: [`GenericSQLAlchemyConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/common.html#advanced_alchemy.config.common.GenericSQLAlchemyConfig)  [`Engine`, `Session`, `sessionmaker`  [`Session`]]
@@ -11040,7 +11079,7 @@ Source: https://advanced-alchemy.litestar.dev/latest/reference/types_security.ht
 ### `advanced_alchemy.types.EncryptedString`
 
 ```python
-class advanced_alchemy.types.EncryptedString(key=None, backend=FernetBackend, length=None, key_env=DEFAULT_ENCRYPTION_KEY_ENV, **kwargs)
+class advanced_alchemy.types.EncryptedString(key=None, backend=FernetBackend, length=None, key_env=None, **kwargs)
 ```
 
 Bases: `TypeDecorator`
@@ -11053,15 +11092,17 @@ It extends `sqlalchemy.types.TypeDecorator` and implements String as its underly
 When `key` is omitted, the key is resolved lazily when the vault is mounted in the following order:
 
 1. Explicit `key` argument (if provided; called if callable).
-2. Process-wide default configured via [`set_default_encryption_key()`](https://advanced-alchemy.litestar.dev/latest/reference/types_security.html#advanced_alchemy.types.set_default_encryption_key) or
-`SQLAlchemy*Config(encryption_key=...)` (called if callable).
-3. Environment variable named by `key_env` (defaults to `ADVANCED_ALCHEMY_ENCRYPTION_KEY`).
-4. Deprecated process-random fallback key (scheduled for removal in 2.0.0).
+2. Explicit `key_env` environment variable (when passed to the constructor; missing or empty raises).
+3. Engine-scoped key configured via `SQLAlchemy*Config(encryption_key=...)` (called if callable).
+4. Process-wide default configured via [`set_default_encryption_key()`](https://advanced-alchemy.litestar.dev/latest/reference/types_security.html#advanced_alchemy.types.set_default_encryption_key) (called if callable).
+5. Default `ADVANCED_ALCHEMY_ENCRYPTION_KEY` environment variable (empty raises).
+6. Deprecated process-random fallback key (scheduled for removal in 2.0.0; disallowed by [`TOTPSecret`](https://advanced-alchemy.litestar.dev/latest/reference/types_security.html#advanced_alchemy.types.TOTPSecret)).
 
 - **Parameters**: - **key** (*Optional**[**Union**[**str**,**bytes**,**Callable**[**[**]**,**Union**[**str**,**bytes**]**]**]**]*) – Optional encryption key (`str`, `bytes`, or callable returning either).
 - **backend** (*type**[*[*EncryptionBackend*](https://advanced-alchemy.litestar.dev/latest/reference/types_security.html#advanced_alchemy.types.EncryptionBackend)*]*) – The encryption backend class to use. Defaults to [`FernetBackend`](https://advanced-alchemy.litestar.dev/latest/reference/types_security.html#advanced_alchemy.types.FernetBackend).
 - **length** (*Optional**[**int**]*) – The length of the unencrypted string. This is used for documentation and validation purposes only, as encrypted strings will be longer.
-- **key_env** (*str*) – Environment variable name consulted when no explicit or default key is configured. Defaults to `ADVANCED_ALCHEMY_ENCRYPTION_KEY`.
+- **key_env** (*Optional**[**str**]*) – Optional environment variable name consulted for key lookup. When explicitly passed,
+the variable must be set and non-empty. Defaults to `ADVANCED_ALCHEMY_ENCRYPTION_KEY`.
 - ****kwargs** (*Any*) – Additional arguments passed to the underlying String type.
 - **Variables**: - **key** – The explicitly configured encryption key, or `None` when resolved lazily.
 - **backend** – The encryption backend instance.
@@ -11085,7 +11126,7 @@ This is suitable for storing larger encrypted text content compared to Encrypted
 - **Parameters**: - **key** (*Optional**[**Union**[**str**,**bytes**,**Callable**[**[**]**,**Union**[**str**,**bytes**]**]**]**]*) – Optional encryption key (`str`, `bytes`, or callable returning either).
 - **backend** (*type**[*[*EncryptionBackend*](https://advanced-alchemy.litestar.dev/latest/reference/types_security.html#advanced_alchemy.types.EncryptionBackend)*]*) – The encryption backend class to use. Defaults to [`FernetBackend`](https://advanced-alchemy.litestar.dev/latest/reference/types_security.html#advanced_alchemy.types.FernetBackend).
 - **length** (*Optional**[**int**]*) – Optional maximum unencrypted string length for validation.
-- **key_env** (*str*) – Environment variable name consulted when no explicit or default key is configured.
+- **key_env** (*Optional**[**str**]*) – Environment variable name consulted when no explicit or default key is configured.
 - ****kwargs** (*Any*) – Additional arguments passed to the underlying Text type.
 
 ### `advanced_alchemy.types.EncryptionBackend`
@@ -11408,7 +11449,7 @@ Generate a cryptographically secure random one-time code.
 ### `advanced_alchemy.types.TOTPSecret`
 
 ```python
-class advanced_alchemy.types.TOTPSecret(key=None, backend=FernetBackend, digits=6, interval=30, digest=None, issuer=None, length=None, key_env=DEFAULT_ENCRYPTION_KEY_ENV, **kwargs)
+class advanced_alchemy.types.TOTPSecret(key=None, backend=FernetBackend, digits=6, interval=30, digest=None, issuer=None, length=None, key_env=None, **kwargs)
 ```
 
 Bases: [`EncryptedString`](https://advanced-alchemy.litestar.dev/latest/reference/types_security.html#advanced_alchemy.types.EncryptedString)
@@ -12669,7 +12710,7 @@ Given a value of indeterminate type, determine if this value is supported by the
 ### `advanced_alchemy.extensions.litestar.plugins.SQLAlchemyAsyncConfig`
 
 ```python
-class advanced_alchemy.extensions.litestar.plugins.SQLAlchemyAsyncConfig(*args, **kwargs)
+class advanced_alchemy.extensions.litestar.plugins.SQLAlchemyAsyncConfig(create_engine_callable=<function _create_async_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.ext.asyncio.session.async_sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None, alembic_config=<factory>, routing_config=None, before_send_handler=None, engine_dependency_key='db_engine', session_dependency_key='db_session', engine_app_state_key='db_engine', session_maker_app_state_key='session_maker_class', session_scope_key='_sqlalchemy_db_session', set_default_exception_handler=True)
 ```
 
 Bases: [`SQLAlchemyAsyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/asyncio.html#advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig)
@@ -12714,7 +12755,7 @@ Create all metadata
 ### `advanced_alchemy.extensions.litestar.plugins.SQLAlchemySyncConfig`
 
 ```python
-class advanced_alchemy.extensions.litestar.plugins.SQLAlchemySyncConfig(*args, **kwargs)
+class advanced_alchemy.extensions.litestar.plugins.SQLAlchemySyncConfig(create_engine_callable=<function _create_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.orm.session.sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None, alembic_config=<factory>, routing_config=None, before_send_handler=None, engine_dependency_key='db_engine', session_dependency_key='db_session', engine_app_state_key='db_engine', session_maker_app_state_key='session_maker_class', session_scope_key='_sqlalchemy_db_session', set_default_exception_handler=True)
 ```
 
 Bases: [`SQLAlchemySyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/sync.html#advanced_alchemy.config.sync.SQLAlchemySyncConfig)
@@ -14925,7 +14966,7 @@ known Starlette issues with BaseHTTPMiddleware and generator dependencies.
 ### `advanced_alchemy.extensions.starlette.SQLAlchemyAsyncConfig`
 
 ```python
-class advanced_alchemy.extensions.starlette.SQLAlchemyAsyncConfig(*args, **kwargs)
+class advanced_alchemy.extensions.starlette.SQLAlchemyAsyncConfig(create_engine_callable=<function _create_async_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.ext.asyncio.session.async_sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None, alembic_config=<factory>, routing_config=None, app=None, commit_mode='manual', engine_key='db_engine', session_key='db_session', session_maker_key='session_maker_class')
 ```
 
 Bases: [`SQLAlchemyAsyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/asyncio.html#advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig)
@@ -15078,7 +15119,7 @@ Ensures that all connections are properly closed during application shutdown.
 ### `advanced_alchemy.extensions.starlette.SQLAlchemySyncConfig`
 
 ```python
-class advanced_alchemy.extensions.starlette.SQLAlchemySyncConfig(*args, **kwargs)
+class advanced_alchemy.extensions.starlette.SQLAlchemySyncConfig(create_engine_callable=<function _create_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.orm.session.sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None, alembic_config=<factory>, routing_config=None, app=None, commit_mode='manual', engine_key='db_engine', session_key='db_session', session_maker_key='session_maker_class')
 ```
 
 Bases: [`SQLAlchemySyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/sync.html#advanced_alchemy.config.sync.SQLAlchemySyncConfig)
@@ -15419,7 +15460,7 @@ Retrieve the Advanced Alchemy extension from the Flask application.
 ### `advanced_alchemy.extensions.flask.SQLAlchemyAsyncConfig`
 
 ```python
-class advanced_alchemy.extensions.flask.SQLAlchemyAsyncConfig(*args, **kwargs)
+class advanced_alchemy.extensions.flask.SQLAlchemyAsyncConfig(create_engine_callable=<function _create_async_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.ext.asyncio.session.async_sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None, alembic_config=<factory>, routing_config=None, app=None, commit_mode='manual')
 ```
 
 Bases: [`SQLAlchemyAsyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/asyncio.html#advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig)
@@ -15492,7 +15533,7 @@ Create all metadata tables in the database.
 ### `advanced_alchemy.extensions.flask.SQLAlchemySyncConfig`
 
 ```python
-class advanced_alchemy.extensions.flask.SQLAlchemySyncConfig(*args, **kwargs)
+class advanced_alchemy.extensions.flask.SQLAlchemySyncConfig(create_engine_callable=<function _create_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.orm.session.sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None, alembic_config=<factory>, routing_config=None, app=None, commit_mode='manual')
 ```
 
 Bases: [`SQLAlchemySyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/sync.html#advanced_alchemy.config.sync.SQLAlchemySyncConfig)
@@ -15879,7 +15920,7 @@ Add an engine dependency to the Sanic app.
 ### `advanced_alchemy.extensions.sanic.SQLAlchemyAsyncConfig`
 
 ```python
-class advanced_alchemy.extensions.sanic.SQLAlchemyAsyncConfig(*args, **kwargs)
+class advanced_alchemy.extensions.sanic.SQLAlchemyAsyncConfig(create_engine_callable=<function _create_async_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.ext.asyncio.session.async_sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None, alembic_config=<factory>, routing_config=None, _app=None, commit_mode='manual', engine_key='db_engine', session_key='db_session', session_maker_key='session_maker_class')
 ```
 
 Bases: [`SQLAlchemyAsyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/asyncio.html#advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig)
@@ -15998,7 +16039,9 @@ async session_handler(session, request, response)
 
 Handles the session after a request is processed.
 
-Applies the commit strategy and ensures the session is closed.
+Applies the commit strategy and ensures the session is closed. Commit failures on
+successful responses are logged at ERROR, rolled back, and re-raised so callers do
+not receive a false success response.
 
 - **Parameters**: - **session** (`sqlalchemy.ext.asyncio.AsyncSession`) – The database session.
 - **request** (`sanic.Request`) – The incoming HTTP request.
@@ -16061,7 +16104,7 @@ Ensures that all connections are properly closed during application shutdown.
 ### `advanced_alchemy.extensions.sanic.SQLAlchemySyncConfig`
 
 ```python
-class advanced_alchemy.extensions.sanic.SQLAlchemySyncConfig(*args, **kwargs)
+class advanced_alchemy.extensions.sanic.SQLAlchemySyncConfig(create_engine_callable=<function _create_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.orm.session.sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None, alembic_config=<factory>, routing_config=None, _app=None, commit_mode='manual', engine_key='db_engine', session_key='db_session', session_maker_key='session_maker_class')
 ```
 
 Bases: [`SQLAlchemySyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/sync.html#advanced_alchemy.config.sync.SQLAlchemySyncConfig)
@@ -16180,7 +16223,9 @@ async session_handler(session, request, response)
 
 Handles the session after a request is processed.
 
-Applies the commit strategy and ensures the session is closed.
+Applies the commit strategy and ensures the session is closed. Commit failures on
+successful responses are logged at ERROR, rolled back, and re-raised so callers do
+not receive a false success response.
 
 - **Parameters**: - **session** (`sqlalchemy.orm.Session`) – The database session.
 - **request** (`sanic.Request`) – The incoming HTTP request.
@@ -18695,13 +18740,15 @@ Source: https://advanced-alchemy.litestar.dev/latest/changelog.html
 
 ### Features
 
-- **support environment variable and pyproject.toml configuration**: Resolves unset scalar, engine, and Alembic settings on
-[`SQLAlchemyAsyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/asyncio.html#advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig) and
-[`SQLAlchemySyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/sync.html#advanced_alchemy.config.sync.SQLAlchemySyncConfig) from
-`ADVANCED_ALCHEMY_*` environment variables and `[tool.advanced-alchemy]`
-tables in `pyproject.toml` (also accepting `[tool.advanced_alchemy]` and
-`[tool.alchemy]`), while preserving explicit constructor arguments and
-redacting `pagination_cursor_secret` from `repr()`.
+- **add opt-in environment variable and pyproject.toml configuration loaders**: Adds opt-in [`from_env()`](https://advanced-alchemy.litestar.dev/latest/reference/config/common.html#advanced_alchemy.config.common.GenericSQLAlchemyConfig.from_env)
+and [`from_pyproject()`](https://advanced-alchemy.litestar.dev/latest/reference/config/common.html#advanced_alchemy.config.common.GenericSQLAlchemyConfig.from_pyproject)
+classmethods on [`SQLAlchemyAsyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/asyncio.html#advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig) and
+[`SQLAlchemySyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/sync.html#advanced_alchemy.config.sync.SQLAlchemySyncConfig) to resolve unset
+scalar, engine, and Alembic settings from `ADVANCED_ALCHEMY_*` environment
+variables and `[tool.advanced-alchemy]` tables in `pyproject.toml` (also
+accepting `[tool.advanced_alchemy]` and `[tool.alchemy]`), preserving
+explicit keyword arguments without reading ambient `pyproject.toml` files
+during plain config construction.
 
 References: [https://github.com/litestar-org/advanced-alchemy/issues/373](https://github.com/litestar-org/advanced-alchemy/issues/373), [https://github.com/litestar-org/advanced-alchemy/pull/907](https://github.com/litestar-org/advanced-alchemy/pull/907)
 - **add AuditColumnsIndexed mixin with indexed audit timestamps**: Adds the opt-in [`AuditColumnsIndexed`](https://advanced-alchemy.litestar.dev/latest/reference/mixins/audit.html#advanced_alchemy.mixins.audit.AuditColumnsIndexed)
@@ -18714,6 +18761,10 @@ References: [https://github.com/litestar-org/advanced-alchemy/issues/382](https:
 arrays (or `FLOAT[]` lists when `dim` is omitted) on DuckDB and maps
 `cosine_distance`, `l2_distance`, and `max_inner_product` to
 DuckDB’s native `array_*` and `list_*` vector distance functions.
+Upgrade note: new DuckDB tables created with `Vector` now use native
+`FLOAT[dim]`/`FLOAT[]` storage instead of `JSON`; existing `JSON`
+columns remain readable as `list[float]`, while distance comparators
+require migrating existing columns to `FLOAT[dim]`/`FLOAT[]`.
 
 References: [https://github.com/litestar-org/advanced-alchemy/pull/904](https://github.com/litestar-org/advanced-alchemy/pull/904)
 - **convert repository results to dataclasses in to_schema**: [`to_schema()`](https://advanced-alchemy.litestar.dev/latest/reference/service_conversion.html#advanced_alchemy.service.ResultConverter.to_schema) now accepts
@@ -18925,32 +18976,38 @@ References: [https://github.com/litestar-org/advanced-alchemy/pull/824](https://
 ### Bugfixes
 
 - **harden cache invalidation, framework lifecycles, and 1.x deprecation shims**: Queues repository cache invalidation before `auto_commit` flush/commit using
-the resolved primary key, fixes `PasswordHash` so `HashedPassword` and
-`verify_and_update` hashes are not double-hashed, aligns `NO_VALUE` with
-`dogpile.cache`, fixes Litestar engine disposal and prefixed `FilterSet`
-dependency keys, guarantees FastAPI session cleanup and `ServiceGroup`
-config forwarding, prevents multi-config state/context key collisions in
-Starlette and Sanic, strips `class_` in both sync and async routing session
-makers, emits deprecation warnings for legacy `RoutingConfig` fields and
-`SentinelKwargs`, and hardens CLI config resolution.
+the resolved primary key (including `get_and_update` and `get_or_upsert`),
+fixes `PasswordHash` so `HashedPassword` and `verify_and_update` hashes
+are not double-hashed, aligns `NO_VALUE` with `dogpile.cache`, fixes
+Litestar engine disposal and prefixed `FilterSet` dependency keys, guarantees
+FastAPI session cleanup and `ServiceGroup` config forwarding, prevents
+multi-config state/context key collisions in Starlette and Sanic, strips
+`class_` in both sync and async routing session makers, emits deprecation
+warnings for `SentinelKwargs`, and hardens CLI config resolution.
 
 References: [https://github.com/litestar-org/advanced-alchemy/pull/902](https://github.com/litestar-org/advanced-alchemy/pull/902)
-- **store real SQLAlchemy session on Sanic request.ctx**: Stores a real `AsyncSession` or `Session` instance on `request.ctx`
-instead of the session context manager so Sanic request handlers, middleware,
-and dependency injection share the same session.
+- **fix Sanic session lifecycle, commit error handling, and request cleanup**: Stores a real `AsyncSession` or `Session` lazily on `request.ctx` instead
+of eagerly storing an un-entered session context manager, propagates autocommit
+failures as 500 error responses (with rollback and `ERROR` logging) rather
+than returning silent 2xx responses, and registers `http.lifecycle.complete`
+cleanup so streaming, WebSocket, and disconnected requests close any opened
+session.
 
 References: [https://github.com/litestar-org/advanced-alchemy/issues/887](https://github.com/litestar-org/advanced-alchemy/issues/887), [https://github.com/litestar-org/advanced-alchemy/pull/901](https://github.com/litestar-org/advanced-alchemy/pull/901)
 - **let ExistsFilter propagate clause construction errors**: Removes the broad exception fallback in [`get_exists_clause()`](https://advanced-alchemy.litestar.dev/latest/reference/filters.html#advanced_alchemy.filters.ExistsFilter)
 so invalid models or subquery construction errors propagate like `NotExistsFilter`.
 
 References: [https://github.com/litestar-org/advanced-alchemy/issues/888](https://github.com/litestar-org/advanced-alchemy/issues/888), [https://github.com/litestar-org/advanced-alchemy/pull/900](https://github.com/litestar-org/advanced-alchemy/pull/900)
-- **redact encryption keys in repr, add lazy key resolution, and make vault mounting thread-safe**: Omits encryption keys from `EncryptedString`, `EncryptedText`, and
-`TOTPSecret` `repr()` output so secrets never appear in Alembic migrations
-or logs, adds lazy key resolution via `set_default_encryption_key()`,
-`SQLAlchemy*Config(encryption_key=...)`, and `ADVANCED_ALCHEMY_ENCRYPTION_KEY`
-(requiring a configured key for `TOTPSecret`), guards vault mounting and
-backend operations with a lock, and disables statement caching for dynamic
-server-side `PGCryptoBackend` keys.
+- **redact encryption keys and credentials in repr, add engine-scoped lazy key resolution, and make vault mounting thread-safe**: Omits encryption keys from `EncryptedString`, `EncryptedText`, and
+`TOTPSecret` `repr()` output and redacts credentials in SQLAlchemy and
+routing config `repr()` output so secrets never appear in Alembic migrations
+or logs, adds lazy key resolution via engine-scoped
+`SQLAlchemy*Config(encryption_key=...)`, `set_default_encryption_key()`,
+and `ADVANCED_ALCHEMY_ENCRYPTION_KEY` (raising on empty or missing explicit
+environment variables and requiring a configured key for `TOTPSecret`),
+guards vault mounting and backend operations with a lock, and resolves
+`PGCryptoBackend` passphrases per execution and dialect without leaking
+stale passphrases across cached statements or engines.
 
 References: [https://github.com/litestar-org/advanced-alchemy/pull/899](https://github.com/litestar-org/advanced-alchemy/pull/899)
 - **stop reporting non-integrity StatementError subclasses as IntegrityErrorbreaking**: Non-integrity SQLAlchemy `StatementError` subclasses
@@ -19126,6 +19183,7 @@ References: [https://github.com/litestar-org/advanced-alchemy/pull/824](https://
 - **optimize filter, upsert, and listener hot paths and simplify internals**: Uses weak-keyed caches for `StoredObject` mapper inspection and `FilterSet`
 path/hook resolution, streamlines multi-filter and upsert fallback hot paths,
 removes redundant commits inside managed transactions in `SQLAlchemyStore`,
+emits caller-attributed deprecation warnings for legacy `RoutingConfig` fields,
 and removes dead mock-repository helpers.
 
 References: [https://github.com/litestar-org/advanced-alchemy/pull/903](https://github.com/litestar-org/advanced-alchemy/pull/903)
