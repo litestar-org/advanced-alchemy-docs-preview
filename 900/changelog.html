@@ -852,6 +852,26 @@ repository as the second generic parameter, for example
 <section id="1.13.0-bugfix">
 <h3>Bugfixes<a class="headerlink" href="#1.13.0-bugfix" title="Link to this heading">#</a></h3>
 <dl>
+<dt>let ExistsFilter propagate clause construction errors<a class="headerlink reference internal" href="#1.13.0-let existsfilter propagate clause construction errors" id="1.13.0-let existsfilter propagate clause construction errors">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Removes the broad exception fallback in <a class="reference internal" href="reference/filters.html#advanced_alchemy.filters.ExistsFilter" title="advanced_alchemy.filters.ExistsFilter.get_exists_clause"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_exists_clause()</span></code></a>
+so invalid models or subquery construction errors propagate like <code class="docutils literal notranslate"><span class="pre">NotExistsFilter</span></code>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/issues/888">https://github.com/litestar-org/advanced-alchemy/issues/888</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/900">https://github.com/litestar-org/advanced-alchemy/pull/900</a></span></p>
+</div>
+</dd>
+<dt>redact encryption keys and credentials in repr, add engine-scoped lazy key resolution, and make vault mounting thread-safe<a class="headerlink reference internal" href="#1.13.0-redact encryption keys and credentials in repr, add engine-scoped lazy key resolution, and make vault mounting thread-safe" id="1.13.0-redact encryption keys and credentials in repr, add engine-scoped lazy key resolution, and make vault mounting thread-safe">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Omits encryption keys from <code class="docutils literal notranslate"><span class="pre">EncryptedString</span></code>, <code class="docutils literal notranslate"><span class="pre">EncryptedText</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">TOTPSecret</span></code> <code class="docutils literal notranslate"><span class="pre">repr()</span></code> output and redacts credentials in SQLAlchemy and
+routing config <code class="docutils literal notranslate"><span class="pre">repr()</span></code> output so secrets never appear in Alembic migrations
+or logs, adds lazy key resolution via engine-scoped
+<code class="docutils literal notranslate"><span class="pre">SQLAlchemy*Config(encryption_key=...)</span></code>, <code class="docutils literal notranslate"><span class="pre">set_default_encryption_key()</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ENCRYPTION_KEY</span></code> (raising on empty or missing explicit
+environment variables and requiring a configured key for <code class="docutils literal notranslate"><span class="pre">TOTPSecret</span></code>),
+guards vault mounting and backend operations with a lock, and resolves
+<code class="docutils literal notranslate"><span class="pre">PGCryptoBackend</span></code> passphrases per execution and dialect without leaking
+stale passphrases across cached statements or engines.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/899">https://github.com/litestar-org/advanced-alchemy/pull/899</a></span></p>
+</div>
+</dd>
 <dt>read the StoredObject and FileObject backend key without a registry lookup<a class="headerlink reference internal" href="#1.13.0-read the storedobject and fileobject backend key without a registry lookup" id="1.13.0-read the storedobject and fileobject backend key without a registry lookup">#</a></dt><dd><div class="changelog-change docutils container">
 <p><code class="docutils literal notranslate"><span class="pre">repr()</span></code> of <a class="reference internal" href="reference/types.html#advanced_alchemy.types.StoredObject" title="advanced_alchemy.types.file_object.StoredObject"><code class="xref py py-class docutils literal notranslate"><span class="pre">StoredObject</span></code></a>,
 <a class="reference internal" href="reference/types.html#advanced_alchemy.types.StoredObject" title="advanced_alchemy.types.file_object.StoredObject.storage_key"><code class="xref py py-attr docutils literal notranslate"><span class="pre">storage_key</span></code></a>, and
