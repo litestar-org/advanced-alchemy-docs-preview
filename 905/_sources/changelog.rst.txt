@@ -13,6 +13,10 @@
         arrays (or ``FLOAT[]`` lists when ``dim`` is omitted) on DuckDB and maps
         ``cosine_distance``, ``l2_distance``, and ``max_inner_product`` to
         DuckDB's native ``array_*`` and ``list_*`` vector distance functions.
+        Upgrade note: new DuckDB tables created with ``Vector`` now use native
+        ``FLOAT[dim]``/``FLOAT[]`` storage instead of ``JSON``; existing ``JSON``
+        columns remain readable as ``list[float]``, while distance comparators
+        require migrating existing columns to ``FLOAT[dim]``/``FLOAT[]``.
 
     .. change:: optimize filter, upsert, and listener hot paths and simplify internals
         :type: misc
@@ -21,6 +25,7 @@
         Uses weak-keyed caches for ``StoredObject`` mapper inspection and ``FilterSet``
         path/hook resolution, streamlines multi-filter and upsert fallback hot paths,
         removes redundant commits inside managed transactions in ``SQLAlchemyStore``,
+        emits caller-attributed deprecation warnings for legacy ``RoutingConfig`` fields,
         and removes dead mock-repository helpers.
 
     .. change:: harden cache invalidation, framework lifecycles, and 1.x deprecation shims
@@ -28,23 +33,26 @@
         :pr: 902
 
         Queues repository cache invalidation before ``auto_commit`` flush/commit using
-        the resolved primary key, fixes ``PasswordHash`` so ``HashedPassword`` and
-        ``verify_and_update`` hashes are not double-hashed, aligns ``NO_VALUE`` with
-        ``dogpile.cache``, fixes Litestar engine disposal and prefixed ``FilterSet``
-        dependency keys, guarantees FastAPI session cleanup and ``ServiceGroup``
-        config forwarding, prevents multi-config state/context key collisions in
-        Starlette and Sanic, strips ``class_`` in both sync and async routing session
-        makers, emits deprecation warnings for legacy ``RoutingConfig`` fields and
-        ``SentinelKwargs``, and hardens CLI config resolution.
+        the resolved primary key (including ``get_and_update`` and ``get_or_upsert``),
+        fixes ``PasswordHash`` so ``HashedPassword`` and ``verify_and_update`` hashes
+        are not double-hashed, aligns ``NO_VALUE`` with ``dogpile.cache``, fixes
+        Litestar engine disposal and prefixed ``FilterSet`` dependency keys, guarantees
+        FastAPI session cleanup and ``ServiceGroup`` config forwarding, prevents
+        multi-config state/context key collisions in Starlette and Sanic, strips
+        ``class_`` in both sync and async routing session makers, emits deprecation
+        warnings for ``SentinelKwargs``, and hardens CLI config resolution.
 
-    .. change:: store real SQLAlchemy session on Sanic request.ctx
+    .. change:: fix Sanic session lifecycle, commit error handling, and request cleanup
         :type: bugfix
         :pr: 901
         :issue: 887
 
-        Stores a real ``AsyncSession`` or ``Session`` instance on ``request.ctx``
-        instead of the session context manager so Sanic request handlers, middleware,
-        and dependency injection share the same session.
+        Stores a real ``AsyncSession`` or ``Session`` lazily on ``request.ctx`` instead
+        of eagerly storing an un-entered session context manager, propagates autocommit
+        failures as 500 error responses (with rollback and ``ERROR`` logging) rather
+        than returning silent 2xx responses, and registers ``http.lifecycle.complete``
+        cleanup so streaming, WebSocket, and disconnected requests close any opened
+        session.
 
     .. change:: let ExistsFilter propagate clause construction errors
         :type: bugfix
@@ -54,17 +62,20 @@
         Removes the broad exception fallback in :meth:`~advanced_alchemy.filters.ExistsFilter.get_exists_clause`
         so invalid models or subquery construction errors propagate like ``NotExistsFilter``.
 
-    .. change:: redact encryption keys in repr, add lazy key resolution, and make vault mounting thread-safe
+    .. change:: redact encryption keys and credentials in repr, add engine-scoped lazy key resolution, and make vault mounting thread-safe
         :type: bugfix
         :pr: 899
 
         Omits encryption keys from ``EncryptedString``, ``EncryptedText``, and
-        ``TOTPSecret`` ``repr()`` output so secrets never appear in Alembic migrations
-        or logs, adds lazy key resolution via ``set_default_encryption_key()``,
-        ``SQLAlchemy*Config(encryption_key=...)``, and ``ADVANCED_ALCHEMY_ENCRYPTION_KEY``
-        (requiring a configured key for ``TOTPSecret``), guards vault mounting and
-        backend operations with a lock, and disables statement caching for dynamic
-        server-side ``PGCryptoBackend`` keys.
+        ``TOTPSecret`` ``repr()`` output and redacts credentials in SQLAlchemy and
+        routing config ``repr()`` output so secrets never appear in Alembic migrations
+        or logs, adds lazy key resolution via engine-scoped
+        ``SQLAlchemy*Config(encryption_key=...)``, ``set_default_encryption_key()``,
+        and ``ADVANCED_ALCHEMY_ENCRYPTION_KEY`` (raising on empty or missing explicit
+        environment variables and requiring a configured key for ``TOTPSecret``),
+        guards vault mounting and backend operations with a lock, and resolves
+        ``PGCryptoBackend`` passphrases per execution and dialect without leaking
+        stale passphrases across cached statements or engines.
 
     .. change:: convert repository results to dataclasses in to_schema
         :type: feature
