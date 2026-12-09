@@ -2446,6 +2446,24 @@ pdm add "advanced-alchemy[cli]"
 poetry add "advanced-alchemy[cli]"
 ```
 
+To launch the interactive `alchemy shell` with IPython (tab completion, syntax highlighting, and top-level `await`), install the `shell` extra instead or alongside `cli`:
+
+```bash
+uv add "advanced-alchemy[shell]"
+```
+
+```bash
+pip install "advanced-alchemy[shell]"
+```
+
+```bash
+pdm add "advanced-alchemy[shell]"
+```
+
+```bash
+poetry add "advanced-alchemy[shell]"
+```
+
 ## Pointing the CLI at Your Database Config
 
 Configure the target database configuration path in `pyproject.toml` (recommended), via `ALCHEMY_CONFIG`, or with `--config`:
@@ -2636,7 +2654,7 @@ alchemy shell --import myapp.models
 alchemy shell --plain
 ```
 
-`IPython` is optional and used automatically when installed; without it (or with `--plain`), `alchemy shell` falls back to `code.InteractiveConsole`. Install the `shell` extra to include `IPython` alongside the CLI dependencies:
+`IPython` is optional and used automatically when installed; without it, `alchemy shell` falls back to `code.InteractiveConsole` and displays a banner tip pointing to `advanced-alchemy[shell]` (unless `--plain` is passed). Install the `shell` extra to include `IPython` alongside the CLI dependencies:
 
 ```bash
 uv add "advanced-alchemy[shell]"
@@ -3392,6 +3410,8 @@ class PublisherReadDTO(SQLAlchemyDTO[Publisher]):
 ```
 
 Use `max_nested_depth` to control how many relationship levels `SQLAlchemyDTO` serializes, and dotted paths such as `"books.0.internal_notes"` to filter fields on related items while always excluding back-reference cycles.
+
+`@property`, `@cached_property`, `hybrid_property`, and `AssociationProxy` descriptors default to `Mark.READ_ONLY` even when `Annotated[..., DTOField()]` leaves `mark` unset. Set an explicit `mark` such as `DTOField(mark=Mark.PRIVATE)` or `DTOField(mark=Mark.WRITE_ONLY)` to override that default.
 
 ## Related Guides
 
@@ -13219,9 +13239,9 @@ Mixin for session storage.
 is_expired[source]
 ```
 
-SQL-Expression to check if the session has expired.
+SQL-Expression to check if the store entry has expired.
 
-- **Returns**: SQL-Expression to check if the session has expired.
+- **Returns**: SQL-Expression to check if the entry has expired.
 
 ## Store Implementation
 
@@ -13243,7 +13263,7 @@ Supports both synchronous and asynchronous SQLAlchemy configurations.
 async set(key, value, expires_in=None)[source]
 ```
 
-Set a value. Handles both sync and async backends.
+Store a value under `key`, deleting it immediately when `expires_in` is zero or negative.
 
 ##### `get`
 
@@ -14174,7 +14194,7 @@ ALCHEMY_CONFIG
 
 #### shell
 
-Launch an interactive Python shell with database models and session helpers.
+Launch an interactive Python shell with database models and session helpers. Install ‘advanced-alchemy[shell]’ for IPython.
 
 ```shell
 litestar database shell [OPTIONS]
@@ -17388,7 +17408,7 @@ ALCHEMY_CONFIG
 
 #### shell
 
-Launch an interactive Python shell with database models and session helpers.
+Launch an interactive Python shell with database models and session helpers. Install ‘advanced-alchemy[shell]’ for IPython.
 
 ```shell
 alchemy shell [OPTIONS]
@@ -19130,6 +19150,25 @@ References: [https://github.com/litestar-org/advanced-alchemy/pull/824](https://
 
 ### Bugfixes
 
+- **finalize 1.13 release fixes, native SQLAlchemy utilities, performance improvements, and shell discovery**: Fixes streaming session finalization across Starlette and Sanic (including
+rollbacks on mid-stream errors and commits when a session is opened inside
+a stream body), preserves default `Mark.READ_ONLY` on annotated DTO
+descriptors/properties when `mark` is omitted, isolates per-instance
+`EncryptedString` vault state across engines while delegating cache keys to
+SQLAlchemy `ExternalType`, makes `StoreModelMixin.expires_at` nullable
+while treating exact expiration timestamps as expired, avoids eager engine
+creation in routing `create_session_maker()` calls across framework configs,
+uses SQLAlchemy `make_url` / `duck_type_collection` / `local_table`
+and hot-path optimizations across `FilterSet`, `Vector`, hydration, and
+routing makers, and adds `shell` to `[dependency-groups]` alongside
+IPython install discoverability in `alchemy shell`.
+Upgrade note: [`expires_at`](https://advanced-alchemy.litestar.dev/latest/reference/extensions/litestar/store.html#advanced_alchemy.extensions.litestar.store.StoreModelMixin)
+is now `Optional[datetime.datetime]` (`nullable=True`) so entries without an
+expiration store `NULL` instead of `datetime.max`; existing tables with
+`NOT NULL` `expires_at` columns should be altered to allow `NULL` before
+storing non-expiring entries.
+
+References: [https://github.com/litestar-org/advanced-alchemy/pull/921](https://github.com/litestar-org/advanced-alchemy/pull/921)
 - **propagate autocommit failures in Starlette and Litestar and unify extension helpers**: Commits non-generator-managed Starlette sessions before sending
 `http.response.start` and propagates autocommit failures (with rollback,
 `ERROR` logging, and guaranteed session close) across Starlette, Litestar,
