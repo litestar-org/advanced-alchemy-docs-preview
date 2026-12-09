@@ -1898,134 +1898,158 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="1536">        <span class="n">engine</span><span class="o">.</span><span class="n">dispose</span><span class="p">()</span>
 </span><span data-line="1537">
 </span><span data-line="1538">
-</span><span data-line="1539"><span class="k">def</span><span class="w"> </span><span class="nf">_dispose_shell_resources</span><span class="p">(</span>
-</span><span data-line="1540">    <span class="n">config</span><span class="p">:</span> <span class="s2">"Union[SQLAlchemyAsyncConfig, SQLAlchemySyncConfig]"</span><span class="p">,</span>
+</span><span data-line="1539"><span class="k">def</span><span class="w"> </span><span class="nf">_dispose_routing_async_engines</span><span class="p">(</span>
+</span><span data-line="1540">    <span class="n">session_maker</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 </span><span data-line="1541">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="1542">    <span class="n">engine</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-</span><span data-line="1543">    <span class="n">session_maker</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-</span><span data-line="1544">    <span class="n">owns_standalone_engine</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
-</span><span data-line="1545">    <span class="n">shell_loop</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">asyncio</span><span class="o">.</span><span class="n">AbstractEventLoop</span><span class="p">],</span>
-</span><span data-line="1546"><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="1547"><span class="w">    </span><span class="sd">"""Dispose routing makers, standalone engines, and the shell event loop cleanly."""</span>
-</span><span data-line="1548">    <span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.routing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-</span><span data-line="1549">        <span class="n">RoutingAsyncSessionMaker</span><span class="p">,</span>
-</span><span data-line="1550">        <span class="n">RoutingSyncSessionMaker</span><span class="p">,</span>
-</span><span data-line="1551">        <span class="n">dispose_session_maker_async</span><span class="p">,</span>
-</span><span data-line="1552">        <span class="n">dispose_session_maker_sync</span><span class="p">,</span>
-</span><span data-line="1553">    <span class="p">)</span>
-</span><span data-line="1554">
-</span><span data-line="1555">    <span class="n">disposed_engine_ids</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
-</span><span data-line="1556">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="1557">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">session_maker</span><span class="p">,</span> <span class="p">(</span><span class="n">RoutingAsyncSessionMaker</span><span class="p">,</span> <span class="n">RoutingSyncSessionMaker</span><span class="p">)):</span>
-</span><span data-line="1558">            <span class="n">disposed_engine_ids</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
-</span><span data-line="1559">                <span class="nb">id</span><span class="p">(</span><span class="n">routing_engine</span><span class="p">)</span>
-</span><span data-line="1560">                <span class="k">for</span> <span class="n">group_engines</span> <span class="ow">in</span> <span class="n">session_maker</span><span class="o">.</span><span class="n">engines</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
-</span><span data-line="1561">                <span class="k">for</span> <span class="n">routing_engine</span> <span class="ow">in</span> <span class="n">group_engines</span>
-</span><span data-line="1562">            <span class="p">)</span>
-</span><span data-line="1563">            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">session_maker</span><span class="p">,</span> <span class="n">RoutingAsyncSessionMaker</span><span class="p">):</span>
-</span><span data-line="1564">                <span class="k">try</span><span class="p">:</span>
-</span><span data-line="1565">                    <span class="n">_dispose_async_resource</span><span class="p">(</span><span class="n">dispose_session_maker_async</span><span class="p">(</span><span class="n">session_maker</span><span class="p">),</span> <span class="n">shell_loop</span><span class="o">=</span><span class="n">shell_loop</span><span class="p">)</span>
-</span><span data-line="1566">                <span class="k">except</span> <span class="ne">RuntimeError</span><span class="p">:</span>
-</span><span data-line="1567">                    <span class="k">for</span> <span class="n">group_engines</span> <span class="ow">in</span> <span class="n">session_maker</span><span class="o">.</span><span class="n">engines</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-</span><span data-line="1568">                        <span class="k">for</span> <span class="n">routing_engine</span> <span class="ow">in</span> <span class="n">group_engines</span><span class="p">:</span>
-</span><span data-line="1569">                            <span class="n">_dispose_async_engine</span><span class="p">(</span><span class="n">routing_engine</span><span class="p">,</span> <span class="n">shell_loop</span><span class="o">=</span><span class="n">shell_loop</span><span class="p">)</span>
-</span><span data-line="1570">            <span class="k">else</span><span class="p">:</span>
-</span><span data-line="1571">                <span class="n">dispose_session_maker_sync</span><span class="p">(</span><span class="n">session_maker</span><span class="p">)</span>
-</span><span data-line="1572">    <span class="k">finally</span><span class="p">:</span>
-</span><span data-line="1573">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="1574">            <span class="k">if</span> <span class="n">owns_standalone_engine</span> <span class="ow">and</span> <span class="n">engine</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="1575">                <span class="n">disposed_engine_ids</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">engine</span><span class="p">))</span>
-</span><span data-line="1576">                <span class="n">_dispose_single_engine</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">shell_loop</span><span class="o">=</span><span class="n">shell_loop</span><span class="p">)</span>
-</span><span data-line="1577">            <span class="n">extra_engine</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">engine_instance</span>
-</span><span data-line="1578">            <span class="k">if</span> <span class="n">extra_engine</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">id</span><span class="p">(</span><span class="n">extra_engine</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">disposed_engine_ids</span><span class="p">:</span>
-</span><span data-line="1579">                <span class="n">_dispose_single_engine</span><span class="p">(</span><span class="n">extra_engine</span><span class="p">,</span> <span class="n">shell_loop</span><span class="o">=</span><span class="n">shell_loop</span><span class="p">)</span>
-</span><span data-line="1580">        <span class="k">finally</span><span class="p">:</span>
-</span><span data-line="1581">            <span class="k">if</span> <span class="n">shell_loop</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">shell_loop</span><span class="o">.</span><span class="n">is_closed</span><span class="p">():</span>
-</span><span data-line="1582">                <span class="n">shell_loop</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-</span><span data-line="1583">
-</span><span data-line="1584">
-</span><span data-line="1585"><span class="k">def</span><span class="w"> </span><span class="nf">_build_shell_namespace</span><span class="p">(</span>
-</span><span data-line="1586">    <span class="n">config</span><span class="p">:</span> <span class="s2">"Union[SQLAlchemyAsyncConfig, SQLAlchemySyncConfig]"</span><span class="p">,</span>
-</span><span data-line="1587">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="1588">    <span class="n">engine</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-</span><span data-line="1589">    <span class="n">session_maker</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-</span><span data-line="1590">    <span class="n">shell_loop</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">asyncio</span><span class="o">.</span><span class="n">AbstractEventLoop</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="1591"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
-</span><span data-line="1592"><span class="w">    </span><span class="sd">"""Build the interactive shell namespace and return ``(namespace, model_names)``."""</span>
-</span><span data-line="1593">    <span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy</span><span class="w"> </span><span class="kn">import</span> <span class="n">select</span>
-</span><span data-line="1594">
-</span><span data-line="1595">    <span class="n">models</span> <span class="o">=</span> <span class="n">_discover_shell_models</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
-</span><span data-line="1596">    <span class="n">namespace</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="1597">        <span class="s2">"config"</span><span class="p">:</span> <span class="n">config</span><span class="p">,</span>
-</span><span data-line="1598">        <span class="s2">"engine"</span><span class="p">:</span> <span class="n">engine</span><span class="p">,</span>
-</span><span data-line="1599">        <span class="s2">"session_maker"</span><span class="p">:</span> <span class="n">session_maker</span><span class="p">,</span>
-</span><span data-line="1600">        <span class="s2">"get_session"</span><span class="p">:</span> <span class="n">config</span><span class="o">.</span><span class="n">get_session</span><span class="p">,</span>
-</span><span data-line="1601">        <span class="s2">"select"</span><span class="p">:</span> <span class="n">select</span><span class="p">,</span>
-</span><span data-line="1602">    <span class="p">}</span>
-</span><span data-line="1603">    <span class="k">if</span> <span class="n">shell_loop</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="1604">
-</span><span data-line="1605">        <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">coro</span><span class="p">:</span> <span class="s2">"Coroutine[Any, Any, Any]"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-</span><span data-line="1606"><span class="w">            </span><span class="sd">"""Run an async coroutine on the shell's persistent event loop."""</span>
-</span><span data-line="1607">            <span class="k">try</span><span class="p">:</span>
-</span><span data-line="1608">                <span class="n">asyncio</span><span class="o">.</span><span class="n">get_running_loop</span><span class="p">()</span>
-</span><span data-line="1609">            <span class="k">except</span> <span class="ne">RuntimeError</span><span class="p">:</span>
-</span><span data-line="1610">                <span class="k">pass</span>
-</span><span data-line="1611">            <span class="k">else</span><span class="p">:</span>
-</span><span data-line="1612">                <span class="n">coro</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-</span><span data-line="1613">                <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="1614">                    <span class="s2">"An asyncio event loop is already running in this shell; use 'await' directly instead of run(...)."</span>
-</span><span data-line="1615">                <span class="p">)</span>
-</span><span data-line="1616">                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-</span><span data-line="1617">            <span class="k">return</span> <span class="n">shell_loop</span><span class="o">.</span><span class="n">run_until_complete</span><span class="p">(</span><span class="n">coro</span><span class="p">)</span>
+</span><span data-line="1542">    <span class="n">shell_loop</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">asyncio</span><span class="o">.</span><span class="n">AbstractEventLoop</span><span class="p">],</span>
+</span><span data-line="1543"><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="1544"><span class="w">    </span><span class="sd">"""Dispose individual routing async engines when pool cleanup hits a closed loop."""</span>
+</span><span data-line="1545">    <span class="k">for</span> <span class="n">group_engines</span> <span class="ow">in</span> <span class="n">session_maker</span><span class="o">.</span><span class="n">engines</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+</span><span data-line="1546">        <span class="k">for</span> <span class="n">routing_engine</span> <span class="ow">in</span> <span class="n">group_engines</span><span class="p">:</span>
+</span><span data-line="1547">            <span class="n">_dispose_async_engine</span><span class="p">(</span><span class="n">routing_engine</span><span class="p">,</span> <span class="n">shell_loop</span><span class="o">=</span><span class="n">shell_loop</span><span class="p">)</span>
+</span><span data-line="1548">
+</span><span data-line="1549">
+</span><span data-line="1550"><span class="k">def</span><span class="w"> </span><span class="nf">_dispose_routing_session_maker</span><span class="p">(</span>
+</span><span data-line="1551">    <span class="n">session_maker</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span data-line="1552">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="1553">    <span class="n">disposed_engine_ids</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span>
+</span><span data-line="1554">    <span class="n">shell_loop</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">asyncio</span><span class="o">.</span><span class="n">AbstractEventLoop</span><span class="p">],</span>
+</span><span data-line="1555"><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="1556"><span class="w">    </span><span class="sd">"""Dispose a routing session maker and track its engines as disposed."""</span>
+</span><span data-line="1557">    <span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.routing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span data-line="1558">        <span class="n">RoutingAsyncSessionMaker</span><span class="p">,</span>
+</span><span data-line="1559">        <span class="n">RoutingSyncSessionMaker</span><span class="p">,</span>
+</span><span data-line="1560">        <span class="n">dispose_session_maker_async</span><span class="p">,</span>
+</span><span data-line="1561">        <span class="n">dispose_session_maker_sync</span><span class="p">,</span>
+</span><span data-line="1562">    <span class="p">)</span>
+</span><span data-line="1563">
+</span><span data-line="1564">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">session_maker</span><span class="p">,</span> <span class="p">(</span><span class="n">RoutingAsyncSessionMaker</span><span class="p">,</span> <span class="n">RoutingSyncSessionMaker</span><span class="p">)):</span>
+</span><span data-line="1565">        <span class="k">return</span>
+</span><span data-line="1566">
+</span><span data-line="1567">    <span class="n">disposed_engine_ids</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+</span><span data-line="1568">        <span class="nb">id</span><span class="p">(</span><span class="n">routing_engine</span><span class="p">)</span> <span class="k">for</span> <span class="n">group_engines</span> <span class="ow">in</span> <span class="n">session_maker</span><span class="o">.</span><span class="n">engines</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">routing_engine</span> <span class="ow">in</span> <span class="n">group_engines</span>
+</span><span data-line="1569">    <span class="p">)</span>
+</span><span data-line="1570">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">session_maker</span><span class="p">,</span> <span class="n">RoutingSyncSessionMaker</span><span class="p">):</span>
+</span><span data-line="1571">        <span class="n">dispose_session_maker_sync</span><span class="p">(</span><span class="n">session_maker</span><span class="p">)</span>
+</span><span data-line="1572">        <span class="k">return</span>
+</span><span data-line="1573">
+</span><span data-line="1574">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="1575">        <span class="n">_dispose_async_resource</span><span class="p">(</span><span class="n">dispose_session_maker_async</span><span class="p">(</span><span class="n">session_maker</span><span class="p">),</span> <span class="n">shell_loop</span><span class="o">=</span><span class="n">shell_loop</span><span class="p">)</span>
+</span><span data-line="1576">    <span class="k">except</span> <span class="ne">RuntimeError</span><span class="p">:</span>
+</span><span data-line="1577">        <span class="n">_dispose_routing_async_engines</span><span class="p">(</span><span class="n">session_maker</span><span class="p">,</span> <span class="n">shell_loop</span><span class="o">=</span><span class="n">shell_loop</span><span class="p">)</span>
+</span><span data-line="1578">
+</span><span data-line="1579">
+</span><span data-line="1580"><span class="k">def</span><span class="w"> </span><span class="nf">_dispose_shell_resources</span><span class="p">(</span>
+</span><span data-line="1581">    <span class="n">config</span><span class="p">:</span> <span class="s2">"Union[SQLAlchemyAsyncConfig, SQLAlchemySyncConfig]"</span><span class="p">,</span>
+</span><span data-line="1582">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="1583">    <span class="n">engine</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span data-line="1584">    <span class="n">session_maker</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span data-line="1585">    <span class="n">owns_standalone_engine</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+</span><span data-line="1586">    <span class="n">shell_loop</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">asyncio</span><span class="o">.</span><span class="n">AbstractEventLoop</span><span class="p">],</span>
+</span><span data-line="1587"><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="1588"><span class="w">    </span><span class="sd">"""Dispose routing makers, standalone engines, and the shell event loop cleanly."""</span>
+</span><span data-line="1589">    <span class="n">disposed_engine_ids</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+</span><span data-line="1590">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="1591">        <span class="n">_dispose_routing_session_maker</span><span class="p">(</span>
+</span><span data-line="1592">            <span class="n">session_maker</span><span class="p">,</span>
+</span><span data-line="1593">            <span class="n">disposed_engine_ids</span><span class="o">=</span><span class="n">disposed_engine_ids</span><span class="p">,</span>
+</span><span data-line="1594">            <span class="n">shell_loop</span><span class="o">=</span><span class="n">shell_loop</span><span class="p">,</span>
+</span><span data-line="1595">        <span class="p">)</span>
+</span><span data-line="1596">    <span class="k">finally</span><span class="p">:</span>
+</span><span data-line="1597">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="1598">            <span class="k">if</span> <span class="n">owns_standalone_engine</span> <span class="ow">and</span> <span class="n">engine</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="1599">                <span class="n">disposed_engine_ids</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">engine</span><span class="p">))</span>
+</span><span data-line="1600">                <span class="n">_dispose_single_engine</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">shell_loop</span><span class="o">=</span><span class="n">shell_loop</span><span class="p">)</span>
+</span><span data-line="1601">            <span class="n">extra_engine</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">engine_instance</span>
+</span><span data-line="1602">            <span class="k">if</span> <span class="n">extra_engine</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">id</span><span class="p">(</span><span class="n">extra_engine</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">disposed_engine_ids</span><span class="p">:</span>
+</span><span data-line="1603">                <span class="n">_dispose_single_engine</span><span class="p">(</span><span class="n">extra_engine</span><span class="p">,</span> <span class="n">shell_loop</span><span class="o">=</span><span class="n">shell_loop</span><span class="p">)</span>
+</span><span data-line="1604">        <span class="k">finally</span><span class="p">:</span>
+</span><span data-line="1605">            <span class="k">if</span> <span class="n">shell_loop</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">shell_loop</span><span class="o">.</span><span class="n">is_closed</span><span class="p">():</span>
+</span><span data-line="1606">                <span class="n">shell_loop</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</span><span data-line="1607">
+</span><span data-line="1608">
+</span><span data-line="1609"><span class="k">def</span><span class="w"> </span><span class="nf">_build_shell_namespace</span><span class="p">(</span>
+</span><span data-line="1610">    <span class="n">config</span><span class="p">:</span> <span class="s2">"Union[SQLAlchemyAsyncConfig, SQLAlchemySyncConfig]"</span><span class="p">,</span>
+</span><span data-line="1611">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="1612">    <span class="n">engine</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span data-line="1613">    <span class="n">session_maker</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span data-line="1614">    <span class="n">shell_loop</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">asyncio</span><span class="o">.</span><span class="n">AbstractEventLoop</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="1615"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+</span><span data-line="1616"><span class="w">    </span><span class="sd">"""Build the interactive shell namespace and return ``(namespace, model_names)``."""</span>
+</span><span data-line="1617">    <span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy</span><span class="w"> </span><span class="kn">import</span> <span class="n">select</span>
 </span><span data-line="1618">
-</span><span data-line="1619">        <span class="n">namespace</span><span class="p">[</span><span class="s2">"run"</span><span class="p">]</span> <span class="o">=</span> <span class="n">run</span>
-</span><span data-line="1620">    <span class="k">for</span> <span class="n">model_name</span><span class="p">,</span> <span class="n">model_cls</span> <span class="ow">in</span> <span class="n">models</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span data-line="1621">        <span class="n">namespace</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">model_name</span><span class="p">,</span> <span class="n">model_cls</span><span class="p">)</span>
-</span><span data-line="1622">    <span class="k">return</span> <span class="n">namespace</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">models</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
-</span><span data-line="1623">
-</span><span data-line="1624">
-</span><span data-line="1625"><span class="k">def</span><span class="w"> </span><span class="nf">_format_shell_banner</span><span class="p">(</span>
-</span><span data-line="1626">    <span class="n">config</span><span class="p">:</span> <span class="s2">"Union[SQLAlchemyAsyncConfig, SQLAlchemySyncConfig]"</span><span class="p">,</span>
-</span><span data-line="1627">    <span class="n">model_names</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-</span><span data-line="1628">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="1629">    <span class="n">has_async_runner</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="1630"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="1631"><span class="w">    </span><span class="sd">"""Format the startup banner displayed when entering the interactive shell."""</span>
-</span><span data-line="1632">    <span class="n">bind_label</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">bind_key</span> <span class="ow">or</span> <span class="s2">"default"</span>
-</span><span data-line="1633">    <span class="n">helpers</span> <span class="o">=</span> <span class="s2">"config, engine, session_maker, get_session, select"</span>
-</span><span data-line="1634">    <span class="k">if</span> <span class="n">has_async_runner</span><span class="p">:</span>
-</span><span data-line="1635">        <span class="n">helpers</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">helpers</span><span class="si">}</span><span class="s2">, run"</span>
-</span><span data-line="1636">    <span class="n">models_summary</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="1637">        <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">model_names</span><span class="p">)</span> <span class="k">if</span> <span class="n">model_names</span> <span class="k">else</span> <span class="s2">"(none discovered; pass --import &lt;module&gt; to load models)"</span>
-</span><span data-line="1638">    <span class="p">)</span>
-</span><span data-line="1639">    <span class="k">return</span> <span class="p">(</span>
-</span><span data-line="1640">        <span class="sa">f</span><span class="s2">"Advanced Alchemy interactive shell (bind: </span><span class="si">{</span><span class="n">bind_label</span><span class="si">}</span><span class="s2">)</span><span class="se">\n</span><span class="s2">"</span>
-</span><span data-line="1641">        <span class="sa">f</span><span class="s2">"Available helpers: </span><span class="si">{</span><span class="n">helpers</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-</span><span data-line="1642">        <span class="sa">f</span><span class="s2">"Discovered models: </span><span class="si">{</span><span class="n">models_summary</span><span class="si">}</span><span class="s2">"</span>
-</span><span data-line="1643">    <span class="p">)</span>
-</span><span data-line="1644">
-</span><span data-line="1645">
-</span><span data-line="1646"><span class="k">def</span><span class="w"> </span><span class="nf">_launch_shell</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">namespace</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">banner</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">plain</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="1647"><span class="w">    </span><span class="sd">"""Launch IPython if installed and ``plain`` is False, else fall back to ``code.InteractiveConsole``."""</span>
-</span><span data-line="1648">    <span class="k">if</span> <span class="ow">not</span> <span class="n">plain</span><span class="p">:</span>
-</span><span data-line="1649">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="1650">            <span class="n">ipython_mod</span> <span class="o">=</span> <span class="n">import_module</span><span class="p">(</span><span class="s2">"IPython"</span><span class="p">)</span>
-</span><span data-line="1651">        <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
-</span><span data-line="1652">            <span class="n">banner</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="1653">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">banner</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-</span><span data-line="1654">                <span class="s2">"Tip: install 'advanced-alchemy[shell]' for IPython "</span>
-</span><span data-line="1655">                <span class="s2">"(tab completion, syntax highlighting, and top-level await)."</span>
-</span><span data-line="1656">            <span class="p">)</span>
-</span><span data-line="1657">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="1658">            <span class="n">start_ipython</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">ipython_mod</span><span class="p">,</span> <span class="s2">"start_ipython"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="1659">            <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">start_ipython</span><span class="p">):</span>
-</span><span data-line="1660">                <span class="kn">from</span><span class="w"> </span><span class="nn">rich</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_console</span>
-</span><span data-line="1661">
-</span><span data-line="1662">                <span class="n">get_console</span><span class="p">()</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">banner</span><span class="p">,</span> <span class="n">markup</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-</span><span data-line="1663">                <span class="n">start_ipython</span><span class="p">(</span><span class="n">argv</span><span class="o">=</span><span class="p">[],</span> <span class="n">user_ns</span><span class="o">=</span><span class="n">namespace</span><span class="p">)</span>
-</span><span data-line="1664">                <span class="k">return</span>
-</span><span data-line="1665">
-</span><span data-line="1666">    <span class="n">code</span><span class="o">.</span><span class="n">InteractiveConsole</span><span class="p">(</span><span class="nb">locals</span><span class="o">=</span><span class="n">namespace</span><span class="p">)</span><span class="o">.</span><span class="n">interact</span><span class="p">(</span><span class="n">banner</span><span class="o">=</span><span class="n">banner</span><span class="p">)</span>
+</span><span data-line="1619">    <span class="n">models</span> <span class="o">=</span> <span class="n">_discover_shell_models</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+</span><span data-line="1620">    <span class="n">namespace</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="1621">        <span class="s2">"config"</span><span class="p">:</span> <span class="n">config</span><span class="p">,</span>
+</span><span data-line="1622">        <span class="s2">"engine"</span><span class="p">:</span> <span class="n">engine</span><span class="p">,</span>
+</span><span data-line="1623">        <span class="s2">"session_maker"</span><span class="p">:</span> <span class="n">session_maker</span><span class="p">,</span>
+</span><span data-line="1624">        <span class="s2">"get_session"</span><span class="p">:</span> <span class="n">config</span><span class="o">.</span><span class="n">get_session</span><span class="p">,</span>
+</span><span data-line="1625">        <span class="s2">"select"</span><span class="p">:</span> <span class="n">select</span><span class="p">,</span>
+</span><span data-line="1626">    <span class="p">}</span>
+</span><span data-line="1627">    <span class="k">if</span> <span class="n">shell_loop</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="1628">
+</span><span data-line="1629">        <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">coro</span><span class="p">:</span> <span class="s2">"Coroutine[Any, Any, Any]"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="1630"><span class="w">            </span><span class="sd">"""Run an async coroutine on the shell's persistent event loop."""</span>
+</span><span data-line="1631">            <span class="k">try</span><span class="p">:</span>
+</span><span data-line="1632">                <span class="n">asyncio</span><span class="o">.</span><span class="n">get_running_loop</span><span class="p">()</span>
+</span><span data-line="1633">            <span class="k">except</span> <span class="ne">RuntimeError</span><span class="p">:</span>
+</span><span data-line="1634">                <span class="k">pass</span>
+</span><span data-line="1635">            <span class="k">else</span><span class="p">:</span>
+</span><span data-line="1636">                <span class="n">coro</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</span><span data-line="1637">                <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="1638">                    <span class="s2">"An asyncio event loop is already running in this shell; use 'await' directly instead of run(...)."</span>
+</span><span data-line="1639">                <span class="p">)</span>
+</span><span data-line="1640">                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+</span><span data-line="1641">            <span class="k">return</span> <span class="n">shell_loop</span><span class="o">.</span><span class="n">run_until_complete</span><span class="p">(</span><span class="n">coro</span><span class="p">)</span>
+</span><span data-line="1642">
+</span><span data-line="1643">        <span class="n">namespace</span><span class="p">[</span><span class="s2">"run"</span><span class="p">]</span> <span class="o">=</span> <span class="n">run</span>
+</span><span data-line="1644">    <span class="k">for</span> <span class="n">model_name</span><span class="p">,</span> <span class="n">model_cls</span> <span class="ow">in</span> <span class="n">models</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span data-line="1645">        <span class="n">namespace</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">model_name</span><span class="p">,</span> <span class="n">model_cls</span><span class="p">)</span>
+</span><span data-line="1646">    <span class="k">return</span> <span class="n">namespace</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">models</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+</span><span data-line="1647">
+</span><span data-line="1648">
+</span><span data-line="1649"><span class="k">def</span><span class="w"> </span><span class="nf">_format_shell_banner</span><span class="p">(</span>
+</span><span data-line="1650">    <span class="n">config</span><span class="p">:</span> <span class="s2">"Union[SQLAlchemyAsyncConfig, SQLAlchemySyncConfig]"</span><span class="p">,</span>
+</span><span data-line="1651">    <span class="n">model_names</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+</span><span data-line="1652">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="1653">    <span class="n">has_async_runner</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="1654"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="1655"><span class="w">    </span><span class="sd">"""Format the startup banner displayed when entering the interactive shell."""</span>
+</span><span data-line="1656">    <span class="n">bind_label</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">bind_key</span> <span class="ow">or</span> <span class="s2">"default"</span>
+</span><span data-line="1657">    <span class="n">helpers</span> <span class="o">=</span> <span class="s2">"config, engine, session_maker, get_session, select"</span>
+</span><span data-line="1658">    <span class="k">if</span> <span class="n">has_async_runner</span><span class="p">:</span>
+</span><span data-line="1659">        <span class="n">helpers</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">helpers</span><span class="si">}</span><span class="s2">, run"</span>
+</span><span data-line="1660">    <span class="n">models_summary</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="1661">        <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">model_names</span><span class="p">)</span> <span class="k">if</span> <span class="n">model_names</span> <span class="k">else</span> <span class="s2">"(none discovered; pass --import &lt;module&gt; to load models)"</span>
+</span><span data-line="1662">    <span class="p">)</span>
+</span><span data-line="1663">    <span class="k">return</span> <span class="p">(</span>
+</span><span data-line="1664">        <span class="sa">f</span><span class="s2">"Advanced Alchemy interactive shell (bind: </span><span class="si">{</span><span class="n">bind_label</span><span class="si">}</span><span class="s2">)</span><span class="se">\n</span><span class="s2">"</span>
+</span><span data-line="1665">        <span class="sa">f</span><span class="s2">"Available helpers: </span><span class="si">{</span><span class="n">helpers</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+</span><span data-line="1666">        <span class="sa">f</span><span class="s2">"Discovered models: </span><span class="si">{</span><span class="n">models_summary</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="1667">    <span class="p">)</span>
+</span><span data-line="1668">
+</span><span data-line="1669">
+</span><span data-line="1670"><span class="k">def</span><span class="w"> </span><span class="nf">_launch_shell</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">namespace</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">banner</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">plain</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="1671"><span class="w">    </span><span class="sd">"""Launch IPython if installed and ``plain`` is False, else fall back to ``code.InteractiveConsole``."""</span>
+</span><span data-line="1672">    <span class="k">if</span> <span class="ow">not</span> <span class="n">plain</span><span class="p">:</span>
+</span><span data-line="1673">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="1674">            <span class="n">ipython_mod</span> <span class="o">=</span> <span class="n">import_module</span><span class="p">(</span><span class="s2">"IPython"</span><span class="p">)</span>
+</span><span data-line="1675">        <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+</span><span data-line="1676">            <span class="n">banner</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="1677">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">banner</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+</span><span data-line="1678">                <span class="s2">"Tip: install 'advanced-alchemy[shell]' for IPython "</span>
+</span><span data-line="1679">                <span class="s2">"(tab completion, syntax highlighting, and top-level await)."</span>
+</span><span data-line="1680">            <span class="p">)</span>
+</span><span data-line="1681">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="1682">            <span class="n">start_ipython</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">ipython_mod</span><span class="p">,</span> <span class="s2">"start_ipython"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="1683">            <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">start_ipython</span><span class="p">):</span>
+</span><span data-line="1684">                <span class="kn">from</span><span class="w"> </span><span class="nn">rich</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_console</span>
+</span><span data-line="1685">
+</span><span data-line="1686">                <span class="n">get_console</span><span class="p">()</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">banner</span><span class="p">,</span> <span class="n">markup</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="1687">                <span class="n">start_ipython</span><span class="p">(</span><span class="n">argv</span><span class="o">=</span><span class="p">[],</span> <span class="n">user_ns</span><span class="o">=</span><span class="n">namespace</span><span class="p">)</span>
+</span><span data-line="1688">                <span class="k">return</span>
+</span><span data-line="1689">
+</span><span data-line="1690">    <span class="n">code</span><span class="o">.</span><span class="n">InteractiveConsole</span><span class="p">(</span><span class="nb">locals</span><span class="o">=</span><span class="n">namespace</span><span class="p">)</span><span class="o">.</span><span class="n">interact</span><span class="p">(</span><span class="n">banner</span><span class="o">=</span><span class="n">banner</span><span class="p">)</span>
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
