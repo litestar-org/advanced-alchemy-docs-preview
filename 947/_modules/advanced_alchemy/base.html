@@ -529,8 +529,8 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="182">
 </span><span data-line="183">
 </span><span data-line="184"><span class="k">def</span><span class="w"> </span><span class="nf">_mapper_cache_signature</span><span class="p">(</span><span class="n">mapper</span><span class="p">:</span> <span class="n">Mapper</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-</span><span data-line="185"><span class="w">    </span><span class="sd">"""Return a lightweight structural signature capturing columns, attrs, and relationships."""</span>
-</span><span data-line="186">    <span class="k">return</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">mapper</span><span class="o">.</span><span class="n">columns</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">mapper</span><span class="o">.</span><span class="n">column_attrs</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">mapper</span><span class="o">.</span><span class="n">relationships</span><span class="p">))</span>
+</span><span data-line="185"><span class="w">    </span><span class="sd">"""Return a structural signature capturing columns and properties without configuring mappers."""</span>
+</span><span data-line="186">    <span class="k">return</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">mapper</span><span class="o">.</span><span class="n">columns</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">mapper</span><span class="o">.</span><span class="n">configured</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">mapper</span><span class="o">.</span><span class="n">_props</span><span class="p">))</span>  <span class="c1"># noqa: SLF001  # pyright: ignore[reportPrivateUsage]</span>
 </span><span data-line="187">
 </span><span data-line="188">
 </span><span data-line="189"><span class="k">def</span><span class="w"> </span><span class="nf">_get_model_column_keys</span><span class="p">(</span><span class="n">mapper</span><span class="p">:</span> <span class="n">Mapper</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="s2">"tuple[str, ...]"</span><span class="p">:</span>
@@ -808,211 +808,208 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="449">        <span class="n">type_annotation_map</span><span class="p">:</span> <span class="s2">"Optional[dict[Any, Union[type[TypeEngine[Any]], TypeEngine[Any]]]]"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span data-line="450">        <span class="n">pydantic_types_loaded</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 </span><span data-line="451">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="452">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">metadata</span><span class="o">=</span><span class="n">metadata</span><span class="p">,</span> <span class="n">type_annotation_map</span><span class="o">=</span><span class="n">type_annotation_map</span><span class="p">)</span>
-</span><span data-line="453">        <span class="bp">self</span><span class="o">.</span><span class="n">_pydantic_types_loaded</span> <span class="o">=</span> <span class="n">pydantic_types_loaded</span>
-</span><span data-line="454">        <span class="bp">self</span><span class="o">.</span><span class="n">_pydantic_types_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
-</span><span data-line="455">
-</span><span data-line="456">    <span class="k">def</span><span class="w"> </span><span class="nf">_load_pydantic_type_annotations</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="457">        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pydantic_types_lock</span><span class="p">:</span>
-</span><span data-line="458">            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pydantic_types_loaded</span><span class="p">:</span>
-</span><span data-line="459">                <span class="k">return</span>
-</span><span data-line="460">            <span class="k">try</span><span class="p">:</span>
-</span><span data-line="461">                <span class="n">pydantic_map</span> <span class="o">=</span> <span class="n">_get_pydantic_type_annotation_map</span><span class="p">()</span>
-</span><span data-line="462">            <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
-</span><span data-line="463">                <span class="k">return</span>
-</span><span data-line="464">            <span class="n">missing</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">pydantic_map</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">type_annotation_map</span><span class="p">}</span>
-</span><span data-line="465">            <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
-</span><span data-line="466">                <span class="bp">self</span><span class="o">.</span><span class="n">update_type_annotation_map</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span>
-</span><span data-line="467">            <span class="bp">self</span><span class="o">.</span><span class="n">_pydantic_types_loaded</span> <span class="o">=</span> <span class="kc">True</span>
-</span><span data-line="468">
-</span><span data-line="469">    <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_type</span><span class="p">(</span>
-</span><span data-line="470">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="471">        <span class="n">python_type</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-</span><span data-line="472">        <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-</span><span data-line="473">        <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-</span><span data-line="474">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Optional[TypeEngine[Any]]"</span><span class="p">:</span>
-</span><span data-line="475">        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pydantic_types_loaded</span> <span class="ow">and</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pydantic"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="476">            <span class="bp">self</span><span class="o">.</span><span class="n">_load_pydantic_type_annotations</span><span class="p">()</span>
-</span><span data-line="477">        <span class="n">resolved</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_resolve_type</span><span class="p">(</span><span class="n">python_type</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>  <span class="c1"># pyright: ignore[reportPrivateUsage]</span>
-</span><span data-line="478">        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">"Optional[TypeEngine[Any]]"</span><span class="p">,</span> <span class="n">resolved</span><span class="p">)</span>
-</span><span data-line="479">
-</span><span data-line="480">
+</span><span data-line="452">        <span class="bp">self</span><span class="o">.</span><span class="n">_pydantic_types_loaded</span> <span class="o">=</span> <span class="n">pydantic_types_loaded</span>
+</span><span data-line="453">        <span class="bp">self</span><span class="o">.</span><span class="n">_pydantic_types_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">RLock</span><span class="p">()</span>
+</span><span data-line="454">        <span class="bp">self</span><span class="o">.</span><span class="n">_type_annotation_map</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span data-line="455">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">metadata</span><span class="o">=</span><span class="n">metadata</span><span class="p">,</span> <span class="n">type_annotation_map</span><span class="o">=</span><span class="n">type_annotation_map</span><span class="p">)</span>
+</span><span data-line="456">
+</span><span data-line="457">    <span class="nd">@property</span>
+</span><span data-line="458">    <span class="k">def</span><span class="w"> </span><span class="nf">type_annotation_map</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>  <span class="c1"># type: ignore[override]  # pyright: ignore[reportIncompatibleVariableOverride]</span>
+</span><span data-line="459">        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pydantic_types_loaded</span> <span class="ow">and</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pydantic"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="460">            <span class="bp">self</span><span class="o">.</span><span class="n">_load_pydantic_type_annotations</span><span class="p">()</span>
+</span><span data-line="461">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_type_annotation_map</span>
+</span><span data-line="462">
+</span><span data-line="463">    <span class="nd">@type_annotation_map</span><span class="o">.</span><span class="n">setter</span>
+</span><span data-line="464">    <span class="k">def</span><span class="w"> </span><span class="nf">type_annotation_map</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># pyright: ignore[reportIncompatibleVariableOverride]</span>
+</span><span data-line="465">        <span class="bp">self</span><span class="o">.</span><span class="n">_type_annotation_map</span> <span class="o">=</span> <span class="n">value</span>
+</span><span data-line="466">
+</span><span data-line="467">    <span class="k">def</span><span class="w"> </span><span class="nf">_load_pydantic_type_annotations</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="468">        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pydantic_types_lock</span><span class="p">:</span>
+</span><span data-line="469">            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pydantic_types_loaded</span><span class="p">:</span>
+</span><span data-line="470">                <span class="k">return</span>
+</span><span data-line="471">            <span class="k">try</span><span class="p">:</span>
+</span><span data-line="472">                <span class="n">pydantic_map</span> <span class="o">=</span> <span class="n">_get_pydantic_type_annotation_map</span><span class="p">()</span>
+</span><span data-line="473">            <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+</span><span data-line="474">                <span class="k">return</span>
+</span><span data-line="475">            <span class="n">missing</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">pydantic_map</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_type_annotation_map</span><span class="p">}</span>
+</span><span data-line="476">            <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
+</span><span data-line="477">                <span class="bp">self</span><span class="o">.</span><span class="n">_pydantic_types_loaded</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="478">                <span class="bp">self</span><span class="o">.</span><span class="n">update_type_annotation_map</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span>
+</span><span data-line="479">            <span class="k">else</span><span class="p">:</span>
+</span><span data-line="480">                <span class="bp">self</span><span class="o">.</span><span class="n">_pydantic_types_loaded</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="481">
+</span><span data-line="482">    <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_type</span><span class="p">(</span>
+</span><span data-line="483">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="484">        <span class="n">python_type</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span data-line="485">        <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span data-line="486">        <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span data-line="487">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Optional[TypeEngine[Any]]"</span><span class="p">:</span>
+</span><span data-line="488">        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pydantic_types_loaded</span> <span class="ow">and</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pydantic"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="489">            <span class="bp">self</span><span class="o">.</span><span class="n">_load_pydantic_type_annotations</span><span class="p">()</span>
+</span><span data-line="490">        <span class="n">resolved</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_resolve_type</span><span class="p">(</span><span class="n">python_type</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>  <span class="c1"># pyright: ignore[reportPrivateUsage]</span>
+</span><span data-line="491">        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">"Optional[TypeEngine[Any]]"</span><span class="p">,</span> <span class="n">resolved</span><span class="p">)</span>
+</span><span data-line="492">
+</span><span data-line="493">
 <div class="viewcode-block" id="create_registry">
 <a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.create_registry">[docs]</a>
-</span><span data-line="481"><span class="k">def</span><span class="w"> </span><span class="nf">create_registry</span><span class="p">(</span>
-</span><span data-line="482">    <span class="n">custom_annotation_map</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Union</span><span class="p">[</span><span class="nb">type</span><span class="p">[</span><span class="n">TypeEngine</span><span class="p">[</span><span class="n">Any</span><span class="p">]],</span> <span class="n">TypeEngine</span><span class="p">[</span><span class="n">Any</span><span class="p">]]]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="483"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SQLAlchemyRegistry</span><span class="p">:</span>
-</span><span data-line="484"><span class="w">    </span><span class="sd">"""Create a new SQLAlchemy registry.</span>
-</span><span data-line="485">
-</span><span data-line="486"><span class="sd">    Args:</span>
-</span><span data-line="487"><span class="sd">        custom_annotation_map: Custom type annotations to use for the registry.</span>
-</span><span data-line="488">
-</span><span data-line="489"><span class="sd">    Returns:</span>
-</span><span data-line="490"><span class="sd">        :class:`sqlalchemy.orm.registry`: A new SQLAlchemy registry with the specified type annotations.</span>
-</span><span data-line="491"><span class="sd">    """</span>
-</span><span data-line="492">    <span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">core_uuid</span>
-</span><span data-line="493">
-</span><span data-line="494">    <span class="n">meta</span> <span class="o">=</span> <span class="n">MetaData</span><span class="p">(</span><span class="n">naming_convention</span><span class="o">=</span><span class="n">convention</span><span class="p">)</span>
-</span><span data-line="495">    <span class="n">type_annotation_map</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Union</span><span class="p">[</span><span class="nb">type</span><span class="p">[</span><span class="n">TypeEngine</span><span class="p">[</span><span class="n">Any</span><span class="p">]],</span> <span class="n">TypeEngine</span><span class="p">[</span><span class="n">Any</span><span class="p">]]]</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="496">        <span class="n">UUID</span><span class="p">:</span> <span class="n">GUID</span><span class="p">,</span>
-</span><span data-line="497">        <span class="n">core_uuid</span><span class="o">.</span><span class="n">UUID</span><span class="p">:</span> <span class="n">GUID</span><span class="p">,</span>
-</span><span data-line="498">        <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">:</span> <span class="n">DateTimeUTC</span><span class="p">,</span>
-</span><span data-line="499">        <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">:</span> <span class="n">Date</span><span class="p">,</span>
-</span><span data-line="500">        <span class="nb">dict</span><span class="p">:</span> <span class="n">JsonB</span><span class="p">,</span>
-</span><span data-line="501">        <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span> <span class="n">JsonB</span><span class="p">,</span>
-</span><span data-line="502">        <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span> <span class="n">JsonB</span><span class="p">,</span>
-</span><span data-line="503">        <span class="n">FileObject</span><span class="p">:</span> <span class="n">StoredObject</span><span class="p">,</span>
-</span><span data-line="504">        <span class="n">FileObjectList</span><span class="p">:</span> <span class="n">StoredObject</span><span class="p">,</span>
-</span><span data-line="505">    <span class="p">}</span>
-</span><span data-line="506">    <span class="n">pydantic_loaded</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span data-line="507">    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pydantic"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="508">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="509">            <span class="n">type_annotation_map</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">_get_pydantic_type_annotation_map</span><span class="p">())</span>
-</span><span data-line="510">        <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
-</span><span data-line="511">            <span class="k">pass</span>
-</span><span data-line="512">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="513">            <span class="n">pydantic_loaded</span> <span class="o">=</span> <span class="kc">True</span>
-</span><span data-line="514">    <span class="k">if</span> <span class="n">custom_annotation_map</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="515">        <span class="n">type_annotation_map</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">custom_annotation_map</span><span class="p">)</span>
-</span><span data-line="516">    <span class="k">return</span> <span class="n">_LazyTypeAnnotationRegistry</span><span class="p">(</span>
-</span><span data-line="517">        <span class="n">metadata</span><span class="o">=</span><span class="n">meta</span><span class="p">,</span>
-</span><span data-line="518">        <span class="n">type_annotation_map</span><span class="o">=</span><span class="n">type_annotation_map</span><span class="p">,</span>
-</span><span data-line="519">        <span class="n">pydantic_types_loaded</span><span class="o">=</span><span class="n">pydantic_loaded</span><span class="p">,</span>
-</span><span data-line="520">    <span class="p">)</span></div>
+</span><span data-line="494"><span class="k">def</span><span class="w"> </span><span class="nf">create_registry</span><span class="p">(</span>
+</span><span data-line="495">    <span class="n">custom_annotation_map</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Union</span><span class="p">[</span><span class="nb">type</span><span class="p">[</span><span class="n">TypeEngine</span><span class="p">[</span><span class="n">Any</span><span class="p">]],</span> <span class="n">TypeEngine</span><span class="p">[</span><span class="n">Any</span><span class="p">]]]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="496"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SQLAlchemyRegistry</span><span class="p">:</span>
+</span><span data-line="497"><span class="w">    </span><span class="sd">"""Create a new SQLAlchemy registry.</span>
+</span><span data-line="498">
+</span><span data-line="499"><span class="sd">    Args:</span>
+</span><span data-line="500"><span class="sd">        custom_annotation_map: Custom type annotations to use for the registry.</span>
+</span><span data-line="501">
+</span><span data-line="502"><span class="sd">    Returns:</span>
+</span><span data-line="503"><span class="sd">        :class:`sqlalchemy.orm.registry`: A new SQLAlchemy registry with the specified type annotations.</span>
+</span><span data-line="504"><span class="sd">    """</span>
+</span><span data-line="505">    <span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">core_uuid</span>
+</span><span data-line="506">
+</span><span data-line="507">    <span class="n">meta</span> <span class="o">=</span> <span class="n">MetaData</span><span class="p">(</span><span class="n">naming_convention</span><span class="o">=</span><span class="n">convention</span><span class="p">)</span>
+</span><span data-line="508">    <span class="n">type_annotation_map</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Union</span><span class="p">[</span><span class="nb">type</span><span class="p">[</span><span class="n">TypeEngine</span><span class="p">[</span><span class="n">Any</span><span class="p">]],</span> <span class="n">TypeEngine</span><span class="p">[</span><span class="n">Any</span><span class="p">]]]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="509">        <span class="n">UUID</span><span class="p">:</span> <span class="n">GUID</span><span class="p">,</span>
+</span><span data-line="510">        <span class="n">core_uuid</span><span class="o">.</span><span class="n">UUID</span><span class="p">:</span> <span class="n">GUID</span><span class="p">,</span>
+</span><span data-line="511">        <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">:</span> <span class="n">DateTimeUTC</span><span class="p">,</span>
+</span><span data-line="512">        <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">:</span> <span class="n">Date</span><span class="p">,</span>
+</span><span data-line="513">        <span class="nb">dict</span><span class="p">:</span> <span class="n">JsonB</span><span class="p">,</span>
+</span><span data-line="514">        <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span> <span class="n">JsonB</span><span class="p">,</span>
+</span><span data-line="515">        <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span> <span class="n">JsonB</span><span class="p">,</span>
+</span><span data-line="516">        <span class="n">FileObject</span><span class="p">:</span> <span class="n">StoredObject</span><span class="p">,</span>
+</span><span data-line="517">        <span class="n">FileObjectList</span><span class="p">:</span> <span class="n">StoredObject</span><span class="p">,</span>
+</span><span data-line="518">    <span class="p">}</span>
+</span><span data-line="519">    <span class="n">pydantic_loaded</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="520">    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pydantic"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="521">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="522">            <span class="n">type_annotation_map</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">_get_pydantic_type_annotation_map</span><span class="p">())</span>
+</span><span data-line="523">        <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+</span><span data-line="524">            <span class="k">pass</span>
+</span><span data-line="525">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="526">            <span class="n">pydantic_loaded</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="527">    <span class="k">if</span> <span class="n">custom_annotation_map</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="528">        <span class="n">type_annotation_map</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">custom_annotation_map</span><span class="p">)</span>
+</span><span data-line="529">    <span class="k">return</span> <span class="n">_LazyTypeAnnotationRegistry</span><span class="p">(</span>
+</span><span data-line="530">        <span class="n">metadata</span><span class="o">=</span><span class="n">meta</span><span class="p">,</span>
+</span><span data-line="531">        <span class="n">type_annotation_map</span><span class="o">=</span><span class="n">type_annotation_map</span><span class="p">,</span>
+</span><span data-line="532">        <span class="n">pydantic_types_loaded</span><span class="o">=</span><span class="n">pydantic_loaded</span><span class="p">,</span>
+</span><span data-line="533">    <span class="p">)</span></div>
 
-</span><span data-line="521">
-</span><span data-line="522">
-</span><span data-line="523"><span class="n">orm_registry</span> <span class="o">=</span> <span class="n">create_registry</span><span class="p">()</span>
-</span><span data-line="524">
-</span><span data-line="525">
+</span><span data-line="534">
+</span><span data-line="535">
+</span><span data-line="536"><span class="n">orm_registry</span> <span class="o">=</span> <span class="n">create_registry</span><span class="p">()</span>
+</span><span data-line="537">
+</span><span data-line="538">
 <div class="viewcode-block" id="MetadataRegistry">
 <a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.MetadataRegistry">[docs]</a>
-</span><span data-line="526"><span class="k">class</span><span class="w"> </span><span class="nc">MetadataRegistry</span><span class="p">:</span>
-</span><span data-line="527"><span class="w">    </span><span class="sd">"""A registry for metadata.</span>
-</span><span data-line="528">
-</span><span data-line="529"><span class="sd">    Provides methods to get and set metadata for different bind keys.</span>
-</span><span data-line="530"><span class="sd">    """</span>
-</span><span data-line="531">
-</span><span data-line="532">    <span class="n">_instance</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="s2">"MetadataRegistry"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="533">    <span class="n">_registry</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">MetaData</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="kc">None</span><span class="p">:</span> <span class="n">orm_registry</span><span class="o">.</span><span class="n">metadata</span><span class="p">}</span>
-</span><span data-line="534">
-</span><span data-line="535">    <span class="k">def</span><span class="w"> </span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-</span><span data-line="536">        <span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_instance</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="537">            <span class="bp">cls</span><span class="o">.</span><span class="n">_instance</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span>
-</span><span data-line="538">        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">"Self"</span><span class="p">,</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_instance</span><span class="p">)</span>
-</span><span data-line="539">
+</span><span data-line="539"><span class="k">class</span><span class="w"> </span><span class="nc">MetadataRegistry</span><span class="p">:</span>
+</span><span data-line="540"><span class="w">    </span><span class="sd">"""A registry for metadata.</span>
+</span><span data-line="541">
+</span><span data-line="542"><span class="sd">    Provides methods to get and set metadata for different bind keys.</span>
+</span><span data-line="543"><span class="sd">    """</span>
+</span><span data-line="544">
+</span><span data-line="545">    <span class="n">_instance</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="s2">"MetadataRegistry"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="546">    <span class="n">_registry</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">MetaData</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="kc">None</span><span class="p">:</span> <span class="n">orm_registry</span><span class="o">.</span><span class="n">metadata</span><span class="p">}</span>
+</span><span data-line="547">
+</span><span data-line="548">    <span class="k">def</span><span class="w"> </span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+</span><span data-line="549">        <span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_instance</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="550">            <span class="bp">cls</span><span class="o">.</span><span class="n">_instance</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span>
+</span><span data-line="551">        <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="s2">"Self"</span><span class="p">,</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_instance</span><span class="p">)</span>
+</span><span data-line="552">
 <div class="viewcode-block" id="MetadataRegistry.get">
 <a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.MetadataRegistry.get">[docs]</a>
-</span><span data-line="540">    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bind_key</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MetaData</span><span class="p">:</span>
-</span><span data-line="541"><span class="w">        </span><span class="sd">"""Get the metadata for the given bind key.</span>
-</span><span data-line="542">
-</span><span data-line="543"><span class="sd">        Args:</span>
-</span><span data-line="544"><span class="sd">            bind_key: The bind key for the metadata.</span>
-</span><span data-line="545">
-</span><span data-line="546"><span class="sd">        Returns:</span>
-</span><span data-line="547"><span class="sd">            :class:`sqlalchemy.MetaData`: The metadata for the given bind key.</span>
-</span><span data-line="548"><span class="sd">        """</span>
-</span><span data-line="549">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_registry</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">bind_key</span><span class="p">,</span> <span class="n">MetaData</span><span class="p">(</span><span class="n">naming_convention</span><span class="o">=</span><span class="n">convention</span><span class="p">))</span></div>
+</span><span data-line="553">    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bind_key</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MetaData</span><span class="p">:</span>
+</span><span data-line="554"><span class="w">        </span><span class="sd">"""Get the metadata for the given bind key.</span>
+</span><span data-line="555">
+</span><span data-line="556"><span class="sd">        Args:</span>
+</span><span data-line="557"><span class="sd">            bind_key: The bind key for the metadata.</span>
+</span><span data-line="558">
+</span><span data-line="559"><span class="sd">        Returns:</span>
+</span><span data-line="560"><span class="sd">            :class:`sqlalchemy.MetaData`: The metadata for the given bind key.</span>
+</span><span data-line="561"><span class="sd">        """</span>
+</span><span data-line="562">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_registry</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">bind_key</span><span class="p">,</span> <span class="n">MetaData</span><span class="p">(</span><span class="n">naming_convention</span><span class="o">=</span><span class="n">convention</span><span class="p">))</span></div>
 
-</span><span data-line="550">
+</span><span data-line="563">
 <div class="viewcode-block" id="MetadataRegistry.set">
 <a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.MetadataRegistry.set">[docs]</a>
-</span><span data-line="551">    <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bind_key</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">metadata</span><span class="p">:</span> <span class="n">MetaData</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="552"><span class="w">        </span><span class="sd">"""Set the metadata for the given bind key.</span>
-</span><span data-line="553">
-</span><span data-line="554"><span class="sd">        Args:</span>
-</span><span data-line="555"><span class="sd">            bind_key: The bind key for the metadata.</span>
-</span><span data-line="556"><span class="sd">            metadata: The metadata to set.</span>
-</span><span data-line="557"><span class="sd">        """</span>
-</span><span data-line="558">        <span class="bp">self</span><span class="o">.</span><span class="n">_registry</span><span class="p">[</span><span class="n">bind_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">metadata</span></div>
+</span><span data-line="564">    <span class="k">def</span><span class="w"> </span><span class="nf">set</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bind_key</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">metadata</span><span class="p">:</span> <span class="n">MetaData</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="565"><span class="w">        </span><span class="sd">"""Set the metadata for the given bind key.</span>
+</span><span data-line="566">
+</span><span data-line="567"><span class="sd">        Args:</span>
+</span><span data-line="568"><span class="sd">            bind_key: The bind key for the metadata.</span>
+</span><span data-line="569"><span class="sd">            metadata: The metadata to set.</span>
+</span><span data-line="570"><span class="sd">        """</span>
+</span><span data-line="571">        <span class="bp">self</span><span class="o">.</span><span class="n">_registry</span><span class="p">[</span><span class="n">bind_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">metadata</span></div>
 
-</span><span data-line="559">
-</span><span data-line="560">    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="kc">None</span><span class="p">]]:</span>
-</span><span data-line="561">        <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_registry</span><span class="p">)</span>
-</span><span data-line="562">
-</span><span data-line="563">    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bind_key</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="kc">None</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">MetaData</span><span class="p">:</span>
-</span><span data-line="564">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_registry</span><span class="p">[</span><span class="n">bind_key</span><span class="p">]</span>
-</span><span data-line="565">
-</span><span data-line="566">    <span class="k">def</span><span class="w"> </span><span class="fm">__setitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bind_key</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">metadata</span><span class="p">:</span> <span class="n">MetaData</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="567">        <span class="bp">self</span><span class="o">.</span><span class="n">_registry</span><span class="p">[</span><span class="n">bind_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">metadata</span>
-</span><span data-line="568">
-</span><span data-line="569">    <span class="k">def</span><span class="w"> </span><span class="fm">__contains__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bind_key</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="kc">None</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="570">        <span class="k">return</span> <span class="n">bind_key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_registry</span></div>
-
-</span><span data-line="571">
 </span><span data-line="572">
-</span><span data-line="573"><span class="n">metadata_registry</span> <span class="o">=</span> <span class="n">MetadataRegistry</span><span class="p">()</span>
-</span><span data-line="574">
+</span><span data-line="573">    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="kc">None</span><span class="p">]]:</span>
+</span><span data-line="574">        <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_registry</span><span class="p">)</span>
 </span><span data-line="575">
+</span><span data-line="576">    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bind_key</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="kc">None</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">MetaData</span><span class="p">:</span>
+</span><span data-line="577">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_registry</span><span class="p">[</span><span class="n">bind_key</span><span class="p">]</span>
+</span><span data-line="578">
+</span><span data-line="579">    <span class="k">def</span><span class="w"> </span><span class="fm">__setitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bind_key</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">metadata</span><span class="p">:</span> <span class="n">MetaData</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="580">        <span class="bp">self</span><span class="o">.</span><span class="n">_registry</span><span class="p">[</span><span class="n">bind_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">metadata</span>
+</span><span data-line="581">
+</span><span data-line="582">    <span class="k">def</span><span class="w"> </span><span class="fm">__contains__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bind_key</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="kc">None</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="583">        <span class="k">return</span> <span class="n">bind_key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_registry</span></div>
+
+</span><span data-line="584">
+</span><span data-line="585">
+</span><span data-line="586"><span class="n">metadata_registry</span> <span class="o">=</span> <span class="n">MetadataRegistry</span><span class="p">()</span>
+</span><span data-line="587">
+</span><span data-line="588">
 <div class="viewcode-block" id="AdvancedDeclarativeBase">
 <a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.AdvancedDeclarativeBase">[docs]</a>
-</span><span data-line="576"><span class="k">class</span><span class="w"> </span><span class="nc">AdvancedDeclarativeBase</span><span class="p">(</span><span class="n">DeclarativeBase</span><span class="p">):</span>
-</span><span data-line="577"><span class="w">    </span><span class="sd">"""A subclass of declarative base that allows for overriding of the registry.</span>
-</span><span data-line="578">
-</span><span data-line="579"><span class="sd">    Inherits from :class:`sqlalchemy.orm.DeclarativeBase`.</span>
-</span><span data-line="580">
-</span><span data-line="581"><span class="sd">    Attributes:</span>
-</span><span data-line="582"><span class="sd">        registry: The registry for the declarative base.</span>
-</span><span data-line="583"><span class="sd">        __metadata_registry__: The metadata registry.</span>
-</span><span data-line="584"><span class="sd">        __bind_key__: The bind key for the metadata.</span>
-</span><span data-line="585"><span class="sd">    """</span>
-</span><span data-line="586">
-</span><span data-line="587">    <span class="n">registry</span> <span class="o">=</span> <span class="n">orm_registry</span>
-</span><span data-line="588">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span>
-</span><span data-line="589">    <span class="n">__metadata_registry__</span><span class="p">:</span> <span class="n">MetadataRegistry</span> <span class="o">=</span> <span class="n">MetadataRegistry</span><span class="p">()</span>
-</span><span data-line="590">    <span class="n">__bind_key__</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="589"><span class="k">class</span><span class="w"> </span><span class="nc">AdvancedDeclarativeBase</span><span class="p">(</span><span class="n">DeclarativeBase</span><span class="p">):</span>
+</span><span data-line="590"><span class="w">    </span><span class="sd">"""A subclass of declarative base that allows for overriding of the registry.</span>
 </span><span data-line="591">
-</span><span data-line="592">    <span class="k">def</span><span class="w"> </span><span class="nf">__init_subclass__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="593">        <span class="n">bind_key</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="s2">"__bind_key__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="594">        <span class="k">if</span> <span class="n">bind_key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="595">            <span class="bp">cls</span><span class="o">.</span><span class="n">metadata</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">__metadata_registry__</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">bind_key</span><span class="p">)</span>
-</span><span data-line="596">        <span class="k">elif</span> <span class="kc">None</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">__metadata_registry__</span> <span class="ow">and</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="s2">"metadata"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="597">            <span class="bp">cls</span><span class="o">.</span><span class="n">__metadata_registry__</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">metadata</span>
-</span><span data-line="598">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__init_subclass__</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
-
+</span><span data-line="592"><span class="sd">    Inherits from :class:`sqlalchemy.orm.DeclarativeBase`.</span>
+</span><span data-line="593">
+</span><span data-line="594"><span class="sd">    Attributes:</span>
+</span><span data-line="595"><span class="sd">        registry: The registry for the declarative base.</span>
+</span><span data-line="596"><span class="sd">        __metadata_registry__: The metadata registry.</span>
+</span><span data-line="597"><span class="sd">        __bind_key__: The bind key for the metadata.</span>
+</span><span data-line="598"><span class="sd">    """</span>
 </span><span data-line="599">
-</span><span data-line="600">
-<div class="viewcode-block" id="UUIDBase">
-<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.UUIDBase">[docs]</a>
-</span><span data-line="601"><span class="k">class</span><span class="w"> </span><span class="nc">UUIDBase</span><span class="p">(</span><span class="n">UUIDPrimaryKey</span><span class="p">,</span> <span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
-</span><span data-line="602"><span class="w">    </span><span class="sd">"""Base for all SQLAlchemy declarative models with UUID v4 primary keys.</span>
-</span><span data-line="603">
-</span><span data-line="604"><span class="sd">    .. seealso::</span>
-</span><span data-line="605"><span class="sd">        :class:`CommonTableAttributes`</span>
-</span><span data-line="606"><span class="sd">        :class:`advanced_alchemy.mixins.UUIDPrimaryKey`</span>
-</span><span data-line="607"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
-</span><span data-line="608"><span class="sd">        :class:`AsyncAttrs`</span>
-</span><span data-line="609"><span class="sd">    """</span>
-</span><span data-line="610">
-</span><span data-line="611">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span></div>
+</span><span data-line="600">    <span class="n">registry</span> <span class="o">=</span> <span class="n">orm_registry</span>
+</span><span data-line="601">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="602">    <span class="n">__metadata_registry__</span><span class="p">:</span> <span class="n">MetadataRegistry</span> <span class="o">=</span> <span class="n">MetadataRegistry</span><span class="p">()</span>
+</span><span data-line="603">    <span class="n">__bind_key__</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="604">
+</span><span data-line="605">    <span class="k">def</span><span class="w"> </span><span class="nf">__init_subclass__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="606">        <span class="n">bind_key</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="s2">"__bind_key__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="607">        <span class="k">if</span> <span class="n">bind_key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="608">            <span class="bp">cls</span><span class="o">.</span><span class="n">metadata</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">__metadata_registry__</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">bind_key</span><span class="p">)</span>
+</span><span data-line="609">        <span class="k">elif</span> <span class="kc">None</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">__metadata_registry__</span> <span class="ow">and</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="s2">"metadata"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="610">            <span class="bp">cls</span><span class="o">.</span><span class="n">__metadata_registry__</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">metadata</span>
+</span><span data-line="611">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__init_subclass__</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
 
 </span><span data-line="612">
 </span><span data-line="613">
-<div class="viewcode-block" id="UUIDAuditBase">
-<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.UUIDAuditBase">[docs]</a>
-</span><span data-line="614"><span class="k">class</span><span class="w"> </span><span class="nc">UUIDAuditBase</span><span class="p">(</span><span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">UUIDPrimaryKey</span><span class="p">,</span> <span class="n">AuditColumns</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
-</span><span data-line="615"><span class="w">    </span><span class="sd">"""Base for declarative models with UUID v4 primary keys and audit columns.</span>
+<div class="viewcode-block" id="UUIDBase">
+<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.UUIDBase">[docs]</a>
+</span><span data-line="614"><span class="k">class</span><span class="w"> </span><span class="nc">UUIDBase</span><span class="p">(</span><span class="n">UUIDPrimaryKey</span><span class="p">,</span> <span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
+</span><span data-line="615"><span class="w">    </span><span class="sd">"""Base for all SQLAlchemy declarative models with UUID v4 primary keys.</span>
 </span><span data-line="616">
 </span><span data-line="617"><span class="sd">    .. seealso::</span>
 </span><span data-line="618"><span class="sd">        :class:`CommonTableAttributes`</span>
 </span><span data-line="619"><span class="sd">        :class:`advanced_alchemy.mixins.UUIDPrimaryKey`</span>
-</span><span data-line="620"><span class="sd">        :class:`advanced_alchemy.mixins.AuditColumns`</span>
-</span><span data-line="621"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
-</span><span data-line="622"><span class="sd">        :class:`AsyncAttrs`</span>
-</span><span data-line="623"><span class="sd">    """</span>
-</span><span data-line="624">
-</span><span data-line="625">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span></div>
+</span><span data-line="620"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
+</span><span data-line="621"><span class="sd">        :class:`AsyncAttrs`</span>
+</span><span data-line="622"><span class="sd">    """</span>
+</span><span data-line="623">
+</span><span data-line="624">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span></div>
 
+</span><span data-line="625">
 </span><span data-line="626">
-</span><span data-line="627">
-<div class="viewcode-block" id="UUIDv6Base">
-<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.UUIDv6Base">[docs]</a>
-</span><span data-line="628"><span class="k">class</span><span class="w"> </span><span class="nc">UUIDv6Base</span><span class="p">(</span><span class="n">UUIDv6PrimaryKey</span><span class="p">,</span> <span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
-</span><span data-line="629"><span class="w">    </span><span class="sd">"""Base for all SQLAlchemy declarative models with UUID v6 primary keys.</span>
-</span><span data-line="630">
-</span><span data-line="631"><span class="sd">    .. seealso::</span>
-</span><span data-line="632"><span class="sd">        :class:`advanced_alchemy.mixins.UUIDv6PrimaryKey`</span>
-</span><span data-line="633"><span class="sd">        :class:`CommonTableAttributes`</span>
+<div class="viewcode-block" id="UUIDAuditBase">
+<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.UUIDAuditBase">[docs]</a>
+</span><span data-line="627"><span class="k">class</span><span class="w"> </span><span class="nc">UUIDAuditBase</span><span class="p">(</span><span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">UUIDPrimaryKey</span><span class="p">,</span> <span class="n">AuditColumns</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
+</span><span data-line="628"><span class="w">    </span><span class="sd">"""Base for declarative models with UUID v4 primary keys and audit columns.</span>
+</span><span data-line="629">
+</span><span data-line="630"><span class="sd">    .. seealso::</span>
+</span><span data-line="631"><span class="sd">        :class:`CommonTableAttributes`</span>
+</span><span data-line="632"><span class="sd">        :class:`advanced_alchemy.mixins.UUIDPrimaryKey`</span>
+</span><span data-line="633"><span class="sd">        :class:`advanced_alchemy.mixins.AuditColumns`</span>
 </span><span data-line="634"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
 </span><span data-line="635"><span class="sd">        :class:`AsyncAttrs`</span>
 </span><span data-line="636"><span class="sd">    """</span>
@@ -1021,31 +1018,31 @@ data-aria-dark="Switch to auto color mode">
 
 </span><span data-line="639">
 </span><span data-line="640">
-<div class="viewcode-block" id="UUIDv6AuditBase">
-<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.UUIDv6AuditBase">[docs]</a>
-</span><span data-line="641"><span class="k">class</span><span class="w"> </span><span class="nc">UUIDv6AuditBase</span><span class="p">(</span><span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">UUIDv6PrimaryKey</span><span class="p">,</span> <span class="n">AuditColumns</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
-</span><span data-line="642"><span class="w">    </span><span class="sd">"""Base for declarative models with UUID v6 primary keys and audit columns.</span>
+<div class="viewcode-block" id="UUIDv6Base">
+<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.UUIDv6Base">[docs]</a>
+</span><span data-line="641"><span class="k">class</span><span class="w"> </span><span class="nc">UUIDv6Base</span><span class="p">(</span><span class="n">UUIDv6PrimaryKey</span><span class="p">,</span> <span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
+</span><span data-line="642"><span class="w">    </span><span class="sd">"""Base for all SQLAlchemy declarative models with UUID v6 primary keys.</span>
 </span><span data-line="643">
 </span><span data-line="644"><span class="sd">    .. seealso::</span>
-</span><span data-line="645"><span class="sd">        :class:`CommonTableAttributes`</span>
-</span><span data-line="646"><span class="sd">        :class:`advanced_alchemy.mixins.UUIDv6PrimaryKey`</span>
-</span><span data-line="647"><span class="sd">        :class:`advanced_alchemy.mixins.AuditColumns`</span>
-</span><span data-line="648"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
-</span><span data-line="649"><span class="sd">        :class:`AsyncAttrs`</span>
-</span><span data-line="650"><span class="sd">    """</span>
-</span><span data-line="651">
-</span><span data-line="652">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span></div>
+</span><span data-line="645"><span class="sd">        :class:`advanced_alchemy.mixins.UUIDv6PrimaryKey`</span>
+</span><span data-line="646"><span class="sd">        :class:`CommonTableAttributes`</span>
+</span><span data-line="647"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
+</span><span data-line="648"><span class="sd">        :class:`AsyncAttrs`</span>
+</span><span data-line="649"><span class="sd">    """</span>
+</span><span data-line="650">
+</span><span data-line="651">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span></div>
 
+</span><span data-line="652">
 </span><span data-line="653">
-</span><span data-line="654">
-<div class="viewcode-block" id="UUIDv7Base">
-<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.UUIDv7Base">[docs]</a>
-</span><span data-line="655"><span class="k">class</span><span class="w"> </span><span class="nc">UUIDv7Base</span><span class="p">(</span><span class="n">UUIDv7PrimaryKey</span><span class="p">,</span> <span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
-</span><span data-line="656"><span class="w">    </span><span class="sd">"""Base for all SQLAlchemy declarative models with UUID v7 primary keys.</span>
-</span><span data-line="657">
-</span><span data-line="658"><span class="sd">    .. seealso::</span>
-</span><span data-line="659"><span class="sd">        :class:`advanced_alchemy.mixins.UUIDv7PrimaryKey`</span>
-</span><span data-line="660"><span class="sd">        :class:`CommonTableAttributes`</span>
+<div class="viewcode-block" id="UUIDv6AuditBase">
+<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.UUIDv6AuditBase">[docs]</a>
+</span><span data-line="654"><span class="k">class</span><span class="w"> </span><span class="nc">UUIDv6AuditBase</span><span class="p">(</span><span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">UUIDv6PrimaryKey</span><span class="p">,</span> <span class="n">AuditColumns</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
+</span><span data-line="655"><span class="w">    </span><span class="sd">"""Base for declarative models with UUID v6 primary keys and audit columns.</span>
+</span><span data-line="656">
+</span><span data-line="657"><span class="sd">    .. seealso::</span>
+</span><span data-line="658"><span class="sd">        :class:`CommonTableAttributes`</span>
+</span><span data-line="659"><span class="sd">        :class:`advanced_alchemy.mixins.UUIDv6PrimaryKey`</span>
+</span><span data-line="660"><span class="sd">        :class:`advanced_alchemy.mixins.AuditColumns`</span>
 </span><span data-line="661"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
 </span><span data-line="662"><span class="sd">        :class:`AsyncAttrs`</span>
 </span><span data-line="663"><span class="sd">    """</span>
@@ -1054,31 +1051,31 @@ data-aria-dark="Switch to auto color mode">
 
 </span><span data-line="666">
 </span><span data-line="667">
-<div class="viewcode-block" id="UUIDv7AuditBase">
-<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.UUIDv7AuditBase">[docs]</a>
-</span><span data-line="668"><span class="k">class</span><span class="w"> </span><span class="nc">UUIDv7AuditBase</span><span class="p">(</span><span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">UUIDv7PrimaryKey</span><span class="p">,</span> <span class="n">AuditColumns</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
-</span><span data-line="669"><span class="w">    </span><span class="sd">"""Base for declarative models with UUID v7 primary keys and audit columns.</span>
+<div class="viewcode-block" id="UUIDv7Base">
+<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.UUIDv7Base">[docs]</a>
+</span><span data-line="668"><span class="k">class</span><span class="w"> </span><span class="nc">UUIDv7Base</span><span class="p">(</span><span class="n">UUIDv7PrimaryKey</span><span class="p">,</span> <span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
+</span><span data-line="669"><span class="w">    </span><span class="sd">"""Base for all SQLAlchemy declarative models with UUID v7 primary keys.</span>
 </span><span data-line="670">
 </span><span data-line="671"><span class="sd">    .. seealso::</span>
-</span><span data-line="672"><span class="sd">        :class:`CommonTableAttributes`</span>
-</span><span data-line="673"><span class="sd">        :class:`advanced_alchemy.mixins.UUIDv7PrimaryKey`</span>
-</span><span data-line="674"><span class="sd">        :class:`advanced_alchemy.mixins.AuditColumns`</span>
-</span><span data-line="675"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
-</span><span data-line="676"><span class="sd">        :class:`AsyncAttrs`</span>
-</span><span data-line="677"><span class="sd">    """</span>
-</span><span data-line="678">
-</span><span data-line="679">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span></div>
+</span><span data-line="672"><span class="sd">        :class:`advanced_alchemy.mixins.UUIDv7PrimaryKey`</span>
+</span><span data-line="673"><span class="sd">        :class:`CommonTableAttributes`</span>
+</span><span data-line="674"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
+</span><span data-line="675"><span class="sd">        :class:`AsyncAttrs`</span>
+</span><span data-line="676"><span class="sd">    """</span>
+</span><span data-line="677">
+</span><span data-line="678">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span></div>
 
+</span><span data-line="679">
 </span><span data-line="680">
-</span><span data-line="681">
-<div class="viewcode-block" id="NanoIDBase">
-<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.NanoIDBase">[docs]</a>
-</span><span data-line="682"><span class="k">class</span><span class="w"> </span><span class="nc">NanoIDBase</span><span class="p">(</span><span class="n">NanoIDPrimaryKey</span><span class="p">,</span> <span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
-</span><span data-line="683"><span class="w">    </span><span class="sd">"""Base for all SQLAlchemy declarative models with Nano ID primary keys.</span>
-</span><span data-line="684">
-</span><span data-line="685"><span class="sd">    .. seealso::</span>
-</span><span data-line="686"><span class="sd">        :class:`advanced_alchemy.mixins.NanoIDPrimaryKey`</span>
-</span><span data-line="687"><span class="sd">        :class:`CommonTableAttributes`</span>
+<div class="viewcode-block" id="UUIDv7AuditBase">
+<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.UUIDv7AuditBase">[docs]</a>
+</span><span data-line="681"><span class="k">class</span><span class="w"> </span><span class="nc">UUIDv7AuditBase</span><span class="p">(</span><span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">UUIDv7PrimaryKey</span><span class="p">,</span> <span class="n">AuditColumns</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
+</span><span data-line="682"><span class="w">    </span><span class="sd">"""Base for declarative models with UUID v7 primary keys and audit columns.</span>
+</span><span data-line="683">
+</span><span data-line="684"><span class="sd">    .. seealso::</span>
+</span><span data-line="685"><span class="sd">        :class:`CommonTableAttributes`</span>
+</span><span data-line="686"><span class="sd">        :class:`advanced_alchemy.mixins.UUIDv7PrimaryKey`</span>
+</span><span data-line="687"><span class="sd">        :class:`advanced_alchemy.mixins.AuditColumns`</span>
 </span><span data-line="688"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
 </span><span data-line="689"><span class="sd">        :class:`AsyncAttrs`</span>
 </span><span data-line="690"><span class="sd">    """</span>
@@ -1087,31 +1084,31 @@ data-aria-dark="Switch to auto color mode">
 
 </span><span data-line="693">
 </span><span data-line="694">
-<div class="viewcode-block" id="NanoIDAuditBase">
-<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.NanoIDAuditBase">[docs]</a>
-</span><span data-line="695"><span class="k">class</span><span class="w"> </span><span class="nc">NanoIDAuditBase</span><span class="p">(</span><span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">NanoIDPrimaryKey</span><span class="p">,</span> <span class="n">AuditColumns</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
-</span><span data-line="696"><span class="w">    </span><span class="sd">"""Base for declarative models with Nano ID primary keys and audit columns.</span>
+<div class="viewcode-block" id="NanoIDBase">
+<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.NanoIDBase">[docs]</a>
+</span><span data-line="695"><span class="k">class</span><span class="w"> </span><span class="nc">NanoIDBase</span><span class="p">(</span><span class="n">NanoIDPrimaryKey</span><span class="p">,</span> <span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
+</span><span data-line="696"><span class="w">    </span><span class="sd">"""Base for all SQLAlchemy declarative models with Nano ID primary keys.</span>
 </span><span data-line="697">
 </span><span data-line="698"><span class="sd">    .. seealso::</span>
-</span><span data-line="699"><span class="sd">        :class:`CommonTableAttributes`</span>
-</span><span data-line="700"><span class="sd">        :class:`advanced_alchemy.mixins.NanoIDPrimaryKey`</span>
-</span><span data-line="701"><span class="sd">        :class:`advanced_alchemy.mixins.AuditColumns`</span>
-</span><span data-line="702"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
-</span><span data-line="703"><span class="sd">        :class:`AsyncAttrs`</span>
-</span><span data-line="704"><span class="sd">    """</span>
-</span><span data-line="705">
-</span><span data-line="706">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span></div>
+</span><span data-line="699"><span class="sd">        :class:`advanced_alchemy.mixins.NanoIDPrimaryKey`</span>
+</span><span data-line="700"><span class="sd">        :class:`CommonTableAttributes`</span>
+</span><span data-line="701"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
+</span><span data-line="702"><span class="sd">        :class:`AsyncAttrs`</span>
+</span><span data-line="703"><span class="sd">    """</span>
+</span><span data-line="704">
+</span><span data-line="705">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span></div>
 
+</span><span data-line="706">
 </span><span data-line="707">
-</span><span data-line="708">
-<div class="viewcode-block" id="BigIntBase">
-<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.BigIntBase">[docs]</a>
-</span><span data-line="709"><span class="k">class</span><span class="w"> </span><span class="nc">BigIntBase</span><span class="p">(</span><span class="n">BigIntPrimaryKey</span><span class="p">,</span> <span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
-</span><span data-line="710"><span class="w">    </span><span class="sd">"""Base for all SQLAlchemy declarative models with BigInt primary keys.</span>
-</span><span data-line="711">
-</span><span data-line="712"><span class="sd">    .. seealso::</span>
-</span><span data-line="713"><span class="sd">        :class:`advanced_alchemy.mixins.BigIntPrimaryKey`</span>
-</span><span data-line="714"><span class="sd">        :class:`CommonTableAttributes`</span>
+<div class="viewcode-block" id="NanoIDAuditBase">
+<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.NanoIDAuditBase">[docs]</a>
+</span><span data-line="708"><span class="k">class</span><span class="w"> </span><span class="nc">NanoIDAuditBase</span><span class="p">(</span><span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">NanoIDPrimaryKey</span><span class="p">,</span> <span class="n">AuditColumns</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
+</span><span data-line="709"><span class="w">    </span><span class="sd">"""Base for declarative models with Nano ID primary keys and audit columns.</span>
+</span><span data-line="710">
+</span><span data-line="711"><span class="sd">    .. seealso::</span>
+</span><span data-line="712"><span class="sd">        :class:`CommonTableAttributes`</span>
+</span><span data-line="713"><span class="sd">        :class:`advanced_alchemy.mixins.NanoIDPrimaryKey`</span>
+</span><span data-line="714"><span class="sd">        :class:`advanced_alchemy.mixins.AuditColumns`</span>
 </span><span data-line="715"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
 </span><span data-line="716"><span class="sd">        :class:`AsyncAttrs`</span>
 </span><span data-line="717"><span class="sd">    """</span>
@@ -1120,90 +1117,106 @@ data-aria-dark="Switch to auto color mode">
 
 </span><span data-line="720">
 </span><span data-line="721">
-<div class="viewcode-block" id="BigIntAuditBase">
-<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.BigIntAuditBase">[docs]</a>
-</span><span data-line="722"><span class="k">class</span><span class="w"> </span><span class="nc">BigIntAuditBase</span><span class="p">(</span><span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">BigIntPrimaryKey</span><span class="p">,</span> <span class="n">AuditColumns</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
-</span><span data-line="723"><span class="w">    </span><span class="sd">"""Base for declarative models with BigInt primary keys and audit columns.</span>
+<div class="viewcode-block" id="BigIntBase">
+<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.BigIntBase">[docs]</a>
+</span><span data-line="722"><span class="k">class</span><span class="w"> </span><span class="nc">BigIntBase</span><span class="p">(</span><span class="n">BigIntPrimaryKey</span><span class="p">,</span> <span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
+</span><span data-line="723"><span class="w">    </span><span class="sd">"""Base for all SQLAlchemy declarative models with BigInt primary keys.</span>
 </span><span data-line="724">
 </span><span data-line="725"><span class="sd">    .. seealso::</span>
-</span><span data-line="726"><span class="sd">        :class:`CommonTableAttributes`</span>
-</span><span data-line="727"><span class="sd">        :class:`advanced_alchemy.mixins.BigIntPrimaryKey`</span>
-</span><span data-line="728"><span class="sd">        :class:`advanced_alchemy.mixins.AuditColumns`</span>
-</span><span data-line="729"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
-</span><span data-line="730"><span class="sd">        :class:`AsyncAttrs`</span>
-</span><span data-line="731"><span class="sd">    """</span>
-</span><span data-line="732">
-</span><span data-line="733">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span></div>
+</span><span data-line="726"><span class="sd">        :class:`advanced_alchemy.mixins.BigIntPrimaryKey`</span>
+</span><span data-line="727"><span class="sd">        :class:`CommonTableAttributes`</span>
+</span><span data-line="728"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
+</span><span data-line="729"><span class="sd">        :class:`AsyncAttrs`</span>
+</span><span data-line="730"><span class="sd">    """</span>
+</span><span data-line="731">
+</span><span data-line="732">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span></div>
 
+</span><span data-line="733">
 </span><span data-line="734">
-</span><span data-line="735">
+<div class="viewcode-block" id="BigIntAuditBase">
+<a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.BigIntAuditBase">[docs]</a>
+</span><span data-line="735"><span class="k">class</span><span class="w"> </span><span class="nc">BigIntAuditBase</span><span class="p">(</span><span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">BigIntPrimaryKey</span><span class="p">,</span> <span class="n">AuditColumns</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
+</span><span data-line="736"><span class="w">    </span><span class="sd">"""Base for declarative models with BigInt primary keys and audit columns.</span>
+</span><span data-line="737">
+</span><span data-line="738"><span class="sd">    .. seealso::</span>
+</span><span data-line="739"><span class="sd">        :class:`CommonTableAttributes`</span>
+</span><span data-line="740"><span class="sd">        :class:`advanced_alchemy.mixins.BigIntPrimaryKey`</span>
+</span><span data-line="741"><span class="sd">        :class:`advanced_alchemy.mixins.AuditColumns`</span>
+</span><span data-line="742"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
+</span><span data-line="743"><span class="sd">        :class:`AsyncAttrs`</span>
+</span><span data-line="744"><span class="sd">    """</span>
+</span><span data-line="745">
+</span><span data-line="746">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span></div>
+
+</span><span data-line="747">
+</span><span data-line="748">
 <div class="viewcode-block" id="IdentityBase">
 <a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.IdentityBase">[docs]</a>
-</span><span data-line="736"><span class="k">class</span><span class="w"> </span><span class="nc">IdentityBase</span><span class="p">(</span><span class="n">IdentityPrimaryKey</span><span class="p">,</span> <span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
-</span><span data-line="737"><span class="w">    </span><span class="sd">"""Base for all SQLAlchemy declarative models with database IDENTITY primary keys.</span>
-</span><span data-line="738">
-</span><span data-line="739"><span class="sd">    This model uses the database native IDENTITY feature for generating primary keys</span>
-</span><span data-line="740"><span class="sd">    instead of using database sequences.</span>
-</span><span data-line="741">
-</span><span data-line="742"><span class="sd">    .. seealso::</span>
-</span><span data-line="743"><span class="sd">        :class:`advanced_alchemy.mixins.IdentityPrimaryKey`</span>
-</span><span data-line="744"><span class="sd">        :class:`CommonTableAttributes`</span>
-</span><span data-line="745"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
-</span><span data-line="746"><span class="sd">        :class:`AsyncAttrs`</span>
-</span><span data-line="747"><span class="sd">    """</span>
-</span><span data-line="748">
-</span><span data-line="749">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span></div>
-
-</span><span data-line="750">
+</span><span data-line="749"><span class="k">class</span><span class="w"> </span><span class="nc">IdentityBase</span><span class="p">(</span><span class="n">IdentityPrimaryKey</span><span class="p">,</span> <span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
+</span><span data-line="750"><span class="w">    </span><span class="sd">"""Base for all SQLAlchemy declarative models with database IDENTITY primary keys.</span>
 </span><span data-line="751">
+</span><span data-line="752"><span class="sd">    This model uses the database native IDENTITY feature for generating primary keys</span>
+</span><span data-line="753"><span class="sd">    instead of using database sequences.</span>
+</span><span data-line="754">
+</span><span data-line="755"><span class="sd">    .. seealso::</span>
+</span><span data-line="756"><span class="sd">        :class:`advanced_alchemy.mixins.IdentityPrimaryKey`</span>
+</span><span data-line="757"><span class="sd">        :class:`CommonTableAttributes`</span>
+</span><span data-line="758"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
+</span><span data-line="759"><span class="sd">        :class:`AsyncAttrs`</span>
+</span><span data-line="760"><span class="sd">    """</span>
+</span><span data-line="761">
+</span><span data-line="762">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span></div>
+
+</span><span data-line="763">
+</span><span data-line="764">
 <div class="viewcode-block" id="IdentityAuditBase">
 <a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.IdentityAuditBase">[docs]</a>
-</span><span data-line="752"><span class="k">class</span><span class="w"> </span><span class="nc">IdentityAuditBase</span><span class="p">(</span><span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">IdentityPrimaryKey</span><span class="p">,</span> <span class="n">AuditColumns</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
-</span><span data-line="753"><span class="w">    </span><span class="sd">"""Base for declarative models with database IDENTITY primary keys and audit columns.</span>
-</span><span data-line="754">
-</span><span data-line="755"><span class="sd">    This model uses the database native IDENTITY feature for generating primary keys</span>
-</span><span data-line="756"><span class="sd">    instead of using database sequences.</span>
-</span><span data-line="757">
-</span><span data-line="758"><span class="sd">    .. seealso::</span>
-</span><span data-line="759"><span class="sd">        :class:`CommonTableAttributes`</span>
-</span><span data-line="760"><span class="sd">        :class:`advanced_alchemy.mixins.IdentityPrimaryKey`</span>
-</span><span data-line="761"><span class="sd">        :class:`advanced_alchemy.mixins.AuditColumns`</span>
-</span><span data-line="762"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
-</span><span data-line="763"><span class="sd">        :class:`AsyncAttrs`</span>
-</span><span data-line="764"><span class="sd">    """</span>
-</span><span data-line="765">
-</span><span data-line="766">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span></div>
-
+</span><span data-line="765"><span class="k">class</span><span class="w"> </span><span class="nc">IdentityAuditBase</span><span class="p">(</span><span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">IdentityPrimaryKey</span><span class="p">,</span> <span class="n">AuditColumns</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
+</span><span data-line="766"><span class="w">    </span><span class="sd">"""Base for declarative models with database IDENTITY primary keys and audit columns.</span>
 </span><span data-line="767">
-</span><span data-line="768">
+</span><span data-line="768"><span class="sd">    This model uses the database native IDENTITY feature for generating primary keys</span>
+</span><span data-line="769"><span class="sd">    instead of using database sequences.</span>
+</span><span data-line="770">
+</span><span data-line="771"><span class="sd">    .. seealso::</span>
+</span><span data-line="772"><span class="sd">        :class:`CommonTableAttributes`</span>
+</span><span data-line="773"><span class="sd">        :class:`advanced_alchemy.mixins.IdentityPrimaryKey`</span>
+</span><span data-line="774"><span class="sd">        :class:`advanced_alchemy.mixins.AuditColumns`</span>
+</span><span data-line="775"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
+</span><span data-line="776"><span class="sd">        :class:`AsyncAttrs`</span>
+</span><span data-line="777"><span class="sd">    """</span>
+</span><span data-line="778">
+</span><span data-line="779">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span></div>
+
+</span><span data-line="780">
+</span><span data-line="781">
 <div class="viewcode-block" id="DefaultBase">
 <a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.DefaultBase">[docs]</a>
-</span><span data-line="769"><span class="k">class</span><span class="w"> </span><span class="nc">DefaultBase</span><span class="p">(</span><span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
-</span><span data-line="770"><span class="w">    </span><span class="sd">"""Base for all SQLAlchemy declarative models.  No primary key is added.</span>
-</span><span data-line="771">
-</span><span data-line="772"><span class="sd">    .. seealso::</span>
-</span><span data-line="773"><span class="sd">        :class:`CommonTableAttributes`</span>
-</span><span data-line="774"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
-</span><span data-line="775"><span class="sd">        :class:`AsyncAttrs`</span>
-</span><span data-line="776"><span class="sd">    """</span>
-</span><span data-line="777">
-</span><span data-line="778">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span></div>
+</span><span data-line="782"><span class="k">class</span><span class="w"> </span><span class="nc">DefaultBase</span><span class="p">(</span><span class="n">CommonTableAttributes</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
+</span><span data-line="783"><span class="w">    </span><span class="sd">"""Base for all SQLAlchemy declarative models.  No primary key is added.</span>
+</span><span data-line="784">
+</span><span data-line="785"><span class="sd">    .. seealso::</span>
+</span><span data-line="786"><span class="sd">        :class:`CommonTableAttributes`</span>
+</span><span data-line="787"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
+</span><span data-line="788"><span class="sd">        :class:`AsyncAttrs`</span>
+</span><span data-line="789"><span class="sd">    """</span>
+</span><span data-line="790">
+</span><span data-line="791">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span></div>
 
-</span><span data-line="779">
-</span><span data-line="780">
+</span><span data-line="792">
+</span><span data-line="793">
 <div class="viewcode-block" id="SQLQuery">
 <a class="viewcode-back" href="../../reference/base.html#advanced_alchemy.base.SQLQuery">[docs]</a>
-</span><span data-line="781"><span class="k">class</span><span class="w"> </span><span class="nc">SQLQuery</span><span class="p">(</span><span class="n">BasicAttributes</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
-</span><span data-line="782"><span class="w">    </span><span class="sd">"""Base for all SQLAlchemy custom mapped objects.</span>
-</span><span data-line="783">
-</span><span data-line="784"><span class="sd">    .. seealso::</span>
-</span><span data-line="785"><span class="sd">        :class:`BasicAttributes`</span>
-</span><span data-line="786"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
-</span><span data-line="787"><span class="sd">        :class:`AsyncAttrs`</span>
-</span><span data-line="788"><span class="sd">    """</span>
-</span><span data-line="789">
-</span><span data-line="790">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span>
-</span><span data-line="791">    <span class="n">__allow_unmapped__</span> <span class="o">=</span> <span class="kc">True</span></div>
+</span><span data-line="794"><span class="k">class</span><span class="w"> </span><span class="nc">SQLQuery</span><span class="p">(</span><span class="n">BasicAttributes</span><span class="p">,</span> <span class="n">AdvancedDeclarativeBase</span><span class="p">,</span> <span class="n">AsyncAttrs</span><span class="p">):</span>
+</span><span data-line="795"><span class="w">    </span><span class="sd">"""Base for all SQLAlchemy custom mapped objects.</span>
+</span><span data-line="796">
+</span><span data-line="797"><span class="sd">    .. seealso::</span>
+</span><span data-line="798"><span class="sd">        :class:`BasicAttributes`</span>
+</span><span data-line="799"><span class="sd">        :class:`AdvancedDeclarativeBase`</span>
+</span><span data-line="800"><span class="sd">        :class:`AsyncAttrs`</span>
+</span><span data-line="801"><span class="sd">    """</span>
+</span><span data-line="802">
+</span><span data-line="803">    <span class="n">__abstract__</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="804">    <span class="n">__allow_unmapped__</span> <span class="o">=</span> <span class="kc">True</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
