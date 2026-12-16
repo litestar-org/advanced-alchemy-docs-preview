@@ -933,6 +933,27 @@ repository as the second generic parameter, for example
 <section id="1.13.0-bugfix">
 <h3>Bugfixes<a class="headerlink" href="#1.13.0-bugfix" title="Link to this heading">#</a></h3>
 <dl>
+<dt>finalize 1.13 release fixes, native SQLAlchemy utilities, performance improvements, and shell discovery<a class="headerlink reference internal" href="#1.13.0-finalize 1.13 release fixes, native sqlalchemy utilities, performance improvements, and shell discovery" id="1.13.0-finalize 1.13 release fixes, native sqlalchemy utilities, performance improvements, and shell discovery">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Fixes streaming session finalization across Starlette and Sanic (including
+rollbacks on mid-stream errors and commits when a session is opened inside
+a stream body), preserves default <code class="docutils literal notranslate"><span class="pre">Mark.READ_ONLY</span></code> on annotated DTO
+descriptors/properties when <code class="docutils literal notranslate"><span class="pre">mark</span></code> is omitted, isolates per-instance
+<code class="docutils literal notranslate"><span class="pre">EncryptedString</span></code> vault state across engines while delegating cache keys to
+SQLAlchemy <code class="docutils literal notranslate"><span class="pre">ExternalType</span></code>, makes <code class="docutils literal notranslate"><span class="pre">StoreModelMixin.expires_at</span></code> nullable
+while treating exact expiration timestamps as expired, avoids eager engine
+creation in routing <code class="docutils literal notranslate"><span class="pre">create_session_maker()</span></code> calls across framework configs,
+uses SQLAlchemy <code class="docutils literal notranslate"><span class="pre">make_url</span></code> / <code class="docutils literal notranslate"><span class="pre">duck_type_collection</span></code> / <code class="docutils literal notranslate"><span class="pre">local_table</span></code>
+and hot-path optimizations across <code class="docutils literal notranslate"><span class="pre">FilterSet</span></code>, <code class="docutils literal notranslate"><span class="pre">Vector</span></code>, hydration, and
+routing makers, and adds <code class="docutils literal notranslate"><span class="pre">shell</span></code> to <code class="docutils literal notranslate"><span class="pre">[dependency-groups]</span></code> alongside
+IPython install discoverability in <code class="docutils literal notranslate"><span class="pre">alchemy</span> <span class="pre">shell</span></code>.
+Upgrade note: <a class="reference internal" href="reference/extensions/litestar/store.html#advanced_alchemy.extensions.litestar.store.StoreModelMixin" title="advanced_alchemy.extensions.litestar.store.StoreModelMixin.expires_at"><code class="xref py py-attr docutils literal notranslate"><span class="pre">expires_at</span></code></a>
+is now <code class="docutils literal notranslate"><span class="pre">Optional[datetime.datetime]</span></code> (<code class="docutils literal notranslate"><span class="pre">nullable=True</span></code>) so entries without an
+expiration store <code class="docutils literal notranslate"><span class="pre">NULL</span></code> instead of <code class="docutils literal notranslate"><span class="pre">datetime.max</span></code>; existing tables with
+<code class="docutils literal notranslate"><span class="pre">NOT</span> <span class="pre">NULL</span></code> <code class="docutils literal notranslate"><span class="pre">expires_at</span></code> columns should be altered to allow <code class="docutils literal notranslate"><span class="pre">NULL</span></code> before
+storing non-expiring entries.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/921">https://github.com/litestar-org/advanced-alchemy/pull/921</a></span></p>
+</div>
+</dd>
 <dt>propagate autocommit failures in Starlette and Litestar and unify extension helpers<a class="headerlink reference internal" href="#1.13.0-propagate autocommit failures in starlette and litestar and unify extension helpers" id="1.13.0-propagate autocommit failures in starlette and litestar and unify extension helpers">#</a></dt><dd><div class="changelog-change docutils container">
 <p>Commits non-generator-managed Starlette sessions before sending
 <code class="docutils literal notranslate"><span class="pre">http.response.start</span></code> and propagates autocommit failures (with rollback,
