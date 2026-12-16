@@ -285,6 +285,7 @@ data-aria-dark="Switch to auto color mode">
       <i class="i-lucide close"></i>
     </button>
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#typing-services-with-mock-repositories">Typing Services with Mock Repositories</a></li>
 <li><a class="reference internal" href="#async-memory-repositories">Async Memory Repositories</a></li>
 <li><a class="reference internal" href="#sync-memory-repositories">Sync Memory Repositories</a></li>
 </ul>
@@ -385,6 +386,109 @@ data-aria-dark="Switch to auto color mode">
 Boolean and null literals in comparisons retain SQL filtering semantics, including
 <code class="docutils literal notranslate"><span class="pre">is_(True)</span></code>, <code class="docutils literal notranslate"><span class="pre">is_not(False)</span></code>, and <code class="docutils literal notranslate"><span class="pre">is_(None)</span></code>. SQL function expressions require
 a database-backed repository.</p>
+<section id="typing-services-with-mock-repositories">
+<h2>Typing Services with Mock Repositories<a class="headerlink" href="#typing-services-with-mock-repositories" title="Link to this heading">#</a></h2>
+<p>To substitute a mock repository for a database-backed repository in tests without
+violating static type checks, parameterize your service against
+<a class="reference internal" href="repository_protocols.html#advanced_alchemy.repository.SQLAlchemyAsyncRepositoryProtocol" title="advanced_alchemy.repository.SQLAlchemyAsyncRepositoryProtocol"><code class="xref py py-class docutils literal notranslate"><span class="pre">SQLAlchemyAsyncRepositoryProtocol</span></code></a> (or
+<a class="reference internal" href="repository_protocols.html#advanced_alchemy.repository.SQLAlchemySyncRepositoryProtocol" title="advanced_alchemy.repository.SQLAlchemySyncRepositoryProtocol"><code class="xref py py-class docutils literal notranslate"><span class="pre">SQLAlchemySyncRepositoryProtocol</span></code></a>, or a custom
+sub-protocol extending either):</p>
+<div class="sd-tab-set docutils">
+<input id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="3.9" for="sd-tab-item-0">
+Python 3.9+</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Protocol</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy.orm</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapped</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">BigIntBase</span>
+</span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.repository</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLAlchemyAsyncRepository</span><span class="p">,</span> <span class="n">SQLAlchemyAsyncRepositoryProtocol</span>
+</span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.repository.memory</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLAlchemyAsyncMockRepository</span>
+</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.service</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLAlchemyAsyncRepositoryService</span>
+</span><span data-line="9">
+</span><span data-line="10">
+</span><span data-line="11"><span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="n">BigIntBase</span><span class="p">):</span>
+</span><span data-line="12">    <span class="n">__tablename__</span> <span class="o">=</span> <span class="s2">"user"</span>
+</span><span data-line="13">    <span class="n">email</span><span class="p">:</span> <span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+</span><span data-line="14">
+</span><span data-line="15">
+</span><span data-line="16"><span class="k">class</span><span class="w"> </span><span class="nc">UserRepositoryProtocol</span><span class="p">(</span><span class="n">SQLAlchemyAsyncRepositoryProtocol</span><span class="p">[</span><span class="n">User</span><span class="p">],</span> <span class="n">Protocol</span><span class="p">):</span>
+</span><span data-line="17">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_by_email</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">email</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">User</span><span class="p">]:</span> <span class="o">...</span>
+</span><span data-line="18">
+</span><span data-line="19">
+</span><span data-line="20"><span class="k">class</span><span class="w"> </span><span class="nc">UserRepository</span><span class="p">(</span><span class="n">SQLAlchemyAsyncRepository</span><span class="p">[</span><span class="n">User</span><span class="p">]):</span>
+</span><span data-line="21">    <span class="n">model_type</span> <span class="o">=</span> <span class="n">User</span>
+</span><span data-line="22">
+</span><span data-line="23">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_by_email</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">email</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">User</span><span class="p">]:</span>
+</span><span data-line="24">        <span class="k">return</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_one_or_none</span><span class="p">(</span><span class="n">email</span><span class="o">=</span><span class="n">email</span><span class="p">)</span>
+</span><span data-line="25">
+</span><span data-line="26">
+</span><span data-line="27"><span class="k">class</span><span class="w"> </span><span class="nc">FakeUserRepository</span><span class="p">(</span><span class="n">SQLAlchemyAsyncMockRepository</span><span class="p">[</span><span class="n">User</span><span class="p">]):</span>
+</span><span data-line="28">    <span class="n">model_type</span> <span class="o">=</span> <span class="n">User</span>
+</span><span data-line="29">
+</span><span data-line="30">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_by_email</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">email</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">User</span><span class="p">]:</span>
+</span><span data-line="31">        <span class="k">return</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_one_or_none</span><span class="p">(</span><span class="n">email</span><span class="o">=</span><span class="n">email</span><span class="p">)</span>
+</span><span data-line="32">
+</span><span data-line="33">
+</span><span data-line="34"><span class="k">class</span><span class="w"> </span><span class="nc">UserService</span><span class="p">(</span><span class="n">SQLAlchemyAsyncRepositoryService</span><span class="p">[</span><span class="n">User</span><span class="p">,</span> <span class="n">UserRepositoryProtocol</span><span class="p">]):</span>
+</span><span data-line="35">    <span class="n">repository_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">UserRepositoryProtocol</span><span class="p">]</span> <span class="o">=</span> <span class="n">UserRepository</span>
+</span><span data-line="36">
+</span><span data-line="37">
+</span><span data-line="38"><span class="k">class</span><span class="w"> </span><span class="nc">FakeUserService</span><span class="p">(</span><span class="n">UserService</span><span class="p">):</span>
+</span><span data-line="39">    <span class="n">repository_type</span> <span class="o">=</span> <span class="n">FakeUserRepository</span>
+</span></pre></div>
+</div>
+</div>
+<input checked="checked" id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-1-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="3.10" for="sd-tab-item-1">
+Python 3.10+</label><div class="sd-tab-content docutils" id="sd-tab-item-1-content">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Protocol</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy.orm</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapped</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">BigIntBase</span>
+</span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.repository</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLAlchemyAsyncRepository</span><span class="p">,</span> <span class="n">SQLAlchemyAsyncRepositoryProtocol</span>
+</span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.repository.memory</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLAlchemyAsyncMockRepository</span>
+</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.service</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLAlchemyAsyncRepositoryService</span>
+</span><span data-line="9">
+</span><span data-line="10">
+</span><span data-line="11"><span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="n">BigIntBase</span><span class="p">):</span>
+</span><span data-line="12">    <span class="n">__tablename__</span> <span class="o">=</span> <span class="s2">"user"</span>
+</span><span data-line="13">    <span class="n">email</span><span class="p">:</span> <span class="n">Mapped</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+</span><span data-line="14">
+</span><span data-line="15">
+</span><span data-line="16"><span class="k">class</span><span class="w"> </span><span class="nc">UserRepositoryProtocol</span><span class="p">(</span><span class="n">SQLAlchemyAsyncRepositoryProtocol</span><span class="p">[</span><span class="n">User</span><span class="p">],</span> <span class="n">Protocol</span><span class="p">):</span>
+</span><span data-line="17">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_by_email</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">email</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">User</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span> <span class="o">...</span>
+</span><span data-line="18">
+</span><span data-line="19">
+</span><span data-line="20"><span class="k">class</span><span class="w"> </span><span class="nc">UserRepository</span><span class="p">(</span><span class="n">SQLAlchemyAsyncRepository</span><span class="p">[</span><span class="n">User</span><span class="p">]):</span>
+</span><span data-line="21">    <span class="n">model_type</span> <span class="o">=</span> <span class="n">User</span>
+</span><span data-line="22">
+</span><span data-line="23">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_by_email</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">email</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">User</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="24">        <span class="k">return</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_one_or_none</span><span class="p">(</span><span class="n">email</span><span class="o">=</span><span class="n">email</span><span class="p">)</span>
+</span><span data-line="25">
+</span><span data-line="26">
+</span><span data-line="27"><span class="k">class</span><span class="w"> </span><span class="nc">FakeUserRepository</span><span class="p">(</span><span class="n">SQLAlchemyAsyncMockRepository</span><span class="p">[</span><span class="n">User</span><span class="p">]):</span>
+</span><span data-line="28">    <span class="n">model_type</span> <span class="o">=</span> <span class="n">User</span>
+</span><span data-line="29">
+</span><span data-line="30">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_by_email</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">email</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">User</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="31">        <span class="k">return</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_one_or_none</span><span class="p">(</span><span class="n">email</span><span class="o">=</span><span class="n">email</span><span class="p">)</span>
+</span><span data-line="32">
+</span><span data-line="33">
+</span><span data-line="34"><span class="k">class</span><span class="w"> </span><span class="nc">UserService</span><span class="p">(</span><span class="n">SQLAlchemyAsyncRepositoryService</span><span class="p">[</span><span class="n">User</span><span class="p">,</span> <span class="n">UserRepositoryProtocol</span><span class="p">]):</span>
+</span><span data-line="35">    <span class="n">repository_type</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">UserRepositoryProtocol</span><span class="p">]</span> <span class="o">=</span> <span class="n">UserRepository</span>
+</span><span data-line="36">
+</span><span data-line="37">
+</span><span data-line="38"><span class="k">class</span><span class="w"> </span><span class="nc">FakeUserService</span><span class="p">(</span><span class="n">UserService</span><span class="p">):</span>
+</span><span data-line="39">    <span class="n">repository_type</span> <span class="o">=</span> <span class="n">FakeUserRepository</span>
+</span></pre></div>
+</div>
+</div>
+</div>
+<p>You can also pass <code class="docutils literal notranslate"><span class="pre">repository_type=FakeUserRepository</span></code> directly to
+<code class="docutils literal notranslate"><span class="pre">UserService(session=session,</span> <span class="pre">repository_type=FakeUserRepository)</span></code> or
+<code class="docutils literal notranslate"><span class="pre">UserService.new(session=session,</span> <span class="pre">repository_type=FakeUserRepository)</span></code>.</p>
+</section>
 <section id="async-memory-repositories">
 <h2>Async Memory Repositories<a class="headerlink" href="#async-memory-repositories" title="Link to this heading">#</a></h2>
 <dl class="py class">
