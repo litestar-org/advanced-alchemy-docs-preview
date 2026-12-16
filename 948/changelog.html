@@ -976,6 +976,25 @@ repository as the second generic parameter, for example
 <section id="1.13.0-bugfix">
 <h3>Bugfixes<a class="headerlink" href="#1.13.0-bugfix" title="Link to this heading">#</a></h3>
 <dl>
+<dt>honor bind_group on repository writes and reject cockroachdb MERGE<a class="headerlink reference internal" href="#1.13.0-honor bind_group on repository writes and reject cockroachdb merge" id="1.13.0-honor bind_group on repository writes and reject cockroachdb merge">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Routes <code class="docutils literal notranslate"><span class="pre">add</span></code>, <code class="docutils literal notranslate"><span class="pre">add_many</span></code>, <code class="docutils literal notranslate"><span class="pre">upsert</span></code>, <code class="docutils literal notranslate"><span class="pre">update_many</span></code>, and fallback
+<code class="docutils literal notranslate"><span class="pre">upsert_many</span></code> calls (including post-commit refreshes on <code class="docutils literal notranslate"><span class="pre">add</span></code> and
+<code class="docutils literal notranslate"><span class="pre">upsert</span></code>) through the resolved <code class="docutils literal notranslate"><span class="pre">bind_group</span></code> context in sync and async
+repositories. Raises <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> up front when
+<code class="docutils literal notranslate"><span class="pre">OnConflictUpsert.create_merge_upsert</span></code> or <code class="docutils literal notranslate"><span class="pre">create_merge_many</span></code> is
+called with <code class="docutils literal notranslate"><span class="pre">dialect_name=&quot;cockroachdb&quot;</span></code>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/961">https://github.com/litestar-org/advanced-alchemy/pull/961</a></span></p>
+</div>
+</dd>
+<dt>convert nested TypedDict ORM relationships and widen to_schema overloads<a class="headerlink reference internal" href="#1.13.0-convert nested typeddict orm relationships and widen to_schema overloads" id="1.13.0-convert nested typeddict orm relationships and widen to_schema overloads">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Recursively normalizes nested <code class="docutils literal notranslate"><span class="pre">TypedDict</span></code> fields (direct, sequence, and
+mapping fields) from ORM relationships in
+<a class="reference internal" href="reference/service_conversion.html#advanced_alchemy.service.ResultConverter.to_schema" title="advanced_alchemy.service.ResultConverter.to_schema"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_schema()</span></code></a> and widens
+<code class="docutils literal notranslate"><span class="pre">to_schema</span></code> static overloads so <code class="docutils literal notranslate"><span class="pre">Optional</span></code>, <code class="docutils literal notranslate"><span class="pre">Annotated</span></code>, and
+nullable sequence inputs type-check without casting.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/960">https://github.com/litestar-org/advanced-alchemy/pull/960</a></span></p>
+</div>
+</dd>
 <dt>fix MERGE routing, password-hash cache keys, and upsert execution options<a class="headerlink reference internal" href="#1.13.0-fix merge routing, password-hash cache keys, and upsert execution options" id="1.13.0-fix merge routing, password-hash cache keys, and upsert execution options">#</a></dt><dd><div class="changelog-change docutils container">
 <p>Marks <a class="reference internal" href="reference/operations.html#advanced_alchemy.operations.MergeStatement" title="advanced_alchemy.operations.MergeStatement"><code class="xref py py-class docutils literal notranslate"><span class="pre">MergeStatement</span></code></a> with
 <code class="docutils literal notranslate"><span class="pre">is_dml</span> <span class="pre">=</span> <span class="pre">True</span></code>, <code class="docutils literal notranslate"><span class="pre">inherit_cache</span> <span class="pre">=</span> <span class="pre">False</span></code>, and SQLAlchemy <code class="docutils literal notranslate"><span class="pre">Generative</span></code>

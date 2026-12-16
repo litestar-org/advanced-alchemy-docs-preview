@@ -33,6 +33,27 @@
           comparators require migrating those columns to ``FLOAT[dim]``. Alembic
           templates auto-enable ``alembic-postgresql-enum`` when installed.
 
+    .. change:: honor bind_group on repository writes and reject cockroachdb MERGE
+        :type: bugfix
+        :pr: 961
+
+        Routes ``add``, ``add_many``, ``upsert``, ``update_many``, and fallback
+        ``upsert_many`` calls (including post-commit refreshes on ``add`` and
+        ``upsert``) through the resolved ``bind_group`` context in sync and async
+        repositories. Raises ``NotImplementedError`` up front when
+        ``OnConflictUpsert.create_merge_upsert`` or ``create_merge_many`` is
+        called with ``dialect_name="cockroachdb"``.
+
+    .. change:: convert nested TypedDict ORM relationships and widen to_schema overloads
+        :type: bugfix
+        :pr: 960
+
+        Recursively normalizes nested ``TypedDict`` fields (direct, sequence, and
+        mapping fields) from ORM relationships in
+        :meth:`~advanced_alchemy.service.ResultConverter.to_schema` and widens
+        ``to_schema`` static overloads so ``Optional``, ``Annotated``, and
+        nullable sequence inputs type-check without casting.
+
     .. change:: fix MERGE routing, password-hash cache keys, and upsert execution options
         :type: bugfix
         :pr: 947

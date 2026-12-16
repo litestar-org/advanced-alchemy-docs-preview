@@ -9088,11 +9088,11 @@ Convert the object to a response schema.
 
 When `schema_type` is None, the model is returned with no conversion.
 
-- **Parameters**: - **data** (*Union**[*[*ModelOrRowMappingT*](https://advanced-alchemy.litestar.dev/latest/reference/repository_protocols.html#advanced_alchemy.repository.ModelOrRowMappingT)*,**Sequence**[*[*ModelOrRowMappingT*](https://advanced-alchemy.litestar.dev/latest/reference/repository_protocols.html#advanced_alchemy.repository.ModelOrRowMappingT)*]**,*[*ModelProtocol*](https://advanced-alchemy.litestar.dev/latest/reference/base.html#advanced_alchemy.base.ModelProtocol)*,**Sequence**[*[*ModelProtocol*](https://advanced-alchemy.litestar.dev/latest/reference/base.html#advanced_alchemy.base.ModelProtocol)*]**,**RowMapping**,**Sequence**[**RowMapping**]**,**Row**[**Any**]**,**Sequence**[**Row**[**Any**]**]**,**dict**[**str**,**Any**]**,**Sequence**[**dict**[**str**,**Any**]**]**]*) – The return from one of the service calls.
+- **Parameters**: - **data** (*Union**[*[*ModelOrRowMappingT*](https://advanced-alchemy.litestar.dev/latest/reference/repository_protocols.html#advanced_alchemy.repository.ModelOrRowMappingT)*,**Sequence**[*[*ModelOrRowMappingT*](https://advanced-alchemy.litestar.dev/latest/reference/repository_protocols.html#advanced_alchemy.repository.ModelOrRowMappingT)*]**,**Sequence**[**Optional**[**Union**[*[*ModelProtocol*](https://advanced-alchemy.litestar.dev/latest/reference/base.html#advanced_alchemy.base.ModelProtocol)*,**RowMapping**,**Row**[**Any**]**,**dict**[**str**,**Any**]**]**]**]**,*[*ModelProtocol*](https://advanced-alchemy.litestar.dev/latest/reference/base.html#advanced_alchemy.base.ModelProtocol)*,**RowMapping**,**Row**[**Any**]**,**dict**[**str**,**Any**]**,**None**]*) – The return from one of the service calls.
 Type: [`ModelOrRowMappingT`](https://advanced-alchemy.litestar.dev/latest/reference/repository_protocols.html#advanced_alchemy.repository.ModelOrRowMappingT)
 - **total** (*Optional**[**int**]*) – The total number of rows in the data.
 - **filters** (*Union**[**Sequence**[**Union**[*[*StatementFilter*](https://advanced-alchemy.litestar.dev/latest/reference/filters.html#advanced_alchemy.filters.StatementFilter)*,**ColumnElement**[**bool**]**]**]**,**Sequence**[*[*StatementFilter*](https://advanced-alchemy.litestar.dev/latest/reference/filters.html#advanced_alchemy.filters.StatementFilter)*]**,**None**]*) – [`StatementFilter`](https://advanced-alchemy.litestar.dev/latest/reference/filters.html#advanced_alchemy.filters.StatementFilter) | `ColumnElement` collection of route filters.
-- **schema_type** (*Optional**[**type**[*[*ModelDTOT*](https://advanced-alchemy.litestar.dev/latest/reference/service_conversion.html#advanced_alchemy.service.ModelDTOT)*]**]*) – [`ModelDTOT`](https://advanced-alchemy.litestar.dev/latest/reference/service_conversion.html#advanced_alchemy.service.ModelDTOT) Optional schema type to convert the data to.
+- **schema_type** (*Any*) – [`ModelDTOT`](https://advanced-alchemy.litestar.dev/latest/reference/service_conversion.html#advanced_alchemy.service.ModelDTOT) Optional schema type to convert the data to.
 Dataclasses are converted with `msgspec` when it is installed, so values are coerced to the declared
 field types; Pydantic dataclasses are validated by Pydantic. Without `msgspec`, the declared fields
 are read from each item and passed to the dataclass unchanged.
@@ -9105,7 +9105,7 @@ ignored for cursor pages.
  a dataclass and none of those libraries are installed.
 - [**ImproperConfigurationError**](https://advanced-alchemy.litestar.dev/latest/reference/exceptions.html#advanced_alchemy.exceptions.ImproperConfigurationError) – If `pagination_type` does not match the pagination filter in `filters`.
 - **Returns**: [`ModelProtocol`](https://advanced-alchemy.litestar.dev/latest/reference/base.html#advanced_alchemy.base.ModelProtocol) | `RowMapping` | [`OffsetPagination`](https://advanced-alchemy.litestar.dev/latest/reference/service_conversion.html#advanced_alchemy.service.OffsetPagination) | [`CursorPagination`](https://advanced-alchemy.litestar.dev/latest/reference/service_conversion.html#advanced_alchemy.service.CursorPagination) | `msgspec.Struct` | `pydantic.BaseModel` | `attrs` class | dataclass
-- **Return type**: *Union*[[*ModelOrRowMappingT*](https://advanced-alchemy.litestar.dev/latest/reference/repository_protocols.html#advanced_alchemy.repository.ModelOrRowMappingT), [*OffsetPagination*](https://advanced-alchemy.litestar.dev/latest/reference/service_conversion.html#advanced_alchemy.service.OffsetPagination)[[*ModelOrRowMappingT*](https://advanced-alchemy.litestar.dev/latest/reference/repository_protocols.html#advanced_alchemy.repository.ModelOrRowMappingT)], [*ModelDTOT*](https://advanced-alchemy.litestar.dev/latest/reference/service_conversion.html#advanced_alchemy.service.ModelDTOT), [*OffsetPagination*](https://advanced-alchemy.litestar.dev/latest/reference/service_conversion.html#advanced_alchemy.service.OffsetPagination)[[*ModelDTOT*](https://advanced-alchemy.litestar.dev/latest/reference/service_conversion.html#advanced_alchemy.service.ModelDTOT)], [*CursorPagination*](https://advanced-alchemy.litestar.dev/latest/reference/service_conversion.html#advanced_alchemy.service.CursorPagination)[[*ModelOrRowMappingT*](https://advanced-alchemy.litestar.dev/latest/reference/repository_protocols.html#advanced_alchemy.repository.ModelOrRowMappingT)], [*CursorPagination*](https://advanced-alchemy.litestar.dev/latest/reference/service_conversion.html#advanced_alchemy.service.CursorPagination)[[*ModelDTOT*](https://advanced-alchemy.litestar.dev/latest/reference/service_conversion.html#advanced_alchemy.service.ModelDTOT)], [*OffsetPagination*](https://advanced-alchemy.litestar.dev/latest/reference/service_conversion.html#advanced_alchemy.service.OffsetPagination)[Row[*Any*]]]
+- **Return type**: *Any*
 
 ### `advanced_alchemy.service.OffsetPagination`
 
@@ -19302,6 +19302,21 @@ References: [https://github.com/litestar-org/advanced-alchemy/pull/824](https://
 
 ### Bugfixes
 
+- **honor bind_group on repository writes and reject cockroachdb MERGE**: Routes `add`, `add_many`, `upsert`, `update_many`, and fallback
+`upsert_many` calls (including post-commit refreshes on `add` and
+`upsert`) through the resolved `bind_group` context in sync and async
+repositories. Raises `NotImplementedError` up front when
+`OnConflictUpsert.create_merge_upsert` or `create_merge_many` is
+called with `dialect_name="cockroachdb"`.
+
+References: [https://github.com/litestar-org/advanced-alchemy/pull/961](https://github.com/litestar-org/advanced-alchemy/pull/961)
+- **convert nested TypedDict ORM relationships and widen to_schema overloads**: Recursively normalizes nested `TypedDict` fields (direct, sequence, and
+mapping fields) from ORM relationships in
+[`to_schema()`](https://advanced-alchemy.litestar.dev/latest/reference/service_conversion.html#advanced_alchemy.service.ResultConverter.to_schema) and widens
+`to_schema` static overloads so `Optional`, `Annotated`, and
+nullable sequence inputs type-check without casting.
+
+References: [https://github.com/litestar-org/advanced-alchemy/pull/960](https://github.com/litestar-org/advanced-alchemy/pull/960)
 - **fix MERGE routing, password-hash cache keys, and upsert execution options**: Marks [`MergeStatement`](https://advanced-alchemy.litestar.dev/latest/reference/operations.html#advanced_alchemy.operations.MergeStatement) with
 `is_dml = True`, `inherit_cache = False`, and SQLAlchemy `Generative`
 support so `.execution_options(...)` clones cleanly, and updates
