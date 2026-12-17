@@ -11,7 +11,7 @@
     <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link media="print" rel="stylesheet" type="text/css" href="_static/print.css?v=20ff2c19" />
-    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=9db1225a" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=03e110e5" />
     <link rel="stylesheet" type="text/css" href="_static/syntax-highlighting.css?v=64e51511" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -632,9 +632,52 @@ data-aria-dark="Switch to auto color mode">
 <h1>1.x Changelog<a class="headerlink" href="#x-changelog" title="Link to this heading">#</a></h1>
 <section id="1.13.0">
 <h2>1.13.0<a class="headerlink" href="#1.13.0" title="Link to this heading">#</a></h2>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><strong>1.13.0 upgrade notes</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">DateTimeUTC()</span></code> now emits a deprecation warning when <code class="docutils literal notranslate"><span class="pre">fsp</span></code> is omitted
+on MySQL/MariaDB (<code class="docutils literal notranslate"><span class="pre">DATETIME</span></code>) and Oracle (<code class="docutils literal notranslate"><span class="pre">DATE</span></code>), where whole-second
+storage truncates fractional seconds. Pass <code class="docutils literal notranslate"><span class="pre">DateTimeUTC(fsp=6)</span></code> to
+preserve microseconds or <code class="docutils literal notranslate"><span class="pre">DateTimeUTC(fsp=0)</span></code> to keep whole-second
+precision and silence the warning (<code class="docutils literal notranslate"><span class="pre">fsp=6</span></code> becomes the default in 2.0).</p></li>
+<li><p><a class="reference internal" href="reference/extensions/litestar/store.html#advanced_alchemy.extensions.litestar.store.StoreModelMixin" title="advanced_alchemy.extensions.litestar.store.StoreModelMixin.expires_at"><code class="xref py py-attr docutils literal notranslate"><span class="pre">expires_at</span></code></a>
+is now nullable so non-expiring entries store <code class="docutils literal notranslate"><span class="pre">NULL</span></code> instead of
+<code class="docutils literal notranslate"><span class="pre">datetime.max</span></code>; alter existing <code class="docutils literal notranslate"><span class="pre">NOT</span> <span class="pre">NULL</span></code> columns before storing
+entries without an expiration.</p></li>
+<li><p>Non-integrity SQLAlchemy <code class="xref py py-class docutils literal notranslate"><span class="pre">StatementError</span></code>
+subclasses now raise <a class="reference internal" href="reference/exceptions.html#advanced_alchemy.exceptions.RepositoryError" title="advanced_alchemy.exceptions.RepositoryError"><code class="xref py py-class docutils literal notranslate"><span class="pre">RepositoryError</span></code></a>
+instead of <a class="reference internal" href="reference/exceptions.html#advanced_alchemy.exceptions.IntegrityError" title="advanced_alchemy.exceptions.IntegrityError"><code class="xref py py-class docutils literal notranslate"><span class="pre">IntegrityError</span></code></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">EncryptedString</span></code> resolves keys lazily from engine config,
+<code class="docutils literal notranslate"><span class="pre">set_default_encryption_key()</span></code>, <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ENCRYPTION_KEY</span></code>,
+or a key derived via HMAC-SHA256 from non-empty <code class="docutils literal notranslate"><span class="pre">SECRET_KEY</span></code> when
+<code class="docutils literal notranslate"><span class="pre">key_env</span></code> is omitted. Rotating <code class="docutils literal notranslate"><span class="pre">SECRET_KEY</span></code> makes rows encrypted
+under that fallback undecryptable. <code class="docutils literal notranslate"><span class="pre">TOTPSecret</span></code> does not use the
+<code class="docutils literal notranslate"><span class="pre">SECRET_KEY</span></code> fallback and requires an explicit key, configured
+default, or <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ENCRYPTION_KEY</span></code>. Explicit empty keys
+raise <code class="docutils literal notranslate"><span class="pre">ImproperConfigurationError</span></code>.</p></li>
+<li><p>New DuckDB <code class="docutils literal notranslate"><span class="pre">Vector</span></code> columns use native <code class="docutils literal notranslate"><span class="pre">FLOAT[dim]</span></code> / <code class="docutils literal notranslate"><span class="pre">FLOAT[]</span></code>
+storage; existing <code class="docutils literal notranslate"><span class="pre">JSON</span></code> columns remain readable, though distance
+comparators require migrating those columns to <code class="docutils literal notranslate"><span class="pre">FLOAT[dim]</span></code>. Alembic
+templates auto-enable <code class="docutils literal notranslate"><span class="pre">alembic-postgresql-enum</span></code> when installed.</p></li>
+</ul>
+</div>
 <section id="1.13.0-feature">
 <h3>Features<a class="headerlink" href="#1.13.0-feature" title="Link to this heading">#</a></h3>
 <dl>
+<dt>add SECRET_KEY fallback, session config options, and mssql-python extra<a class="headerlink reference internal" href="#1.13.0-add secret_key fallback, session config options, and mssql-python extra" id="1.13.0-add secret_key fallback, session config options, and mssql-python extra">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Adds HMAC-SHA256 key derivation from non-empty <code class="docutils literal notranslate"><span class="pre">SECRET_KEY</span></code> as a
+fallback on <code class="docutils literal notranslate"><span class="pre">EncryptedString</span></code> when <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ENCRYPTION_KEY</span></code>
+and <code class="docutils literal notranslate"><span class="pre">key_env</span></code> are unset (while keeping <code class="docutils literal notranslate"><span class="pre">TOTPSecret</span></code> fail-closed).
+Honors <code class="docutils literal notranslate"><span class="pre">AsyncSessionConfig.sync_session_class</span></code> subclasses,
+<code class="docutils literal notranslate"><span class="pre">sessionmaker</span></code> instances, and callable factories alongside session
+listeners (raising <code class="docutils literal notranslate"><span class="pre">ImproperConfigurationError</span></code> when combined with
+<code class="docutils literal notranslate"><span class="pre">routing_config</span></code>), adds <code class="docutils literal notranslate"><span class="pre">close_resets_only</span></code> to <code class="docutils literal notranslate"><span class="pre">GenericSessionConfig</span></code>,
+adds the <code class="docutils literal notranslate"><span class="pre">mssql-python</span></code> optional extra (Python 3.10+), and refreshes
+<code class="docutils literal notranslate"><span class="pre">uv.lock</span></code> SQLAlchemy pins (<code class="docutils literal notranslate"><span class="pre">2.0.59</span></code> / <code class="docutils literal notranslate"><span class="pre">2.1.10</span></code>).</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/947">https://github.com/litestar-org/advanced-alchemy/pull/947</a></span></p>
+</div>
+</dd>
 <dt>add interactive <code class="docutils literal notranslate"><span class="pre">alchemy</span> <span class="pre">shell</span></code> CLI command<a class="headerlink reference internal" href="#1.13.0-add interactive" id="1.13.0-add interactive">#</a></dt><dd><div class="changelog-change docutils container">
 <p>Adds the <code class="docutils literal notranslate"><span class="pre">shell</span></code> command to the standalone and framework database CLI
 groups, launching IPython (or Python’s standard REPL with <code class="docutils literal notranslate"><span class="pre">--plain</span></code>)
@@ -933,6 +976,84 @@ repository as the second generic parameter, for example
 <section id="1.13.0-bugfix">
 <h3>Bugfixes<a class="headerlink" href="#1.13.0-bugfix" title="Link to this heading">#</a></h3>
 <dl>
+<dt>honor bind_group on repository writes and reject cockroachdb MERGE<a class="headerlink reference internal" href="#1.13.0-honor bind_group on repository writes and reject cockroachdb merge" id="1.13.0-honor bind_group on repository writes and reject cockroachdb merge">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Routes <code class="docutils literal notranslate"><span class="pre">add</span></code>, <code class="docutils literal notranslate"><span class="pre">add_many</span></code>, <code class="docutils literal notranslate"><span class="pre">upsert</span></code>, <code class="docutils literal notranslate"><span class="pre">update_many</span></code>, and fallback
+<code class="docutils literal notranslate"><span class="pre">upsert_many</span></code> calls (including post-commit refreshes on <code class="docutils literal notranslate"><span class="pre">add</span></code> and
+<code class="docutils literal notranslate"><span class="pre">upsert</span></code>) through the resolved <code class="docutils literal notranslate"><span class="pre">bind_group</span></code> context in sync and async
+repositories. Raises <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> up front when
+<code class="docutils literal notranslate"><span class="pre">OnConflictUpsert.create_merge_upsert</span></code> or <code class="docutils literal notranslate"><span class="pre">create_merge_many</span></code> is
+called with <code class="docutils literal notranslate"><span class="pre">dialect_name=&quot;cockroachdb&quot;</span></code>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/961">https://github.com/litestar-org/advanced-alchemy/pull/961</a></span></p>
+</div>
+</dd>
+<dt>convert nested TypedDict ORM relationships and widen to_schema overloads<a class="headerlink reference internal" href="#1.13.0-convert nested typeddict orm relationships and widen to_schema overloads" id="1.13.0-convert nested typeddict orm relationships and widen to_schema overloads">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Recursively normalizes nested <code class="docutils literal notranslate"><span class="pre">TypedDict</span></code> fields (direct, sequence, and
+mapping fields) from ORM relationships in
+<a class="reference internal" href="reference/service_conversion.html#advanced_alchemy.service.ResultConverter.to_schema" title="advanced_alchemy.service.ResultConverter.to_schema"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_schema()</span></code></a> and widens
+<code class="docutils literal notranslate"><span class="pre">to_schema</span></code> static overloads so <code class="docutils literal notranslate"><span class="pre">Optional</span></code>, <code class="docutils literal notranslate"><span class="pre">Annotated</span></code>, and
+nullable sequence inputs type-check without casting.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/960">https://github.com/litestar-org/advanced-alchemy/pull/960</a></span></p>
+</div>
+</dd>
+<dt>fix MERGE routing, password-hash cache keys, and upsert execution options<a class="headerlink reference internal" href="#1.13.0-fix merge routing, password-hash cache keys, and upsert execution options" id="1.13.0-fix merge routing, password-hash cache keys, and upsert execution options">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Marks <a class="reference internal" href="reference/operations.html#advanced_alchemy.operations.MergeStatement" title="advanced_alchemy.operations.MergeStatement"><code class="xref py py-class docutils literal notranslate"><span class="pre">MergeStatement</span></code></a> with
+<code class="docutils literal notranslate"><span class="pre">is_dml</span> <span class="pre">=</span> <span class="pre">True</span></code>, <code class="docutils literal notranslate"><span class="pre">inherit_cache</span> <span class="pre">=</span> <span class="pre">False</span></code>, and SQLAlchemy <code class="docutils literal notranslate"><span class="pre">Generative</span></code>
+support so <code class="docutils literal notranslate"><span class="pre">.execution_options(...)</span></code> clones cleanly, and updates
+<code class="docutils literal notranslate"><span class="pre">RoutingSyncSession</span></code> to route <code class="docutils literal notranslate"><span class="pre">is_dml</span> <span class="pre">is</span> <span class="pre">True</span></code> clauses to writers.
+Copies <code class="docutils literal notranslate"><span class="pre">execution_options</span></code> before defaulting <code class="docutils literal notranslate"><span class="pre">populate_existing=True</span></code>
+on returning <code class="docutils literal notranslate"><span class="pre">update_many</span></code> calls and propagates execution options across
+all <code class="docutils literal notranslate"><span class="pre">_execute_upsert_chunk</span></code> branches. Adds <code class="docutils literal notranslate"><span class="pre">_static_cache_key</span></code>
+properties on <code class="docutils literal notranslate"><span class="pre">PasswordHash</span></code> and <code class="docutils literal notranslate"><span class="pre">OneTimeCode</span></code> covering built-in
+<code class="docutils literal notranslate"><span class="pre">pwdlib</span></code> hashers, bound <code class="docutils literal notranslate"><span class="pre">__slots__</span></code> on custom backends, and
+<code class="docutils literal notranslate"><span class="pre">cache_ok</span> <span class="pre">=</span> <span class="pre">True</span></code> subclass attributes (returning <code class="docutils literal notranslate"><span class="pre">NO_CACHE</span></code> for custom
+<code class="docutils literal notranslate"><span class="pre">pwdlib</span></code> hashers), and removes deprecated <code class="docutils literal notranslate"><span class="pre">future=True</span></code> from Alembic
+<code class="docutils literal notranslate"><span class="pre">env.py</span></code> templates.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/947">https://github.com/litestar-org/advanced-alchemy/pull/947</a></span></p>
+</div>
+</dd>
+<dt>handle default_factory msgspec Struct dumps and generic or TypedDict to_schema targets<a class="headerlink reference internal" href="#1.13.0-handle default_factory msgspec struct dumps and generic or typeddict to_schema targets" id="1.13.0-handle default_factory msgspec struct dumps and generic or typeddict to_schema targets">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Evaluates <code class="docutils literal notranslate"><span class="pre">default_factory</span></code> defaults when <code class="docutils literal notranslate"><span class="pre">exclude_defaults=True</span></code> in
+<code class="docutils literal notranslate"><span class="pre">schema_dump()</span></code> for <code class="docutils literal notranslate"><span class="pre">msgspec.Struct</span></code> values while keeping the dump
+shallow so nested structs retain <code class="docutils literal notranslate"><span class="pre">tag</span></code> and <code class="docutils literal notranslate"><span class="pre">rename</span></code> metadata. Adds
+support for parameterized <code class="docutils literal notranslate"><span class="pre">Struct</span></code> and <code class="docutils literal notranslate"><span class="pre">TypedDict</span></code> targets (including
+<code class="docutils literal notranslate"><span class="pre">Optional</span></code> and <code class="docutils literal notranslate"><span class="pre">Annotated</span></code> wrappers) in
+<a class="reference internal" href="reference/service_conversion.html#advanced_alchemy.service.ResultConverter.to_schema" title="advanced_alchemy.service.ResultConverter.to_schema"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_schema()</span></code></a>, preserves
+<code class="docutils literal notranslate"><span class="pre">target_type(value)</span></code> fallback coercion for plain types, and adds a
+fallback in <code class="docutils literal notranslate"><span class="pre">get_type_adapter()</span></code> for unhashable annotations.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/939">https://github.com/litestar-org/advanced-alchemy/pull/939</a></span></p>
+</div>
+</dd>
+<dt>fix dataclass proxy checks, bound serializer cache, and guard shared caches<a class="headerlink reference internal" href="#1.13.0-fix dataclass proxy checks, bound serializer cache, and guard shared caches" id="1.13.0-fix dataclass proxy checks, bound serializer cache, and guard shared caches">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Delegates <code class="docutils literal notranslate"><span class="pre">is_dataclass()</span></code> to the standard library (returning <code class="docutils literal notranslate"><span class="pre">False</span></code>
+for proxies that only expose <code class="docutils literal notranslate"><span class="pre">__dataclass_fields__</span></code> via <code class="docutils literal notranslate"><span class="pre">__getattr__</span></code>),
+bounds the serializer cache size, and adds lock synchronization around
+shared caches and <code class="docutils literal notranslate"><span class="pre">SingletonMeta</span></code> (per-class lock) for free-threaded
+Python runtimes while keeping <code class="docutils literal notranslate"><span class="pre">SQLAlchemySerializationPlugin</span></code> picklable
+and deepcopy-safe.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/937">https://github.com/litestar-org/advanced-alchemy/pull/937</a></span></p>
+</div>
+</dd>
+<dt>narrow is_msgspec_struct TypeGuard and skip schema_dump for plain JSON<a class="headerlink reference internal" href="#1.13.0-narrow is_msgspec_struct typeguard and skip schema_dump for plain json" id="1.13.0-narrow is_msgspec_struct typeguard and skip schema_dump for plain json">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Narrows <code class="docutils literal notranslate"><span class="pre">is_msgspec_struct</span></code> to <code class="docutils literal notranslate"><span class="pre">TypeGuard[Struct]</span></code>, skips redundant
+<code class="docutils literal notranslate"><span class="pre">schema_dump</span></code> conversions for plain JSON payloads, handles <code class="docutils literal notranslate"><span class="pre">list</span></code>
+subclasses in Flask, Sanic, and Starlette JSON serializers, and adds
+compatibility shims in <code class="docutils literal notranslate"><span class="pre">advanced_alchemy.typing</span></code>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/936">https://github.com/litestar-org/advanced-alchemy/pull/936</a></span></p>
+</div>
+</dd>
+<dt>prefer matching filenames in nested fixture ZIP archives<a class="headerlink reference internal" href="#1.13.0-prefer matching filenames in nested fixture zip archives" id="1.13.0-prefer matching filenames in nested fixture zip archives">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Selects matching fixture filenames inside nested ZIP directories while
+ignoring macOS archive metadata entries such as <code class="docutils literal notranslate"><span class="pre">__MACOSX/</span></code> and
+AppleDouble <code class="docutils literal notranslate"><span class="pre">._*</span></code> files.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/934">https://github.com/litestar-org/advanced-alchemy/pull/934</a></span></p>
+</div>
+</dd>
+<dt>bind repository TypeVars to repository protocols<a class="headerlink reference internal" href="#1.13.0-bind repository typevars to repository protocols" id="1.13.0-bind repository typevars to repository protocols">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Binds repository <code class="docutils literal notranslate"><span class="pre">TypeVar</span></code> parameters to the repository protocols and
+synchronizes protocol method signatures across sync and async variants.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/924">https://github.com/litestar-org/advanced-alchemy/pull/924</a></span></p>
+</div>
+</dd>
 <dt>finalize 1.13 release fixes, native SQLAlchemy utilities, performance improvements, and shell discovery<a class="headerlink reference internal" href="#1.13.0-finalize 1.13 release fixes, native sqlalchemy utilities, performance improvements, and shell discovery" id="1.13.0-finalize 1.13 release fixes, native sqlalchemy utilities, performance improvements, and shell discovery">#</a></dt><dd><div class="changelog-change docutils container">
 <p>Fixes streaming session finalization across Starlette and Sanic (including
 rollbacks on mid-stream errors and commits when a session is opened inside
@@ -1219,6 +1340,66 @@ need to be updated.</p>
 <section id="1.13.0-misc">
 <h3>Other changes<a class="headerlink" href="#1.13.0-misc" title="Link to this heading">#</a></h3>
 <dl>
+<dt>defer optional dependency and subpackage imports<a class="headerlink reference internal" href="#1.13.0-defer optional dependency and subpackage imports" id="1.13.0-defer optional dependency and subpackage imports">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Defers optional dependency imports (<code class="docutils literal notranslate"><span class="pre">pydantic</span></code>, <code class="docutils literal notranslate"><span class="pre">msgspec</span></code>, <code class="docutils literal notranslate"><span class="pre">attrs</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cattrs</span></code>, <code class="docutils literal notranslate"><span class="pre">sqlmodel</span></code>, <code class="docutils literal notranslate"><span class="pre">uuid_utils</span></code>, <code class="docutils literal notranslate"><span class="pre">litestar</span></code>, <code class="docutils literal notranslate"><span class="pre">numpy</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">uvloop</span></code>), <code class="docutils literal notranslate"><span class="pre">advanced_alchemy.extensions.fastapi</span></code> re-exports, and
+top-level subpackage re-exports via module <code class="docutils literal notranslate"><span class="pre">__getattr__</span></code> and a lazy
+SQLAlchemy type-annotation registry so importing <code class="docutils literal notranslate"><span class="pre">advanced_alchemy</span></code>
+avoids eagerly loading unused optional packages.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/945">https://github.com/litestar-org/advanced-alchemy/pull/945</a></span></p>
+</div>
+</dd>
+<dt>cache mapper metadata and streamline repository bulk paths<a class="headerlink reference internal" href="#1.13.0-cache mapper metadata and streamline repository bulk paths" id="1.13.0-cache mapper metadata and streamline repository bulk paths">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Caches mapper reflection metadata across repositories and model mixins,
+reduces redundant per-row work in <code class="docutils literal notranslate"><span class="pre">SQLAlchemyAsyncRepository</span></code> and
+<code class="docutils literal notranslate"><span class="pre">SQLAlchemySyncRepository</span></code> bulk operations, and trims overhead in cache
+serializers.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/944">https://github.com/litestar-org/advanced-alchemy/pull/944</a></span></p>
+</div>
+</dd>
+<dt>add concrete container fast paths across core and extensions<a class="headerlink reference internal" href="#1.13.0-add concrete container fast paths across core and extensions" id="1.13.0-add concrete container fast paths across core and extensions">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Adds exact-type fast paths for concrete containers and removes redundant
+lookups across core utilities and framework extensions.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/943">https://github.com/litestar-org/advanced-alchemy/pull/943</a></span></p>
+</div>
+</dd>
+<dt>precompile regexes, add ASCII slugify fast path, and reuse CSV buffers<a class="headerlink reference internal" href="#1.13.0-precompile regexes, add ascii slugify fast path, and reuse csv buffers" id="1.13.0-precompile regexes, add ascii slugify fast path, and reuse csv buffers">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Precompiles hot-path regular expressions, adds an ASCII fast path to
+<code class="docutils literal notranslate"><span class="pre">slugify</span></code> (without caching inputs), exports <code class="docutils literal notranslate"><span class="pre">camelize</span></code> with
+<code class="docutils literal notranslate"><span class="pre">maxsize=1024</span></code>, initializes and reuses CSV writer buffers lazily during
+fixture serialization, and passes lazy arguments to debug logging.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/942">https://github.com/litestar-org/advanced-alchemy/pull/942</a></span></p>
+</div>
+</dd>
+<dt>support configurable Shibuya documentation announcement banner<a class="headerlink reference internal" href="#1.13.0-support configurable shibuya documentation announcement banner" id="1.13.0-support configurable shibuya documentation announcement banner">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Allows setting the Shibuya documentation announcement banner via the
+<code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_DOCS_ANNOUNCEMENT</span></code> environment variable in Sphinx
+configuration.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/941">https://github.com/litestar-org/advanced-alchemy/pull/941</a></span></p>
+</div>
+</dd>
+<dt>verify Spanner BigIntBase sequence and IdentityBase DDL/DML compilation<a class="headerlink reference internal" href="#1.13.0-verify spanner bigintbase sequence and identitybase ddl/dml compilation" id="1.13.0-verify spanner bigintbase sequence and identitybase ddl/dml compilation">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Adds dialect compilation coverage and documentation for <code class="docutils literal notranslate"><span class="pre">BigIntBase</span></code>
+sequence defaults and <code class="docutils literal notranslate"><span class="pre">IdentityBase</span></code> identity column DDL and DML
+compilation on Spanner, and raises the <code class="docutils literal notranslate"><span class="pre">spanner</span></code> optional dependency
+bound to <code class="docutils literal notranslate"><span class="pre">sqlalchemy-spanner&gt;=1.11.0</span></code>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/940">https://github.com/litestar-org/advanced-alchemy/pull/940</a></span></p>
+</div>
+</dd>
+<dt>optimize msgspec JSON encode/decode fast paths and binary callers<a class="headerlink reference internal" href="#1.13.0-optimize msgspec json encode/decode fast paths and binary callers" id="1.13.0-optimize msgspec json encode/decode fast paths and binary callers">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Streamlines <code class="docutils literal notranslate"><span class="pre">MsgspecSerializer</span></code> encode/decode fast paths (including
+custom type encoder prewalk detection) and avoids extra encoding copies for
+binary callers in cache serializers, repositories, and fixtures.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/938">https://github.com/litestar-org/advanced-alchemy/pull/938</a></span></p>
+</div>
+</dd>
+<dt>speed up mock repository instantiation<a class="headerlink reference internal" href="#1.13.0-speed up mock repository instantiation" id="1.13.0-speed up mock repository instantiation">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Replaces <code class="docutils literal notranslate"><span class="pre">create_autospec</span></code> with a lightweight class-based implementation
+in the mock repository to reduce test setup overhead.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/927">https://github.com/litestar-org/advanced-alchemy/pull/927</a></span></p>
+</div>
+</dd>
 <dt>optimize filter, upsert, and listener hot paths and simplify internals<a class="headerlink reference internal" href="#1.13.0-optimize filter, upsert, and listener hot paths and simplify internals" id="1.13.0-optimize filter, upsert, and listener hot paths and simplify internals">#</a></dt><dd><div class="changelog-change docutils container">
 <p>Uses weak-keyed caches for <code class="docutils literal notranslate"><span class="pre">StoredObject</span></code> mapper inspection and <code class="docutils literal notranslate"><span class="pre">FilterSet</span></code>
 path/hook resolution, streamlines multi-filter and upsert fallback hot paths,

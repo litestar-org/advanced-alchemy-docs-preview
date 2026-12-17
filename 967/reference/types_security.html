@@ -11,7 +11,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=9db1225a" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=03e110e5" />
     <link rel="stylesheet" type="text/css" href="../_static/syntax-highlighting.css?v=64e51511" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -407,7 +407,9 @@ It extends <code class="xref py py-class docutils literal notranslate"><span cla
 <li><p>Explicit <code class="docutils literal notranslate"><span class="pre">key_env</span></code> environment variable (when passed to the constructor; missing or empty raises).</p></li>
 <li><p>Engine-scoped key configured via <code class="docutils literal notranslate"><span class="pre">SQLAlchemy*Config(encryption_key=...)</span></code> (called if callable).</p></li>
 <li><p>Process-wide default configured via <a class="reference internal" href="#advanced_alchemy.types.set_default_encryption_key" title="advanced_alchemy.types.set_default_encryption_key"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_default_encryption_key()</span></code></a> (called if callable).</p></li>
-<li><p>Default <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ENCRYPTION_KEY</span></code> environment variable (empty raises).</p></li>
+<li><p>Default <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ENCRYPTION_KEY</span></code> environment variable (empty raises),
+then a key derived via HMAC-SHA256 from non-empty <code class="docutils literal notranslate"><span class="pre">SECRET_KEY</span></code> when <code class="docutils literal notranslate"><span class="pre">key_env</span></code> is omitted
+(disallowed by <a class="reference internal" href="#advanced_alchemy.types.TOTPSecret" title="advanced_alchemy.types.TOTPSecret"><code class="xref py py-class docutils literal notranslate"><span class="pre">TOTPSecret</span></code></a>).</p></li>
 <li><p>Deprecated process-random fallback key (scheduled for removal in 2.0.0; disallowed by <a class="reference internal" href="#advanced_alchemy.types.TOTPSecret" title="advanced_alchemy.types.TOTPSecret"><code class="xref py py-class docutils literal notranslate"><span class="pre">TOTPSecret</span></code></a>).</p></li>
 </ol>
 <dl class="field-list simple">
@@ -417,7 +419,8 @@ It extends <code class="xref py py-class docutils literal notranslate"><span cla
 <li><p><strong>backend</strong> (<em>type</em><em>[</em><a class="reference internal" href="#advanced_alchemy.types.EncryptionBackend" title="advanced_alchemy.types.EncryptionBackend"><em>EncryptionBackend</em></a><em>]</em>) – The encryption backend class to use. Defaults to <a class="reference internal" href="#advanced_alchemy.types.FernetBackend" title="advanced_alchemy.types.FernetBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">FernetBackend</span></code></a>.</p></li>
 <li><p><strong>length</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – The length of the unencrypted string. This is used for documentation and validation purposes only, as encrypted strings will be longer.</p></li>
 <li><p><strong>key_env</strong> (<em>Optional</em><em>[</em><em>str</em><em>]</em>) – Optional environment variable name consulted for key lookup. When explicitly passed,
-the variable must be set and non-empty. Defaults to <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ENCRYPTION_KEY</span></code>.</p></li>
+the variable must be set and non-empty. When omitted, <code class="docutils literal notranslate"><span class="pre">ADVANCED_ALCHEMY_ENCRYPTION_KEY</span></code>
+is consulted first (empty raises), followed by non-empty <code class="docutils literal notranslate"><span class="pre">SECRET_KEY</span></code>.</p></li>
 <li><p><strong>**kwargs</strong> (<em>Any</em>) – Additional arguments passed to the underlying String type.</p></li>
 </ul>
 </dd>
