@@ -642,9 +642,8 @@ storage truncates fractional seconds. Pass <code class="docutils literal notrans
 preserve microseconds or <code class="docutils literal notranslate"><span class="pre">DateTimeUTC(fsp=0)</span></code> to keep whole-second
 precision and silence the warning (<code class="docutils literal notranslate"><span class="pre">fsp=6</span></code> becomes the default in 2.0).</p></li>
 <li><p><a class="reference internal" href="reference/extensions/litestar/store.html#advanced_alchemy.extensions.litestar.store.StoreModelMixin" title="advanced_alchemy.extensions.litestar.store.StoreModelMixin.expires_at"><code class="xref py py-attr docutils literal notranslate"><span class="pre">expires_at</span></code></a>
-is now nullable so non-expiring entries store <code class="docutils literal notranslate"><span class="pre">NULL</span></code> instead of
-<code class="docutils literal notranslate"><span class="pre">datetime.max</span></code>; alter existing <code class="docutils literal notranslate"><span class="pre">NOT</span> <span class="pre">NULL</span></code> columns before storing
-entries without an expiration.</p></li>
+is now nullable so non-expiring entries store <code class="docutils literal notranslate"><span class="pre">NULL</span></code>; alter existing
+<code class="docutils literal notranslate"><span class="pre">NOT</span> <span class="pre">NULL</span></code> columns before storing entries without an expiration.</p></li>
 <li><p>On Oracle, <code class="docutils literal notranslate"><span class="pre">GUID(binary=False)</span></code> now uses <code class="docutils literal notranslate"><span class="pre">CHAR(32)</span></code> instead of
 <code class="docutils literal notranslate"><span class="pre">RAW(16)</span></code>. Use <code class="docutils literal notranslate"><span class="pre">GUID(binary=True)</span></code> to keep existing binary columns.
 To switch to text, migrate the stored values and referencing keys together.</p></li>
@@ -1022,10 +1021,10 @@ Copies <code class="docutils literal notranslate"><span class="pre">execution_op
 on returning <code class="docutils literal notranslate"><span class="pre">update_many</span></code> calls and propagates execution options across
 all <code class="docutils literal notranslate"><span class="pre">_execute_upsert_chunk</span></code> branches. Adds <code class="docutils literal notranslate"><span class="pre">_static_cache_key</span></code>
 properties on <code class="docutils literal notranslate"><span class="pre">PasswordHash</span></code> and <code class="docutils literal notranslate"><span class="pre">OneTimeCode</span></code> covering built-in
-<code class="docutils literal notranslate"><span class="pre">pwdlib</span></code> hashers, bound <code class="docutils literal notranslate"><span class="pre">__slots__</span></code> on custom backends, and
-<code class="docutils literal notranslate"><span class="pre">cache_ok</span> <span class="pre">=</span> <span class="pre">True</span></code> subclass attributes (returning <code class="docutils literal notranslate"><span class="pre">NO_CACHE</span></code> for custom
-<code class="docutils literal notranslate"><span class="pre">pwdlib</span></code> hashers), and removes deprecated <code class="docutils literal notranslate"><span class="pre">future=True</span></code> from Alembic
-<code class="docutils literal notranslate"><span class="pre">env.py</span></code> templates.</p>
+hashers, stateless custom backends, and <code class="docutils literal notranslate"><span class="pre">cache_ok</span> <span class="pre">=</span> <span class="pre">True</span></code> subclass
+attributes (returning <code class="docutils literal notranslate"><span class="pre">NO_CACHE</span></code> for custom <code class="docutils literal notranslate"><span class="pre">pwdlib</span></code> hashers and
+stateful custom backends), and removes deprecated <code class="docutils literal notranslate"><span class="pre">future=True</span></code> from
+Alembic <code class="docutils literal notranslate"><span class="pre">env.py</span></code> templates.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/947">https://github.com/litestar-org/advanced-alchemy/pull/947</a></span></p>
 </div>
 </dd>
@@ -1087,9 +1086,9 @@ routing makers, and adds <code class="docutils literal notranslate"><span class=
 IPython install discoverability in <code class="docutils literal notranslate"><span class="pre">alchemy</span> <span class="pre">shell</span></code>.
 Upgrade note: <a class="reference internal" href="reference/extensions/litestar/store.html#advanced_alchemy.extensions.litestar.store.StoreModelMixin" title="advanced_alchemy.extensions.litestar.store.StoreModelMixin.expires_at"><code class="xref py py-attr docutils literal notranslate"><span class="pre">expires_at</span></code></a>
 is now <code class="docutils literal notranslate"><span class="pre">Optional[datetime.datetime]</span></code> (<code class="docutils literal notranslate"><span class="pre">nullable=True</span></code>) so entries without an
-expiration store <code class="docutils literal notranslate"><span class="pre">NULL</span></code> instead of <code class="docutils literal notranslate"><span class="pre">datetime.max</span></code>; existing tables with
-<code class="docutils literal notranslate"><span class="pre">NOT</span> <span class="pre">NULL</span></code> <code class="docutils literal notranslate"><span class="pre">expires_at</span></code> columns should be altered to allow <code class="docutils literal notranslate"><span class="pre">NULL</span></code> before
-storing non-expiring entries.</p>
+expiration store <code class="docutils literal notranslate"><span class="pre">NULL</span></code>; existing tables with <code class="docutils literal notranslate"><span class="pre">NOT</span> <span class="pre">NULL</span></code> <code class="docutils literal notranslate"><span class="pre">expires_at</span></code>
+columns should be altered to allow <code class="docutils literal notranslate"><span class="pre">NULL</span></code> before storing non-expiring
+entries.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/921">https://github.com/litestar-org/advanced-alchemy/pull/921</a></span></p>
 </div>
 </dd>
