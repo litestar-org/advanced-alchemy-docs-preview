@@ -999,32 +999,32 @@ repository as the second generic parameter, for example
 <h3>Bugfixes<a class="headerlink" href="#1.13.0-bugfix" title="Link to this heading">#</a></h3>
 <dl>
 <dt>harden SQLAlchemy cache keys, listeners, routing, filters, and aliased upserts<a class="headerlink reference internal" href="#1.13.0-harden sqlalchemy cache keys, listeners, routing, filters, and aliased upserts" id="1.13.0-harden sqlalchemy cache keys, listeners, routing, filters, and aliased upserts">#</a></dt><dd><div class="changelog-change docutils container">
-<p>Fixes SQLAlchemy statement cache-key collisions and thread-safety issues
-across <code class="docutils literal notranslate"><span class="pre">GUID</span></code>, <code class="docutils literal notranslate"><span class="pre">DateTimeUTC</span></code> (adding <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;=</span> <span class="pre">fsp</span> <span class="pre">&lt;=</span> <span class="pre">6</span></code> validation and
-reconstructable <code class="docutils literal notranslate"><span class="pre">__repr__</span></code>), <code class="docutils literal notranslate"><span class="pre">Vector</span></code>, <code class="docutils literal notranslate"><span class="pre">StoredObject</span></code>,
-<code class="docutils literal notranslate"><span class="pre">EncryptedString</span></code>, <code class="docutils literal notranslate"><span class="pre">PasswordHash</span></code>, and <code class="docutils literal notranslate"><span class="pre">OneTimeCode</span></code> without
-mutating <code class="docutils literal notranslate"><span class="pre">__dict__</span></code>, and replaces string-based hashing backend cache-key
-dispatch with polymorphic <code class="docutils literal notranslate"><span class="pre">HashingBackend._cache_key()</span></code> methods.
-Eliminates per-commit <code class="docutils literal notranslate"><span class="pre">OptionEngine</span></code> and idle <code class="docutils literal notranslate"><span class="pre">asyncio.Task</span></code>
-allocations in session listeners, honors <code class="docutils literal notranslate"><span class="pre">Engine.execution_options()</span></code>
-listener flags, and optimizes <code class="docutils literal notranslate"><span class="pre">touch_updated_timestamp()</span></code> using
-<code class="docutils literal notranslate"><span class="pre">state.committed_state</span></code>. Fixes <code class="docutils literal notranslate"><span class="pre">QueryRepository</span></code> <code class="docutils literal notranslate"><span class="pre">bind_group</span></code>
-forwarding on <code class="docutils literal notranslate"><span class="pre">RoutingSyncSession</span></code>, narrows routing <code class="docutils literal notranslate"><span class="pre">commit()</span></code> /
-<code class="docutils literal notranslate"><span class="pre">rollback()</span></code> resets to stickiness only while pruning evicted transient
-group tracking, moves routing isolation listeners into
-<code class="docutils literal notranslate"><span class="pre">advanced_alchemy.routing.session</span></code>, and fixes sync <code class="docutils literal notranslate"><span class="pre">SQLAlchemyStore</span></code>
-dialect resolution on routing sessions. Fixes <code class="docutils literal notranslate"><span class="pre">ComparisonFilter</span></code>
-<code class="docutils literal notranslate"><span class="pre">dateeq</span></code> with SARGABLE date-range predicates and cross-dialect
-<code class="docutils literal notranslate"><span class="pre">_DateCast</span></code> fallback, fixes <code class="docutils literal notranslate"><span class="pre">ExistsFilter</span></code> / <code class="docutils literal notranslate"><span class="pre">NotExistsFilter</span></code>
-correlation for aliased and joined-table-inheritance models, guards
-<code class="docutils literal notranslate"><span class="pre">can_bind_as_array()</span></code> against <code class="docutils literal notranslate"><span class="pre">TypeDecorator</span></code> (except <code class="docutils literal notranslate"><span class="pre">GUID</span></code>) and
-all-<code class="docutils literal notranslate"><span class="pre">None</span></code> inputs, and fixes aliased columns in <code class="docutils literal notranslate"><span class="pre">upsert_many</span></code>,
-<code class="docutils literal notranslate"><span class="pre">cache.serializers</span></code>, and <code class="docutils literal notranslate"><span class="pre">operations._apply_pk_defaults</span></code> plus MSSQL
-<code class="docutils literal notranslate"><span class="pre">create_merge_upsert</span></code> and positional MySQL <code class="docutils literal notranslate"><span class="pre">on_duplicate_key_update</span></code>.
-Adds free-threaded Python cache locks across shared weak caches, weakens
-<code class="docutils literal notranslate"><span class="pre">CursorFilter</span></code> key resolution caching, supports non-stdlib UUID cursor
-encoding, optimizes <code class="docutils literal notranslate"><span class="pre">exists()</span></code> to <code class="docutils literal notranslate"><span class="pre">SELECT</span> <span class="pre">1</span> <span class="pre">...</span> <span class="pre">LIMIT</span> <span class="pre">1</span></code>, and chunks
-non-returning <code class="docutils literal notranslate"><span class="pre">update_many</span></code> re-SELECTs.</p>
+<p>Fixes SQLAlchemy statement cache-key collisions and <code class="docutils literal notranslate"><span class="pre">__dict__</span></code> mutation
+races across <code class="docutils literal notranslate"><span class="pre">GUID</span></code>, <code class="docutils literal notranslate"><span class="pre">DateTimeUTC</span></code> (adding <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;=</span> <span class="pre">fsp</span> <span class="pre">&lt;=</span> <span class="pre">6</span></code>
+validation and reconstructable <code class="docutils literal notranslate"><span class="pre">__repr__</span></code>), <code class="docutils literal notranslate"><span class="pre">Vector</span></code>,
+<code class="docutils literal notranslate"><span class="pre">StoredObject</span></code>, <code class="docutils literal notranslate"><span class="pre">EncryptedString</span></code>, <code class="docutils literal notranslate"><span class="pre">PasswordHash</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">OneTimeCode</span></code>, replacing string-based hasher dispatch with polymorphic
+<code class="docutils literal notranslate"><span class="pre">HashingBackend._cache_key()</span></code> methods. Eliminates per-commit
+<code class="docutils literal notranslate"><span class="pre">OptionEngine</span></code> and idle <code class="docutils literal notranslate"><span class="pre">asyncio.Task</span></code> allocations in session
+listeners and honors <code class="docutils literal notranslate"><span class="pre">Engine.execution_options()</span></code> listener flags
+(including routing default engines). Fixes <code class="docutils literal notranslate"><span class="pre">QueryRepository</span></code>
+<code class="docutils literal notranslate"><span class="pre">bind_group</span></code> forwarding, <code class="docutils literal notranslate"><span class="pre">.fetch(None)</span></code> stripping, and empty-page
+window fallback counting, narrows routing <code class="docutils literal notranslate"><span class="pre">commit()</span></code> / <code class="docutils literal notranslate"><span class="pre">rollback()</span></code>
+resets to stickiness only while pruning evicted transient tracking,
+relocates routing isolation listeners (including <code class="docutils literal notranslate"><span class="pre">load</span></code> / <code class="docutils literal notranslate"><span class="pre">refresh</span></code>
+tracking) into <code class="docutils literal notranslate"><span class="pre">advanced_alchemy.routing.session</span></code>, passes ambient
+<code class="docutils literal notranslate"><span class="pre">bind_group</span></code> to <code class="docutils literal notranslate"><span class="pre">upsert()</span></code> / <code class="docutils literal notranslate"><span class="pre">update_many()</span></code> cache invalidation,
+and fixes sync <code class="docutils literal notranslate"><span class="pre">SQLAlchemyStore</span></code> dialect resolution on routing sessions.
+Fixes <code class="docutils literal notranslate"><span class="pre">ComparisonFilter</span></code> <code class="docutils literal notranslate"><span class="pre">dateeq</span></code> with UTC-normalized SARGABLE
+date-range predicates and cross-dialect <code class="docutils literal notranslate"><span class="pre">_DateCast</span></code> fallback, fixes
+<code class="docutils literal notranslate"><span class="pre">ExistsFilter</span></code> / <code class="docutils literal notranslate"><span class="pre">NotExistsFilter</span></code> correlation for aliased,
+joined-table-inheritance, and Core <code class="docutils literal notranslate"><span class="pre">FromClause</span></code> targets, guards
+<code class="docutils literal notranslate"><span class="pre">can_bind_as_array()</span></code> against <code class="docutils literal notranslate"><span class="pre">TypeDecorator</span></code> (except unmodified
+<code class="docutils literal notranslate"><span class="pre">GUID</span></code>) and all-<code class="docutils literal notranslate"><span class="pre">None</span></code> inputs, and fixes aliased columns in
+<code class="docutils literal notranslate"><span class="pre">upsert_many</span></code>, <code class="docutils literal notranslate"><span class="pre">cache.serializers</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">operations._apply_pk_defaults</span></code> plus MSSQL <code class="docutils literal notranslate"><span class="pre">create_merge_upsert</span></code>,
+SQLite <code class="docutils literal notranslate"><span class="pre">sqlite.insert</span></code> dispatch, and positional MySQL
+<code class="docutils literal notranslate"><span class="pre">on_duplicate_key_update</span></code>.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/969">https://github.com/litestar-org/advanced-alchemy/pull/969</a></span></p>
 </div>
 </dd>
@@ -1042,11 +1042,10 @@ pending session writes.</p>
 </div>
 </dd>
 <dt>ignore pagination when counting query repository results<a class="headerlink reference internal" href="#1.13.0-ignore pagination when counting query repository results" id="1.13.0-ignore pagination when counting query repository results">#</a></dt><dd><div class="changelog-change docutils container">
-<p>Strips <code class="docutils literal notranslate"><span class="pre">LIMIT</span></code>, <code class="docutils literal notranslate"><span class="pre">OFFSET</span></code>, <code class="docutils literal notranslate"><span class="pre">FETCH</span></code>, and <code class="docutils literal notranslate"><span class="pre">ORDER</span> <span class="pre">BY</span></code> clauses in
+<p>Strips <code class="docutils literal notranslate"><span class="pre">LIMIT</span></code>, <code class="docutils literal notranslate"><span class="pre">OFFSET</span></code>, and <code class="docutils literal notranslate"><span class="pre">ORDER</span> <span class="pre">BY</span></code> clauses in
 <code class="docutils literal notranslate"><span class="pre">SQLAlchemyAsyncQueryRepository.count()</span></code> and <code class="docutils literal notranslate"><span class="pre">_get_count_stmt()</span></code>
-(and sync counterparts), adds empty-page fallback counting in
-<code class="docutils literal notranslate"><span class="pre">_get_many_and_count_window()</span></code>, and short-circuits
-<code class="docutils literal notranslate"><span class="pre">_get_many_and_count_basic()</span></code> when <code class="docutils literal notranslate"><span class="pre">count</span> <span class="pre">==</span> <span class="pre">0</span></code>.</p>
+(and sync counterparts) so paginated query counts and two-query
+<code class="docutils literal notranslate"><span class="pre">get_many_and_count()</span></code> calls ignore page bounds.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/965">https://github.com/litestar-org/advanced-alchemy/pull/965</a></span></p>
 </div>
 </dd>
@@ -1414,6 +1413,32 @@ need to be updated.</p>
 <section id="1.13.0-misc">
 <h3>Other changes<a class="headerlink" href="#1.13.0-misc" title="Link to this heading">#</a></h3>
 <dl>
+<dt>optimize exists(), QueryRepository pagination, listeners, and free-threaded caches<a class="headerlink reference internal" href="#1.13.0-optimize exists(), queryrepository pagination, listeners, and free-threaded caches" id="1.13.0-optimize exists(), queryrepository pagination, listeners, and free-threaded caches">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Optimizes <code class="docutils literal notranslate"><span class="pre">SQLAlchemyAsyncRepository.exists()</span></code> and
+<code class="docutils literal notranslate"><span class="pre">SQLAlchemySyncRepository.exists()</span></code> to execute <code class="docutils literal notranslate"><span class="pre">SELECT</span> <span class="pre">1</span> <span class="pre">...</span> <span class="pre">LIMIT</span> <span class="pre">1</span></code>,
+skips redundant fallback count queries on empty first pages in
+<code class="docutils literal notranslate"><span class="pre">QueryRepository._get_many_and_count_window()</span></code>, short-circuits
+<code class="docutils literal notranslate"><span class="pre">QueryRepository._get_many_and_count_basic()</span></code> when <code class="docutils literal notranslate"><span class="pre">count</span> <span class="pre">==</span> <span class="pre">0</span></code>,
+optimizes <code class="docutils literal notranslate"><span class="pre">touch_updated_timestamp()</span></code> using <code class="docutils literal notranslate"><span class="pre">state.committed_state</span></code>,
+adds free-threaded Python cache locks and lock-free mapper cache reads
+without private <code class="docutils literal notranslate"><span class="pre">mapper._props</span></code>, switches <code class="docutils literal notranslate"><span class="pre">CursorFilter</span></code> key caching
+to weak references with non-stdlib UUID cursor encoding, avoids pinning
+dynamic models in <code class="docutils literal notranslate"><span class="pre">_HYDRATION_SPEC_CACHE</span></code>, drops redundant private
+<code class="docutils literal notranslate"><span class="pre">_LazyTypeAnnotationRegistry._resolve_type</span></code>, chunks non-returning
+<code class="docutils literal notranslate"><span class="pre">update_many</span></code> re-SELECTs, and uses <code class="docutils literal notranslate"><span class="pre">_expunge_many</span></code> in
+<code class="docutils literal notranslate"><span class="pre">delete_many</span></code> / <code class="docutils literal notranslate"><span class="pre">delete_where</span></code>.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/969">https://github.com/litestar-org/advanced-alchemy/pull/969</a></span></p>
+</div>
+</dd>
+<dt>upgrade to pytest-databases 0.22.0 and simplify integration test harness<a class="headerlink reference internal" href="#1.13.0-upgrade to pytest-databases 0.22.0 and simplify integration test harness" id="1.13.0-upgrade to pytest-databases 0.22.0 and simplify integration test harness">#</a></dt><dd><div class="changelog-change docutils container">
+<p>Upgrades the Python 3.11+ integration test harness to
+<code class="docutils literal notranslate"><span class="pre">pytest-databases&gt;=0.22.0</span></code> (including embedded PostgreSQL and Oracle
+26ai support), adopts upstream plugin registration and URL builders,
+fixes <code class="docutils literal notranslate"><span class="pre">UUIDv6</span></code> / <code class="docutils literal notranslate"><span class="pre">UUIDv7</span></code> mixin matching in <code class="docutils literal notranslate"><span class="pre">_patch_bases</span></code>, and
+removes redundant custom fixture cleanup helpers.</p>
+<p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/967">https://github.com/litestar-org/advanced-alchemy/pull/967</a></span></p>
+</div>
+</dd>
 <dt>defer optional dependency and subpackage imports<a class="headerlink reference internal" href="#1.13.0-defer optional dependency and subpackage imports" id="1.13.0-defer optional dependency and subpackage imports">#</a></dt><dd><div class="changelog-change docutils container">
 <p>Defers optional dependency imports (<code class="docutils literal notranslate"><span class="pre">pydantic</span></code>, <code class="docutils literal notranslate"><span class="pre">msgspec</span></code>, <code class="docutils literal notranslate"><span class="pre">attrs</span></code>,
 <code class="docutils literal notranslate"><span class="pre">cattrs</span></code>, <code class="docutils literal notranslate"><span class="pre">sqlmodel</span></code>, <code class="docutils literal notranslate"><span class="pre">uuid_utils</span></code>, <code class="docutils literal notranslate"><span class="pre">litestar</span></code>, <code class="docutils literal notranslate"><span class="pre">numpy</span></code>, and
