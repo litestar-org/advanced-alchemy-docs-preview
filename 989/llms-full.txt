@@ -1153,7 +1153,7 @@ async def filter_by_status_and_flag(db_session: AsyncSession, published: Optiona
     )
 ```
 
-> **Tip**: Set `escape_wildcards=True` on `SearchFilter` when searching literal `%` or `_` characters on dialects that support SQL `ESCAPE`. Collection filters (`InCollectionFilter` / `NotInCollectionFilter`) default to array predicates (`= ANY` / `!= ALL`) on PostgreSQL, CockroachDB, and DuckDB (override via `prefer_any_dialects` on your repository) and fall back to `IN` / `NOT IN` when values require column bind processing.
+> **Tip**: Set `escape_wildcards=True` on `SearchFilter` or `ComparisonFilter` to match `%` and `_` literally on dialects that support SQL `ESCAPE`. For `ComparisonFilter`, this applies only to the `startswith`, `istartswith`, `endswith`, and `iendswith` operators. Collection filters (`InCollectionFilter` / `NotInCollectionFilter`) default to array predicates (`= ANY` / `!= ALL`) on PostgreSQL, CockroachDB, and DuckDB (override via `prefer_any_dialects` on your repository) and fall back to `IN` / `NOT IN` when values require column bind processing.
 
 ## Paginating Results
 
@@ -9783,7 +9783,7 @@ SQL ESCAPE. Defaults to False; not supported by Spanner when enabled.
 ### `advanced_alchemy.filters.ComparisonFilter`
 
 ```python
-class advanced_alchemy.filters.ComparisonFilter(field_name, operator, value)[source]
+class advanced_alchemy.filters.ComparisonFilter(field_name, operator, value, escape_wildcards=False)[source]
 ```
 
 Bases: [`StatementFilter`](https://advanced-alchemy.litestar.dev/latest/reference/filters.html#advanced_alchemy.filters.StatementFilter)
@@ -9796,6 +9796,9 @@ It provides a generic way to perform common comparison operations.
 - **Parameters**: - **field_name** (*Any*) – Name of the model attribute to filter on
 - **operator** (*str*) – Comparison operator to use (must be one of: ‘eq’, ‘ne’, ‘gt’, ‘ge’, ‘lt’, ‘le’, ‘in’, ‘notin’, ‘between’, ‘like’, ‘ilike’, ‘startswith’, ‘istartswith’, ‘endswith’, ‘iendswith’, ‘dateeq’)
 - **value** (*Any*) – Value to compare against
+- **escape_wildcards** (*bool*) – If True, `startswith`, `istartswith`, `endswith` and `iendswith`
+match wildcard characters literally using SQL ESCAPE. Defaults to False; not supported
+by Spanner when enabled.
 - **Raises**: **ValueError** – If an invalid operator is provided
 
 ### `advanced_alchemy.filters.ExistsFilter`
