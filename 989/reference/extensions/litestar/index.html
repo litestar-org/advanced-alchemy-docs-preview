@@ -389,7 +389,9 @@ dependency injection providers, DTOs, server-side session backends, and CLI comm
 <dl class="py function">
 <dt class="sig sig-object py" id="advanced_alchemy.extensions.litestar.async_autocommit_before_send_handler">
 <span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">advanced_alchemy.extensions.litestar.</span></span><span class="sig-name descname"><span class="pre">async_autocommit_before_send_handler</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scope</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#advanced_alchemy.extensions.litestar.async_autocommit_before_send_handler" title="Link to this definition">#</a></dt>
-<dd><p>Handle commit/rollback, closing and cleaning up sessions before sending.</p>
+<dd><p>Handle commit/rollback and close the session before sending.</p>
+<p>A cancelled commit or close leaves the active key in scope so the plugin’s
+cleanup middleware can roll back or finish closing under a shielded scope.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -433,7 +435,7 @@ dependency injection providers, DTOs, server-side session backends, and CLI comm
 <dl class="py function">
 <dt class="sig sig-object py" id="advanced_alchemy.extensions.litestar.async_default_before_send_handler">
 <span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">advanced_alchemy.extensions.litestar.</span></span><span class="sig-name descname"><span class="pre">async_default_before_send_handler</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scope</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#advanced_alchemy.extensions.litestar.async_default_before_send_handler" title="Link to this definition">#</a></dt>
-<dd><p>Handle commit/rollback, closing and cleaning up sessions before sending.</p>
+<dd><p>Close the session before sending terminal ASGI messages.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -462,7 +464,9 @@ dependency injection providers, DTOs, server-side session backends, and CLI comm
 <dl class="py function">
 <dt class="sig sig-object py" id="advanced_alchemy.extensions.litestar.sync_autocommit_before_send_handler">
 <span class="sig-prename descclassname"><span class="pre">advanced_alchemy.extensions.litestar.</span></span><span class="sig-name descname"><span class="pre">sync_autocommit_before_send_handler</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scope</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#advanced_alchemy.extensions.litestar.sync_autocommit_before_send_handler" title="Link to this definition">#</a></dt>
-<dd><p>Handle commit/rollback, closing and cleaning up sessions before sending.</p>
+<dd><p>Handle commit/rollback and close the session before sending.</p>
+<p>Litestar runs this in a worker thread that outlives a cancelled request, so the session is popped
+from scope while in use to keep the plugin’s cleanup middleware from touching it concurrently.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -506,7 +510,9 @@ dependency injection providers, DTOs, server-side session backends, and CLI comm
 <dl class="py function">
 <dt class="sig sig-object py" id="advanced_alchemy.extensions.litestar.sync_default_before_send_handler">
 <span class="sig-prename descclassname"><span class="pre">advanced_alchemy.extensions.litestar.</span></span><span class="sig-name descname"><span class="pre">sync_default_before_send_handler</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scope</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#advanced_alchemy.extensions.litestar.sync_default_before_send_handler" title="Link to this definition">#</a></dt>
-<dd><p>Handle commit/rollback, closing and cleaning up sessions before sending.</p>
+<dd><p>Close the session before sending.</p>
+<p>Litestar runs this in a worker thread that outlives a cancelled request, so the session is popped
+from scope while in use to keep the plugin’s cleanup middleware from touching it concurrently.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
