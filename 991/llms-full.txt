@@ -2588,6 +2588,12 @@ alchemy upgrade head --sql
 >
 > Both [`AlembicCommandConfig`](https://advanced-alchemy.litestar.dev/latest/reference/alembic/commands.html#advanced_alchemy.alembic.commands.AlembicCommandConfig) and the generated `env.py` load `alembic_postgresql_enum` inside `contextlib.suppress(ModuleNotFoundError)` when the target dialect is PostgreSQL, so no manual configuration is required.
 
+> **Note**: **Programmatic migrations and engine lifecycle**
+>
+> When invoking [`AlembicCommands`](https://advanced-alchemy.litestar.dev/latest/reference/alembic/commands.html#advanced_alchemy.alembic.commands.AlembicCommands) programmatically, the generated `sync` and `asyncio` `env.py` templates reuse the engine supplied via `config.engine` without calling `dispose()` on it (preserving in-memory SQLite databases and caller-owned connection pools). For pooled async engines executed under `asyncio.run()`, the template detaches the migration connection in a `finally` block so it closes cleanly inside the transient event loop without returning a closed-loop connection to the pool.
+>
+> To share an active connection or run migrations from inside an already-running asyncio event loop (matching Alembic’s connection-sharing cookbook pattern), set `alembic_commands.config.attributes["connection"]` to an active synchronous SQLAlchemy `Connection` (for async engines, bridge via `await connection.run_sync(...)`) before calling commands such as `upgrade()`. Existing projects initialized with older templates can update their `migrations/env.py` similarly when running migrations programmatically.
+
 > **Note**: **Transactional migrations and autocommit blocks**
 >
 > Generated migration scripts run inside Alembic’s transaction context so schema changes roll back atomically on databases that support transactional DDL (such as PostgreSQL and SQL Server), and data changes in `data_upgrades()` / `data_downgrades()` roll back on failure across transactional backends.
@@ -16606,6 +16612,202 @@ This method is used by the alembic `init` and `list_templates`
 commands.
 
 - **Return type**: *str*
+
+### `advanced_alchemy.alembic.commands.AlembicCommands`
+
+```python
+class advanced_alchemy.alembic.commands.AlembicCommands(sqlalchemy_config)[source]
+```
+
+Bases: `object`
+
+Programmatic wrapper around Alembic migration commands.
+
+Uses the engine from `sqlalchemy_config.get_engine()` without disposing
+caller-owned engines when running against the bundled `env.py` templates.
+To share an active connection, or run migrations from inside an already
+running asyncio event loop via `await connection.run_sync(...)`, assign
+the synchronous SQLAlchemy `Connection` to
+`self.config.attributes["connection"]` before invoking a command.
+
+##### `upgrade`
+
+```python
+upgrade(revision='head', sql=False, tag=None)[source]
+```
+
+Upgrade the database to a specified revision.
+
+- **Parameters**: - **revision** (`str`) – The target revision to upgrade to.
+- **sql** (`bool`) – If True, generate SQL script instead of applying changes.
+- **tag** (`str | None`) – An optional tag to apply to the migration.
+
+##### `downgrade`
+
+```python
+downgrade(revision='head', sql=False, tag=None)[source]
+```
+
+Downgrade the database to a specified revision.
+
+- **Parameters**: - **revision** (`str`) – The target revision to downgrade to.
+- **sql** (`bool`) – If True, generate SQL script instead of applying changes.
+- **tag** (`str | None`) – An optional tag to apply to the migration.
+
+##### `branches`
+
+```python
+branches(verbose=False)[source]
+```
+
+Show current branch points in the script directory.
+
+- **Parameters**: **verbose** (`bool`) – If True, display detailed information.
+
+##### `check`
+
+```python
+check()[source]
+```
+
+Check for pending upgrade operations.
+
+This method checks if there are any pending upgrade operations
+that need to be applied to the database.
+
+##### `current`
+
+```python
+current(verbose=False)[source]
+```
+
+Display the current revision of the database.
+
+- **Parameters**: **verbose** (`bool`) – If True, display detailed information.
+
+##### `edit`
+
+```python
+edit(revision)[source]
+```
+
+Edit the revision script using the system editor.
+
+- **Parameters**: **revision** (`str`) – The revision identifier to edit.
+
+##### `ensure_version`
+
+```python
+ensure_version(sql=False)[source]
+```
+
+Ensure the alembic version table exists.
+
+- **Parameters**: **sql** (`bool`) – If True, generate SQL script instead of applying changes.
+
+##### `heads`
+
+```python
+heads(verbose=False, resolve_dependencies=False)[source]
+```
+
+Show current available heads in the script directory.
+
+- **Parameters**: - **verbose** (`bool`) – If True, display detailed information.
+- **resolve_dependencies** (`bool`) – If True, resolve dependencies between heads.
+
+##### `history`
+
+```python
+history(rev_range=None, verbose=False, indicate_current=False)[source]
+```
+
+List changeset scripts in chronological order.
+
+- **Parameters**: - **rev_range** (`str | None`) – The revision range to display.
+- **verbose** (`bool`) – If True, display detailed information.
+- **indicate_current** (`bool`) – If True, indicate the current revision.
+
+##### `merge`
+
+```python
+merge(revisions, message=None, branch_label=None, rev_id=None)[source]
+```
+
+Merge two revisions together.
+
+- **Parameters**: - **revisions** (`str`) – The revisions to merge.
+- **message** (`str | None`) – The commit message for the merge.
+- **branch_label** (`str | None`) – The branch label for the merge.
+- **rev_id** (`str | None`) – The revision ID for the merge.
+- **Returns**: The resulting script from the merge.
+- **Return type**: Script | *None*
+
+##### `revision`
+
+```python
+revision(message=None, autogenerate=False, sql=False, head='head', splice=False, branch_label=None, version_path=None, rev_id=None, depends_on=None, process_revision_directives=None)[source]
+```
+
+Create a new revision file.
+
+- **Parameters**: - **message** (`str | None`) – The commit message for the revision.
+- **autogenerate** (`bool`) – If True, autogenerate the revision script.
+- **sql** (`bool`) – If True, generate SQL script instead of applying changes.
+- **head** (`str`) – The head revision to base the new revision on.
+- **splice** (`bool`) – If True, create a splice revision.
+- **branch_label** (`str | None`) – The branch label for the revision.
+- **version_path** (`str | None`) – The path for the version file.
+- **rev_id** (`str | None`) – The revision ID for the new revision.
+- **depends_on** (`str | None`) – The revisions this revision depends on.
+- **process_revision_directives** (`ProcessRevisionDirectiveFn | None`) – A function to process revision directives.
+- **Returns**: The resulting script(s) from the revision.
+- **Return type**: Script | *List*[Script | *None*] | *None*
+
+##### `show`
+
+```python
+show(rev)[source]
+```
+
+Show the revision(s) denoted by the given symbol.
+
+- **Parameters**: **rev** (`Any`) – The revision symbol to display.
+
+##### `init`
+
+```python
+init(directory, package=False, multidb=False)[source]
+```
+
+Initialize a new scripts directory.
+
+- **Parameters**: - **directory** (`str`) – The directory to initialize.
+- **package** (`bool`) – If True, create a package.
+- **multidb** (`bool`) – If True, initialize for multiple databases.
+
+##### `list_templates`
+
+```python
+list_templates()[source]
+```
+
+List available templates.
+
+This method lists all available templates for alembic initialization.
+
+##### `stamp`
+
+```python
+stamp(revision, sql=False, tag=None, purge=False)[source]
+```
+
+Stamp the revision table with the given revision.
+
+- **Parameters**: - **revision** (`str`) – The revision to stamp.
+- **sql** (`bool`) – If True, generate SQL script instead of applying changes.
+- **tag** (`str | None`) – An optional tag to apply to the migration.
+- **purge** (`bool`) – If True, purge the revision history.
 
 Source: https://advanced-alchemy.litestar.dev/latest/reference/alembic/utils.html
 

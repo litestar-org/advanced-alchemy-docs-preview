@@ -431,6 +431,265 @@ commands.</p>
 
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="advanced_alchemy.alembic.commands.AlembicCommands">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">advanced_alchemy.alembic.commands.</span></span><span class="sig-name descname"><span class="pre">AlembicCommands</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sqlalchemy_config</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/advanced_alchemy/alembic/commands.html#AlembicCommands"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#advanced_alchemy.alembic.commands.AlembicCommands" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Programmatic wrapper around Alembic migration commands.</p>
+<p>Uses the engine from <code class="docutils literal notranslate"><span class="pre">sqlalchemy_config.get_engine()</span></code> without disposing
+caller-owned engines when running against the bundled <code class="docutils literal notranslate"><span class="pre">env.py</span></code> templates.
+To share an active connection, or run migrations from inside an already
+running asyncio event loop via <code class="docutils literal notranslate"><span class="pre">await</span> <span class="pre">connection.run_sync(...)</span></code>, assign
+the synchronous SQLAlchemy <code class="docutils literal notranslate"><span class="pre">Connection</span></code> to
+<code class="docutils literal notranslate"><span class="pre">self.config.attributes[&quot;connection&quot;]</span></code> before invoking a command.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="advanced_alchemy.alembic.commands.AlembicCommands.upgrade">
+<span class="sig-name descname"><span class="pre">upgrade</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'head'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sql</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/advanced_alchemy/alembic/commands.html#AlembicCommands.upgrade"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#advanced_alchemy.alembic.commands.AlembicCommands.upgrade" title="Link to this definition">#</a></dt>
+<dd><p>Upgrade the database to a specified revision.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>revision</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – The target revision to upgrade to.</p></li>
+<li><p><strong>sql</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code>) – If True, generate SQL script instead of applying changes.</p></li>
+<li><p><strong>tag</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>) – An optional tag to apply to the migration.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="advanced_alchemy.alembic.commands.AlembicCommands.downgrade">
+<span class="sig-name descname"><span class="pre">downgrade</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'head'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sql</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/advanced_alchemy/alembic/commands.html#AlembicCommands.downgrade"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#advanced_alchemy.alembic.commands.AlembicCommands.downgrade" title="Link to this definition">#</a></dt>
+<dd><p>Downgrade the database to a specified revision.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>revision</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – The target revision to downgrade to.</p></li>
+<li><p><strong>sql</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code>) – If True, generate SQL script instead of applying changes.</p></li>
+<li><p><strong>tag</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>) – An optional tag to apply to the migration.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="advanced_alchemy.alembic.commands.AlembicCommands.branches">
+<span class="sig-name descname"><span class="pre">branches</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/advanced_alchemy/alembic/commands.html#AlembicCommands.branches"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#advanced_alchemy.alembic.commands.AlembicCommands.branches" title="Link to this definition">#</a></dt>
+<dd><p>Show current branch points in the script directory.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>verbose</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code>) – If True, display detailed information.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="advanced_alchemy.alembic.commands.AlembicCommands.check">
+<span class="sig-name descname"><span class="pre">check</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/advanced_alchemy/alembic/commands.html#AlembicCommands.check"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#advanced_alchemy.alembic.commands.AlembicCommands.check" title="Link to this definition">#</a></dt>
+<dd><p>Check for pending upgrade operations.</p>
+<p>This method checks if there are any pending upgrade operations
+that need to be applied to the database.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="advanced_alchemy.alembic.commands.AlembicCommands.current">
+<span class="sig-name descname"><span class="pre">current</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/advanced_alchemy/alembic/commands.html#AlembicCommands.current"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#advanced_alchemy.alembic.commands.AlembicCommands.current" title="Link to this definition">#</a></dt>
+<dd><p>Display the current revision of the database.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>verbose</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code>) – If True, display detailed information.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="advanced_alchemy.alembic.commands.AlembicCommands.edit">
+<span class="sig-name descname"><span class="pre">edit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">revision</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/advanced_alchemy/alembic/commands.html#AlembicCommands.edit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#advanced_alchemy.alembic.commands.AlembicCommands.edit" title="Link to this definition">#</a></dt>
+<dd><p>Edit the revision script using the system editor.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>revision</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – The revision identifier to edit.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="advanced_alchemy.alembic.commands.AlembicCommands.ensure_version">
+<span class="sig-name descname"><span class="pre">ensure_version</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sql</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/advanced_alchemy/alembic/commands.html#AlembicCommands.ensure_version"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#advanced_alchemy.alembic.commands.AlembicCommands.ensure_version" title="Link to this definition">#</a></dt>
+<dd><p>Ensure the alembic version table exists.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>sql</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code>) – If True, generate SQL script instead of applying changes.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="advanced_alchemy.alembic.commands.AlembicCommands.heads">
+<span class="sig-name descname"><span class="pre">heads</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resolve_dependencies</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/advanced_alchemy/alembic/commands.html#AlembicCommands.heads"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#advanced_alchemy.alembic.commands.AlembicCommands.heads" title="Link to this definition">#</a></dt>
+<dd><p>Show current available heads in the script directory.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>verbose</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code>) – If True, display detailed information.</p></li>
+<li><p><strong>resolve_dependencies</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code>) – If True, resolve dependencies between heads.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="advanced_alchemy.alembic.commands.AlembicCommands.history">
+<span class="sig-name descname"><span class="pre">history</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">rev_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">indicate_current</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span><a class="reference internal" href="../../_modules/advanced_alchemy/alembic/commands.html#AlembicCommands.history"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#advanced_alchemy.alembic.commands.AlembicCommands.history" title="Link to this definition">#</a></dt>
+<dd><p>List changeset scripts in chronological order.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rev_range</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>) – The revision range to display.</p></li>
+<li><p><strong>verbose</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code>) – If True, display detailed information.</p></li>
+<li><p><strong>indicate_current</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code>) – If True, indicate the current revision.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="advanced_alchemy.alembic.commands.AlembicCommands.merge">
+<span class="sig-name descname"><span class="pre">merge</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">revisions</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">message</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">branch_label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">rev_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span><a class="reference internal" href="../../_modules/advanced_alchemy/alembic/commands.html#AlembicCommands.merge"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#advanced_alchemy.alembic.commands.AlembicCommands.merge" title="Link to this definition">#</a></dt>
+<dd><p>Merge two revisions together.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>revisions</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – The revisions to merge.</p></li>
+<li><p><strong>message</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>) – The commit message for the merge.</p></li>
+<li><p><strong>branch_label</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>) – The branch label for the merge.</p></li>
+<li><p><strong>rev_id</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>) – The revision ID for the merge.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The resulting script from the merge.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Script | <em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="advanced_alchemy.alembic.commands.AlembicCommands.revision">
+<span class="sig-name descname"><span class="pre">revision</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">message</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">autogenerate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">sql</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">head</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'head'</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">splice</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">branch_label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">version_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">rev_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">depends_on</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">process_revision_directives</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span><a class="reference internal" href="../../_modules/advanced_alchemy/alembic/commands.html#AlembicCommands.revision"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#advanced_alchemy.alembic.commands.AlembicCommands.revision" title="Link to this definition">#</a></dt>
+<dd><p>Create a new revision file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>message</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>) – The commit message for the revision.</p></li>
+<li><p><strong>autogenerate</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code>) – If True, autogenerate the revision script.</p></li>
+<li><p><strong>sql</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code>) – If True, generate SQL script instead of applying changes.</p></li>
+<li><p><strong>head</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – The head revision to base the new revision on.</p></li>
+<li><p><strong>splice</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code>) – If True, create a splice revision.</p></li>
+<li><p><strong>branch_label</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>) – The branch label for the revision.</p></li>
+<li><p><strong>version_path</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>) – The path for the version file.</p></li>
+<li><p><strong>rev_id</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>) – The revision ID for the new revision.</p></li>
+<li><p><strong>depends_on</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>) – The revisions this revision depends on.</p></li>
+<li><p><strong>process_revision_directives</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">ProcessRevisionDirectiveFn</span> <span class="pre">|</span> <span class="pre">None</span></code>) – A function to process revision directives.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The resulting script(s) from the revision.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Script | <em>List</em>[Script | <em>None</em>] | <em>None</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="advanced_alchemy.alembic.commands.AlembicCommands.show">
+<span class="sig-name descname"><span class="pre">show</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rev</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/advanced_alchemy/alembic/commands.html#AlembicCommands.show"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#advanced_alchemy.alembic.commands.AlembicCommands.show" title="Link to this definition">#</a></dt>
+<dd><p>Show the revision(s) denoted by the given symbol.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>rev</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Any</span></code>) – The revision symbol to display.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="advanced_alchemy.alembic.commands.AlembicCommands.init">
+<span class="sig-name descname"><span class="pre">init</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">directory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">package</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">multidb</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/advanced_alchemy/alembic/commands.html#AlembicCommands.init"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#advanced_alchemy.alembic.commands.AlembicCommands.init" title="Link to this definition">#</a></dt>
+<dd><p>Initialize a new scripts directory.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>directory</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – The directory to initialize.</p></li>
+<li><p><strong>package</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code>) – If True, create a package.</p></li>
+<li><p><strong>multidb</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code>) – If True, initialize for multiple databases.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="advanced_alchemy.alembic.commands.AlembicCommands.list_templates">
+<span class="sig-name descname"><span class="pre">list_templates</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/advanced_alchemy/alembic/commands.html#AlembicCommands.list_templates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#advanced_alchemy.alembic.commands.AlembicCommands.list_templates" title="Link to this definition">#</a></dt>
+<dd><p>List available templates.</p>
+<p>This method lists all available templates for alembic initialization.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="advanced_alchemy.alembic.commands.AlembicCommands.stamp">
+<span class="sig-name descname"><span class="pre">stamp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">revision</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sql</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">purge</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/advanced_alchemy/alembic/commands.html#AlembicCommands.stamp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#advanced_alchemy.alembic.commands.AlembicCommands.stamp" title="Link to this definition">#</a></dt>
+<dd><p>Stamp the revision table with the given revision.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>revision</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – The revision to stamp.</p></li>
+<li><p><strong>sql</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code>) – If True, generate SQL script instead of applying changes.</p></li>
+<li><p><strong>tag</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>) – An optional tag to apply to the migration.</p></li>
+<li><p><strong>purge</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code>) – If True, purge the revision history.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
 </section>
 
         </article><button class="back-to-top" type="button">
