@@ -11,7 +11,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=6a604523" />
     <link media="print" rel="stylesheet" type="text/css" href="../../../../_static/print.css?v=20ff2c19" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=9db1225a" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=03e110e5" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/syntax-highlighting.css?v=64e51511" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -345,94 +345,119 @@ data-aria-dark="Switch to auto color mode">
           <h1>Source code for advanced_alchemy.types.password_hash.argon2</h1><div class="highlight"><pre>
 <span></span><span data-line="1"><span class="sd">"""Argon2 Hashing Backend using argon2-cffi."""</span>
 </span><span data-line="2">
-</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Union</span>
+</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span>
 </span><span data-line="4">
-</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">MissingDependencyError</span>
-</span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.types.password_hash.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">HashingBackend</span>
-</span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ARGON2_INSTALLED</span>
-</span><span data-line="8">
-</span><span data-line="9"><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
-</span><span data-line="10">    <span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy</span><span class="w"> </span><span class="kn">import</span> <span class="n">BinaryExpression</span><span class="p">,</span> <span class="n">ColumnElement</span>
-</span><span data-line="11">
-</span><span data-line="12"><span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Argon2Hasher"</span><span class="p">,)</span>
-</span><span data-line="13">
-</span><span data-line="14">
+</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy.sql.cache_key</span><span class="w"> </span><span class="kn">import</span> <span class="n">NO_CACHE</span>
+</span><span data-line="6">
+</span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">MissingDependencyError</span>
+</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.types.password_hash.base</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span data-line="9">    <span class="n">_UNHASHABLE</span><span class="p">,</span>  <span class="c1"># pyright: ignore[reportPrivateUsage]</span>
+</span><span data-line="10">    <span class="n">HashingBackend</span><span class="p">,</span>
+</span><span data-line="11">    <span class="n">_extract_attr_key</span><span class="p">,</span>  <span class="c1"># pyright: ignore[reportPrivateUsage]</span>
+</span><span data-line="12">    <span class="n">_has_extra_instance_state</span><span class="p">,</span>  <span class="c1"># pyright: ignore[reportPrivateUsage]</span>
+</span><span data-line="13"><span class="p">)</span>
+</span><span data-line="14"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ARGON2_INSTALLED</span>
+</span><span data-line="15">
+</span><span data-line="16"><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+</span><span data-line="17">    <span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy</span><span class="w"> </span><span class="kn">import</span> <span class="n">BinaryExpression</span><span class="p">,</span> <span class="n">ColumnElement</span>
+</span><span data-line="18">
+</span><span data-line="19"><span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Argon2Hasher"</span><span class="p">,)</span>
+</span><span data-line="20">
+</span><span data-line="21"><span class="n">_ARGON2_CACHE_ATTRS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"time_cost"</span><span class="p">,</span> <span class="s2">"memory_cost"</span><span class="p">,</span> <span class="s2">"parallelism"</span><span class="p">,</span> <span class="s2">"hash_len"</span><span class="p">,</span> <span class="s2">"salt_len"</span><span class="p">,</span> <span class="s2">"encoding"</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">)</span>
+</span><span data-line="22"><span class="n">_ARGON2_OWN_ATTRS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"hasher"</span><span class="p">,</span> <span class="s2">"_cached_cache_key"</span><span class="p">})</span>
+</span><span data-line="23">
+</span><span data-line="24">
 <div class="viewcode-block" id="Argon2Hasher">
 <a class="viewcode-back" href="../../../../reference/types_security.html#advanced_alchemy.types.password_hash.argon2.Argon2Hasher">[docs]</a>
-</span><span data-line="15"><span class="k">class</span><span class="w"> </span><span class="nc">Argon2Hasher</span><span class="p">(</span><span class="n">HashingBackend</span><span class="p">):</span>
-</span><span data-line="16"><span class="w">    </span><span class="sd">"""Hashing backend using Argon2 via the argon2-cffi library."""</span>
-</span><span data-line="17">
-</span><span data-line="18">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="19"><span class="w">        </span><span class="sd">"""Initialize Argon2Backend.</span>
-</span><span data-line="20">
-</span><span data-line="21"><span class="sd">        Args:</span>
-</span><span data-line="22"><span class="sd">            **kwargs: Optional keyword arguments to pass to the argon2.PasswordHasher constructor.</span>
-</span><span data-line="23"><span class="sd">                      See argon2-cffi documentation for available parameters (e.g., time_cost,</span>
-</span><span data-line="24"><span class="sd">                      memory_cost, parallelism, hash_len, salt_len, type).</span>
-</span><span data-line="25">
-</span><span data-line="26"><span class="sd">        Raises:</span>
-</span><span data-line="27"><span class="sd">            MissingDependencyError: If the ``argon2-cffi`` package is not installed.</span>
-</span><span data-line="28"><span class="sd">        """</span>
-</span><span data-line="29">        <span class="k">if</span> <span class="ow">not</span> <span class="n">ARGON2_INSTALLED</span><span class="p">:</span>
-</span><span data-line="30">            <span class="k">raise</span> <span class="n">MissingDependencyError</span><span class="p">(</span><span class="n">package</span><span class="o">=</span><span class="s2">"argon2-cffi"</span><span class="p">,</span> <span class="n">install_package</span><span class="o">=</span><span class="s2">"argon2"</span><span class="p">)</span>
-</span><span data-line="31">        <span class="kn">from</span><span class="w"> </span><span class="nn">argon2</span><span class="w"> </span><span class="kn">import</span> <span class="n">PasswordHasher</span>
+</span><span data-line="25"><span class="k">class</span><span class="w"> </span><span class="nc">Argon2Hasher</span><span class="p">(</span><span class="n">HashingBackend</span><span class="p">):</span>
+</span><span data-line="26"><span class="w">    </span><span class="sd">"""Hashing backend using Argon2 via the argon2-cffi library."""</span>
+</span><span data-line="27">
+</span><span data-line="28">    <span class="n">_cached_cache_key</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="29">
+</span><span data-line="30">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="31"><span class="w">        </span><span class="sd">"""Initialize Argon2Backend.</span>
 </span><span data-line="32">
-</span><span data-line="33">        <span class="bp">self</span><span class="o">.</span><span class="n">hasher</span> <span class="o">=</span> <span class="n">PasswordHasher</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="34">
-</span><span data-line="35">    <span class="k">def</span><span class="w"> </span><span class="nf">hash</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="s2">"Union[str, bytes]"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="36"><span class="w">        </span><span class="sd">"""Hash the password using Argon2.</span>
+</span><span data-line="33"><span class="sd">        Args:</span>
+</span><span data-line="34"><span class="sd">            **kwargs: Optional keyword arguments to pass to the argon2.PasswordHasher constructor.</span>
+</span><span data-line="35"><span class="sd">                      See argon2-cffi documentation for available parameters (e.g., time_cost,</span>
+</span><span data-line="36"><span class="sd">                      memory_cost, parallelism, hash_len, salt_len, type).</span>
 </span><span data-line="37">
-</span><span data-line="38"><span class="sd">        Args:</span>
-</span><span data-line="39"><span class="sd">            value: The plain text password (will be encoded to UTF-8 if string).</span>
-</span><span data-line="40">
-</span><span data-line="41"><span class="sd">        Returns:</span>
-</span><span data-line="42"><span class="sd">            The Argon2 hash string.</span>
-</span><span data-line="43"><span class="sd">        """</span>
-</span><span data-line="44">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">hasher</span><span class="o">.</span><span class="n">hash</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_ensure_bytes</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
-</span><span data-line="45">
-</span><span data-line="46">    <span class="k">def</span><span class="w"> </span><span class="nf">verify</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">plain</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">hashed</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="47"><span class="w">        </span><span class="sd">"""Verify a plain text password against an Argon2 hash.</span>
-</span><span data-line="48">
-</span><span data-line="49"><span class="sd">        Args:</span>
-</span><span data-line="50"><span class="sd">            plain: The plain text password (will be encoded to UTF-8 if string). Any other</span>
-</span><span data-line="51"><span class="sd">                type returns ``False`` rather than raising.</span>
-</span><span data-line="52"><span class="sd">            hashed: The Argon2 hash string to verify against.</span>
-</span><span data-line="53">
-</span><span data-line="54"><span class="sd">        Returns:</span>
-</span><span data-line="55"><span class="sd">            True if the password matches the hash, False otherwise.</span>
-</span><span data-line="56"><span class="sd">        """</span>
-</span><span data-line="57">        <span class="kn">from</span><span class="w"> </span><span class="nn">argon2.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">InvalidHash</span><span class="p">,</span> <span class="n">VerificationError</span><span class="p">,</span> <span class="n">VerifyMismatchError</span>
-</span><span data-line="58">
-</span><span data-line="59">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">plain</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">)):</span>
-</span><span data-line="60">            <span class="k">return</span> <span class="kc">False</span>
-</span><span data-line="61">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="62">            <span class="bp">self</span><span class="o">.</span><span class="n">hasher</span><span class="o">.</span><span class="n">verify</span><span class="p">(</span><span class="n">hashed</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_bytes</span><span class="p">(</span><span class="n">plain</span><span class="p">))</span>
-</span><span data-line="63">        <span class="k">except</span> <span class="p">(</span><span class="n">VerifyMismatchError</span><span class="p">,</span> <span class="n">InvalidHash</span><span class="p">,</span> <span class="n">VerificationError</span><span class="p">):</span>
-</span><span data-line="64">            <span class="k">return</span> <span class="kc">False</span>
-</span><span data-line="65">        <span class="k">return</span> <span class="kc">True</span>
-</span><span data-line="66">
-</span><span data-line="67">    <span class="k">def</span><span class="w"> </span><span class="nf">needs_rehash</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hashed</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="68"><span class="w">        </span><span class="sd">"""Return True if the hash was produced with weaker parameters than the current config.</span>
-</span><span data-line="69">
-</span><span data-line="70"><span class="sd">        Args:</span>
-</span><span data-line="71"><span class="sd">            hashed: The stored Argon2 hash string.</span>
-</span><span data-line="72">
-</span><span data-line="73"><span class="sd">        Returns:</span>
-</span><span data-line="74"><span class="sd">            True if the hash should be regenerated; False for an unparsable or foreign hash.</span>
-</span><span data-line="75"><span class="sd">        """</span>
-</span><span data-line="76">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="77">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">hasher</span><span class="o">.</span><span class="n">check_needs_rehash</span><span class="p">(</span><span class="n">hashed</span><span class="p">)</span>
-</span><span data-line="78">        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># noqa: BLE001</span>
-</span><span data-line="79">            <span class="k">return</span> <span class="kc">False</span>
-</span><span data-line="80">
-</span><span data-line="81">    <span class="k">def</span><span class="w"> </span><span class="nf">compare_expression</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">column</span><span class="p">:</span> <span class="s2">"ColumnElement[str]"</span><span class="p">,</span> <span class="n">plain</span><span class="p">:</span> <span class="s2">"Union[str, bytes]"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"BinaryExpression[bool]"</span><span class="p">:</span>
-</span><span data-line="82"><span class="w">        </span><span class="sd">"""Direct SQL comparison is not supported for Argon2.</span>
+</span><span data-line="38"><span class="sd">        Raises:</span>
+</span><span data-line="39"><span class="sd">            MissingDependencyError: If the ``argon2-cffi`` package is not installed.</span>
+</span><span data-line="40"><span class="sd">        """</span>
+</span><span data-line="41">        <span class="k">if</span> <span class="ow">not</span> <span class="n">ARGON2_INSTALLED</span><span class="p">:</span>
+</span><span data-line="42">            <span class="k">raise</span> <span class="n">MissingDependencyError</span><span class="p">(</span><span class="n">package</span><span class="o">=</span><span class="s2">"argon2-cffi"</span><span class="p">,</span> <span class="n">install_package</span><span class="o">=</span><span class="s2">"argon2"</span><span class="p">)</span>
+</span><span data-line="43">        <span class="kn">from</span><span class="w"> </span><span class="nn">argon2</span><span class="w"> </span><span class="kn">import</span> <span class="n">PasswordHasher</span>
+</span><span data-line="44">
+</span><span data-line="45">        <span class="bp">self</span><span class="o">.</span><span class="n">hasher</span> <span class="o">=</span> <span class="n">PasswordHasher</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="46">        <span class="bp">self</span><span class="o">.</span><span class="n">_cached_cache_key</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="47">
+</span><span data-line="48">    <span class="k">def</span><span class="w"> </span><span class="nf">_cache_key</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="49">        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">Argon2Hasher</span> <span class="ow">and</span> <span class="n">_has_extra_instance_state</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">Argon2Hasher</span><span class="p">,</span> <span class="n">_ARGON2_OWN_ATTRS</span><span class="p">):</span>
+</span><span data-line="50">            <span class="k">return</span> <span class="n">NO_CACHE</span>
+</span><span data-line="51">        <span class="n">cached</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cached_cache_key</span>
+</span><span data-line="52">        <span class="k">if</span> <span class="n">cached</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="53">            <span class="n">items</span> <span class="o">=</span> <span class="n">_extract_attr_key</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">hasher</span><span class="p">,</span> <span class="n">_ARGON2_CACHE_ATTRS</span><span class="p">)</span>
+</span><span data-line="54">            <span class="k">if</span> <span class="n">items</span> <span class="ow">is</span> <span class="n">_UNHASHABLE</span><span class="p">:</span>
+</span><span data-line="55">                <span class="k">return</span> <span class="n">NO_CACHE</span>
+</span><span data-line="56">            <span class="n">cached</span> <span class="o">=</span> <span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">),</span> <span class="o">*</span><span class="n">items</span><span class="p">)</span>
+</span><span data-line="57">            <span class="bp">self</span><span class="o">.</span><span class="n">_cached_cache_key</span> <span class="o">=</span> <span class="n">cached</span>
+</span><span data-line="58">        <span class="k">return</span> <span class="n">cached</span>
+</span><span data-line="59">
+</span><span data-line="60">    <span class="k">def</span><span class="w"> </span><span class="nf">hash</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="s2">"Union[str, bytes]"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="61"><span class="w">        </span><span class="sd">"""Hash the password using Argon2.</span>
+</span><span data-line="62">
+</span><span data-line="63"><span class="sd">        Args:</span>
+</span><span data-line="64"><span class="sd">            value: The plain text password (will be encoded to UTF-8 if string).</span>
+</span><span data-line="65">
+</span><span data-line="66"><span class="sd">        Returns:</span>
+</span><span data-line="67"><span class="sd">            The Argon2 hash string.</span>
+</span><span data-line="68"><span class="sd">        """</span>
+</span><span data-line="69">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">hasher</span><span class="o">.</span><span class="n">hash</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_ensure_bytes</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+</span><span data-line="70">
+</span><span data-line="71">    <span class="k">def</span><span class="w"> </span><span class="nf">verify</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">plain</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">hashed</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="72"><span class="w">        </span><span class="sd">"""Verify a plain text password against an Argon2 hash.</span>
+</span><span data-line="73">
+</span><span data-line="74"><span class="sd">        Args:</span>
+</span><span data-line="75"><span class="sd">            plain: The plain text password (will be encoded to UTF-8 if string). Any other</span>
+</span><span data-line="76"><span class="sd">                type returns ``False`` rather than raising.</span>
+</span><span data-line="77"><span class="sd">            hashed: The Argon2 hash string to verify against.</span>
+</span><span data-line="78">
+</span><span data-line="79"><span class="sd">        Returns:</span>
+</span><span data-line="80"><span class="sd">            True if the password matches the hash, False otherwise.</span>
+</span><span data-line="81"><span class="sd">        """</span>
+</span><span data-line="82">        <span class="kn">from</span><span class="w"> </span><span class="nn">argon2.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">InvalidHash</span><span class="p">,</span> <span class="n">VerificationError</span><span class="p">,</span> <span class="n">VerifyMismatchError</span>
 </span><span data-line="83">
-</span><span data-line="84"><span class="sd">        Raises:</span>
-</span><span data-line="85"><span class="sd">            NotImplementedError: Always raised.</span>
-</span><span data-line="86"><span class="sd">        """</span>
-</span><span data-line="87">        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Argon2Hasher does not support direct SQL comparison."</span>
-</span><span data-line="88">        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span></div>
+</span><span data-line="84">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">plain</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">)):</span>
+</span><span data-line="85">            <span class="k">return</span> <span class="kc">False</span>
+</span><span data-line="86">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="87">            <span class="bp">self</span><span class="o">.</span><span class="n">hasher</span><span class="o">.</span><span class="n">verify</span><span class="p">(</span><span class="n">hashed</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_bytes</span><span class="p">(</span><span class="n">plain</span><span class="p">))</span>
+</span><span data-line="88">        <span class="k">except</span> <span class="p">(</span><span class="n">VerifyMismatchError</span><span class="p">,</span> <span class="n">InvalidHash</span><span class="p">,</span> <span class="n">VerificationError</span><span class="p">):</span>
+</span><span data-line="89">            <span class="k">return</span> <span class="kc">False</span>
+</span><span data-line="90">        <span class="k">return</span> <span class="kc">True</span>
+</span><span data-line="91">
+</span><span data-line="92">    <span class="k">def</span><span class="w"> </span><span class="nf">needs_rehash</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hashed</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="93"><span class="w">        </span><span class="sd">"""Return True if the hash was produced with weaker parameters than the current config.</span>
+</span><span data-line="94">
+</span><span data-line="95"><span class="sd">        Args:</span>
+</span><span data-line="96"><span class="sd">            hashed: The stored Argon2 hash string.</span>
+</span><span data-line="97">
+</span><span data-line="98"><span class="sd">        Returns:</span>
+</span><span data-line="99"><span class="sd">            True if the hash should be regenerated; False for an unparsable or foreign hash.</span>
+</span><span data-line="100"><span class="sd">        """</span>
+</span><span data-line="101">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="102">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">hasher</span><span class="o">.</span><span class="n">check_needs_rehash</span><span class="p">(</span><span class="n">hashed</span><span class="p">)</span>
+</span><span data-line="103">        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># noqa: BLE001</span>
+</span><span data-line="104">            <span class="k">return</span> <span class="kc">False</span>
+</span><span data-line="105">
+</span><span data-line="106">    <span class="k">def</span><span class="w"> </span><span class="nf">compare_expression</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">column</span><span class="p">:</span> <span class="s2">"ColumnElement[str]"</span><span class="p">,</span> <span class="n">plain</span><span class="p">:</span> <span class="s2">"Union[str, bytes]"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"BinaryExpression[bool]"</span><span class="p">:</span>
+</span><span data-line="107"><span class="w">        </span><span class="sd">"""Direct SQL comparison is not supported for Argon2.</span>
+</span><span data-line="108">
+</span><span data-line="109"><span class="sd">        Raises:</span>
+</span><span data-line="110"><span class="sd">            NotImplementedError: Always raised.</span>
+</span><span data-line="111"><span class="sd">        """</span>
+</span><span data-line="112">        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Argon2Hasher does not support direct SQL comparison."</span>
+</span><span data-line="113">        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">

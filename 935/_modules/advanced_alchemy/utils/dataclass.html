@@ -11,7 +11,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
     <link media="print" rel="stylesheet" type="text/css" href="../../../_static/print.css?v=20ff2c19" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=9db1225a" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=03e110e5" />
     <link rel="stylesheet" type="text/css" href="../../../_static/syntax-highlighting.css?v=64e51511" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -482,44 +482,45 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="127">    <span class="n">ret</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 </span><span data-line="128">    <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">extract_dataclass_fields</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">exclude_none</span><span class="p">,</span> <span class="n">exclude_empty</span><span class="p">,</span> <span class="n">exclude</span><span class="o">=</span><span class="n">exclude</span><span class="p">):</span>
 </span><span data-line="129">        <span class="n">value</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
-</span><span data-line="130">        <span class="k">if</span> <span class="n">is_dataclass_instance</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">and</span> <span class="n">convert_nested</span><span class="p">:</span>
-</span><span data-line="131">            <span class="n">ret</span><span class="p">[</span><span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">simple_asdict</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">exclude_none</span><span class="p">,</span> <span class="n">exclude_empty</span><span class="p">)</span>
-</span><span data-line="132">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="133">            <span class="n">ret</span><span class="p">[</span><span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
-</span><span data-line="134">    <span class="k">return</span> <span class="n">ret</span></div>
+</span><span data-line="130">        <span class="n">ret</span><span class="p">[</span><span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="131">            <span class="n">simple_asdict</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">exclude_none</span><span class="p">,</span> <span class="n">exclude_empty</span><span class="p">)</span>
+</span><span data-line="132">            <span class="k">if</span> <span class="n">convert_nested</span> <span class="ow">and</span> <span class="n">is_dataclass_instance</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</span><span data-line="133">            <span class="k">else</span> <span class="n">value</span>
+</span><span data-line="134">        <span class="p">)</span>
+</span><span data-line="135">    <span class="k">return</span> <span class="n">ret</span></div>
 
-</span><span data-line="135">
 </span><span data-line="136">
+</span><span data-line="137">
 <div class="viewcode-block" id="is_dataclass_instance">
 <a class="viewcode-back" href="../../../reference/utils.html#advanced_alchemy.utils.dataclass.is_dataclass_instance">[docs]</a>
-</span><span data-line="137"><span class="k">def</span><span class="w"> </span><span class="nf">is_dataclass_instance</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"TypeGuard[DataclassProtocol]"</span><span class="p">:</span>
-</span><span data-line="138"><span class="w">    </span><span class="sd">"""Check if an object is a dataclass instance.</span>
-</span><span data-line="139">
-</span><span data-line="140"><span class="sd">    Args:</span>
-</span><span data-line="141"><span class="sd">        obj: An object to check.</span>
-</span><span data-line="142">
-</span><span data-line="143"><span class="sd">    Returns:</span>
-</span><span data-line="144"><span class="sd">        True if the object is a dataclass instance.</span>
-</span><span data-line="145"><span class="sd">    """</span>
-</span><span data-line="146">    <span class="k">return</span> <span class="nb">hasattr</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">obj</span><span class="p">),</span> <span class="s2">"__dataclass_fields__"</span><span class="p">)</span>  <span class="c1"># pyright: ignore[reportUnknownArgumentType]</span></div>
+</span><span data-line="138"><span class="k">def</span><span class="w"> </span><span class="nf">is_dataclass_instance</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"TypeGuard[DataclassProtocol]"</span><span class="p">:</span>
+</span><span data-line="139"><span class="w">    </span><span class="sd">"""Check if an object is a dataclass instance.</span>
+</span><span data-line="140">
+</span><span data-line="141"><span class="sd">    Args:</span>
+</span><span data-line="142"><span class="sd">        obj: An object to check.</span>
+</span><span data-line="143">
+</span><span data-line="144"><span class="sd">    Returns:</span>
+</span><span data-line="145"><span class="sd">        True if the object is a dataclass instance.</span>
+</span><span data-line="146"><span class="sd">    """</span>
+</span><span data-line="147">    <span class="k">return</span> <span class="nb">hasattr</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">obj</span><span class="p">),</span> <span class="s2">"__dataclass_fields__"</span><span class="p">)</span>  <span class="c1"># pyright: ignore[reportUnknownArgumentType]</span></div>
 
-</span><span data-line="147">
 </span><span data-line="148">
+</span><span data-line="149">
 <div class="viewcode-block" id="is_dataclass_class">
 <a class="viewcode-back" href="../../../reference/utils.html#advanced_alchemy.utils.dataclass.is_dataclass_class">[docs]</a>
-</span><span data-line="149"><span class="k">def</span><span class="w"> </span><span class="nf">is_dataclass_class</span><span class="p">(</span><span class="n">annotation</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"TypeGuard[type[DataclassProtocol]]"</span><span class="p">:</span>
-</span><span data-line="150"><span class="w">    </span><span class="sd">"""Wrap :func:`is_dataclass &lt;dataclasses.is_dataclass&gt;` in a :data:`typing.TypeGuard`.</span>
-</span><span data-line="151">
-</span><span data-line="152"><span class="sd">    Args:</span>
-</span><span data-line="153"><span class="sd">        annotation: tested to determine if instance or type of :class:`dataclasses.dataclass`.</span>
-</span><span data-line="154">
-</span><span data-line="155"><span class="sd">    Returns:</span>
-</span><span data-line="156"><span class="sd">        ``True`` if instance or type of ``dataclass``.</span>
-</span><span data-line="157"><span class="sd">    """</span>
-</span><span data-line="158">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="159">        <span class="k">return</span> <span class="n">isclass</span><span class="p">(</span><span class="n">annotation</span><span class="p">)</span> <span class="ow">and</span> <span class="n">is_dataclass</span><span class="p">(</span><span class="n">annotation</span><span class="p">)</span>
-</span><span data-line="160">    <span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>  <span class="c1"># pragma: no cover</span>
-</span><span data-line="161">        <span class="k">return</span> <span class="kc">False</span></div>
+</span><span data-line="150"><span class="k">def</span><span class="w"> </span><span class="nf">is_dataclass_class</span><span class="p">(</span><span class="n">annotation</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"TypeGuard[type[DataclassProtocol]]"</span><span class="p">:</span>
+</span><span data-line="151"><span class="w">    </span><span class="sd">"""Wrap :func:`is_dataclass &lt;dataclasses.is_dataclass&gt;` in a :data:`typing.TypeGuard`.</span>
+</span><span data-line="152">
+</span><span data-line="153"><span class="sd">    Args:</span>
+</span><span data-line="154"><span class="sd">        annotation: tested to determine if instance or type of :class:`dataclasses.dataclass`.</span>
+</span><span data-line="155">
+</span><span data-line="156"><span class="sd">    Returns:</span>
+</span><span data-line="157"><span class="sd">        ``True`` if instance or type of ``dataclass``.</span>
+</span><span data-line="158"><span class="sd">    """</span>
+</span><span data-line="159">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="160">        <span class="k">return</span> <span class="n">isclass</span><span class="p">(</span><span class="n">annotation</span><span class="p">)</span> <span class="ow">and</span> <span class="n">is_dataclass</span><span class="p">(</span><span class="n">annotation</span><span class="p">)</span>
+</span><span data-line="161">    <span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>  <span class="c1"># pragma: no cover</span>
+</span><span data-line="162">        <span class="k">return</span> <span class="kc">False</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
