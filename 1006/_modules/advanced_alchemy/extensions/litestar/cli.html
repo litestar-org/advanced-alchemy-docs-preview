@@ -388,38 +388,45 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="40">
 </span><span data-line="41"><span class="k">def</span><span class="w"> </span><span class="nf">_build_database_group</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="s2">"click.Group"</span><span class="p">:</span>
 </span><span data-line="42"><span class="w">    </span><span class="sd">"""Construct the Litestar CLI database command group on demand."""</span>
-</span><span data-line="43">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="44">        <span class="kn">from</span><span class="w"> </span><span class="nn">litestar.cli._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">LitestarGroup</span>  <span class="c1"># pyright: ignore[reportPrivateImportUsage]</span>
+</span><span data-line="43">    <span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.cli</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_migration_commands</span>
+</span><span data-line="44">    <span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.utils.cli_tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">group</span>
 </span><span data-line="45">
-</span><span data-line="46">        <span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.cli</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_migration_commands</span>
-</span><span data-line="47">        <span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.utils.cli_tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">group</span>
-</span><span data-line="48">    <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-</span><span data-line="49">        <span class="k">raise</span> <span class="n">MissingDependencyError</span><span class="p">(</span><span class="n">package</span><span class="o">=</span><span class="s2">"click"</span><span class="p">,</span> <span class="n">install_package</span><span class="o">=</span><span class="s2">"cli"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
-</span><span data-line="50">
-</span><span data-line="51">    <span class="nd">@group</span><span class="p">(</span><span class="bp">cls</span><span class="o">=</span><span class="n">LitestarGroup</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"database"</span><span class="p">,</span> <span class="n">aliases</span><span class="o">=</span><span class="p">[</span><span class="s2">"db"</span><span class="p">])</span>  <span class="c1"># pyright: ignore[reportArgumentType]</span>
-</span><span data-line="52">    <span class="k">def</span><span class="w"> </span><span class="nf">database_group</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="s2">"click.Context"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="53"><span class="w">        </span><span class="sd">"""Manage SQLAlchemy database components."""</span>
-</span><span data-line="54">        <span class="n">ctx</span><span class="o">.</span><span class="n">obj</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"app"</span><span class="p">:</span> <span class="n">ctx</span><span class="o">.</span><span class="n">obj</span><span class="p">,</span> <span class="s2">"configs"</span><span class="p">:</span> <span class="n">get_database_migration_plugin</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">obj</span><span class="o">.</span><span class="n">app</span><span class="p">)</span><span class="o">.</span><span class="n">config</span><span class="p">}</span>
-</span><span data-line="55">
-</span><span data-line="56">    <span class="n">add_migration_commands</span><span class="p">(</span><span class="n">database_group</span><span class="p">)</span>
-</span><span data-line="57">    <span class="k">return</span> <span class="n">database_group</span>
-</span><span data-line="58">
-</span><span data-line="59">
-</span><span data-line="60"><span class="k">if</span> <span class="ow">not</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
-</span><span data-line="61">
-</span><span data-line="62">    <span class="k">def</span><span class="w"> </span><span class="fm">__getattr__</span><span class="p">(</span><span class="n">attr_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">object</span><span class="p">:</span>
-</span><span data-line="63"><span class="w">        </span><span class="sd">"""Lazily construct the Click database group on first access."""</span>
-</span><span data-line="64">        <span class="k">if</span> <span class="n">attr_name</span> <span class="o">==</span> <span class="s2">"database_group"</span><span class="p">:</span>
-</span><span data-line="65">            <span class="n">db_group</span> <span class="o">=</span> <span class="n">_build_database_group</span><span class="p">()</span>
-</span><span data-line="66">            <span class="nb">globals</span><span class="p">()[</span><span class="s2">"database_group"</span><span class="p">]</span> <span class="o">=</span> <span class="n">db_group</span>
-</span><span data-line="67">            <span class="k">return</span> <span class="n">db_group</span>
-</span><span data-line="68">        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"module </span><span class="si">{</span><span class="vm">__name__</span><span class="si">!r}</span><span class="s2"> has no attribute </span><span class="si">{</span><span class="n">attr_name</span><span class="si">!r}</span><span class="s2">"</span>
-</span><span data-line="69">        <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-</span><span data-line="70">
-</span><span data-line="71">
-</span><span data-line="72"><span class="k">def</span><span class="w"> </span><span class="fm">__dir__</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-</span><span data-line="73"><span class="w">    </span><span class="sd">"""Return module attributes including the lazily constructed database group."""</span>
-</span><span data-line="74">    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="nb">globals</span><span class="p">())</span><span class="o">.</span><span class="n">union</span><span class="p">(</span><span class="n">__all__</span><span class="p">))</span>
+</span><span data-line="46">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="47">        <span class="kn">from</span><span class="w"> </span><span class="nn">litestar.cli._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">LitestarGroup</span>  <span class="c1"># pyright: ignore[reportPrivateImportUsage]</span>
+</span><span data-line="48">    <span class="k">except</span> <span class="ne">ModuleNotFoundError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+</span><span data-line="49">        <span class="n">missing_root</span> <span class="o">=</span> <span class="n">exc</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"."</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">exc</span><span class="o">.</span><span class="n">name</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span data-line="50">        <span class="k">if</span> <span class="n">missing_root</span> <span class="o">==</span> <span class="s2">"click"</span><span class="p">:</span>
+</span><span data-line="51">            <span class="k">raise</span> <span class="n">MissingDependencyError</span><span class="p">(</span><span class="n">package</span><span class="o">=</span><span class="s2">"click"</span><span class="p">,</span> <span class="n">install_package</span><span class="o">=</span><span class="s2">"cli"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+</span><span data-line="52">        <span class="k">if</span> <span class="n">missing_root</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">missing_root</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"litestar"</span><span class="p">,</span> <span class="s2">"advanced_alchemy"</span><span class="p">}:</span>
+</span><span data-line="53">            <span class="kn">from</span><span class="w"> </span><span class="nn">litestar.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">MissingDependencyException</span>
+</span><span data-line="54">
+</span><span data-line="55">            <span class="k">raise</span> <span class="n">MissingDependencyException</span><span class="p">(</span><span class="n">package</span><span class="o">=</span><span class="n">missing_root</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">),</span> <span class="n">extra</span><span class="o">=</span><span class="s2">"cli"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+</span><span data-line="56">        <span class="k">raise</span>
+</span><span data-line="57">
+</span><span data-line="58">    <span class="nd">@group</span><span class="p">(</span><span class="bp">cls</span><span class="o">=</span><span class="n">LitestarGroup</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"database"</span><span class="p">,</span> <span class="n">aliases</span><span class="o">=</span><span class="p">[</span><span class="s2">"db"</span><span class="p">])</span>  <span class="c1"># pyright: ignore[reportArgumentType]</span>
+</span><span data-line="59">    <span class="k">def</span><span class="w"> </span><span class="nf">database_group</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="s2">"click.Context"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="60"><span class="w">        </span><span class="sd">"""Manage SQLAlchemy database components."""</span>
+</span><span data-line="61">        <span class="n">ctx</span><span class="o">.</span><span class="n">obj</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"app"</span><span class="p">:</span> <span class="n">ctx</span><span class="o">.</span><span class="n">obj</span><span class="p">,</span> <span class="s2">"configs"</span><span class="p">:</span> <span class="n">get_database_migration_plugin</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">obj</span><span class="o">.</span><span class="n">app</span><span class="p">)</span><span class="o">.</span><span class="n">config</span><span class="p">}</span>
+</span><span data-line="62">
+</span><span data-line="63">    <span class="n">add_migration_commands</span><span class="p">(</span><span class="n">database_group</span><span class="p">)</span>
+</span><span data-line="64">    <span class="k">return</span> <span class="n">database_group</span>
+</span><span data-line="65">
+</span><span data-line="66">
+</span><span data-line="67"><span class="k">if</span> <span class="ow">not</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+</span><span data-line="68">
+</span><span data-line="69">    <span class="k">def</span><span class="w"> </span><span class="fm">__getattr__</span><span class="p">(</span><span class="n">attr_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">object</span><span class="p">:</span>
+</span><span data-line="70"><span class="w">        </span><span class="sd">"""Lazily construct the Click database group on first access."""</span>
+</span><span data-line="71">        <span class="k">if</span> <span class="n">attr_name</span> <span class="o">==</span> <span class="s2">"database_group"</span><span class="p">:</span>
+</span><span data-line="72">            <span class="n">db_group</span> <span class="o">=</span> <span class="n">_build_database_group</span><span class="p">()</span>
+</span><span data-line="73">            <span class="nb">globals</span><span class="p">()[</span><span class="s2">"database_group"</span><span class="p">]</span> <span class="o">=</span> <span class="n">db_group</span>
+</span><span data-line="74">            <span class="k">return</span> <span class="n">db_group</span>
+</span><span data-line="75">        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"module </span><span class="si">{</span><span class="vm">__name__</span><span class="si">!r}</span><span class="s2"> has no attribute </span><span class="si">{</span><span class="n">attr_name</span><span class="si">!r}</span><span class="s2">"</span>
+</span><span data-line="76">        <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+</span><span data-line="77">
+</span><span data-line="78">
+</span><span data-line="79"><span class="k">def</span><span class="w"> </span><span class="fm">__dir__</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span data-line="80"><span class="w">    </span><span class="sd">"""Return module attributes including the lazily constructed database group."""</span>
+</span><span data-line="81">    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="nb">globals</span><span class="p">())</span><span class="o">.</span><span class="n">union</span><span class="p">(</span><span class="n">__all__</span><span class="p">))</span>
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
