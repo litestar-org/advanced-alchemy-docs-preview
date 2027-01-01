@@ -489,18 +489,37 @@ data-aria-dark="Switch to auto color mode">
 </section>
 <section id="using-an-external-dependency-injection-container">
 <h2>Using an External Dependency Injection Container<a class="headerlink" href="#using-an-external-dependency-injection-container" title="Link to this heading">#</a></h2>
-<p>You can wire Advanced Alchemy into any external dependency injection container
-without depending on framework-specific session hooks. Bind the database
-configuration and engine at application scope, yield a session per request, and
-construct services or <a class="reference internal" href="../../reference/service_composition.html#advanced_alchemy.service.ServiceGroup" title="advanced_alchemy.service.ServiceGroup"><code class="xref py py-class docutils literal notranslate"><span class="pre">ServiceGroup</span></code></a> instances
-inside request scope:</p>
+<p>Every framework configuration (Litestar, FastAPI, Starlette, Sanic, and Flask)
+accepts two keyword-only options (on Python 3.10+) for integrating with an
+external dependency injection container without opening duplicate connection
+pools or running conflicting session hooks:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">disable_di=True</span></code> skips registering the framework’s built-in dependency
+providers, <code class="docutils literal notranslate"><span class="pre">before_send</span></code> hooks, and request session middleware while
+keeping CLI commands, serialization/DTO plugins, <code class="docutils literal notranslate"><span class="pre">signature_namespace</span></code>, and
+exception handlers active.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">manage_lifespan</span></code> controls engine startup, <code class="docutils literal notranslate"><span class="pre">create_all</span></code>, and shutdown
+disposal. It defaults to <code class="docutils literal notranslate"><span class="pre">not</span> <span class="pre">disable_di</span></code>.</p></li>
+</ul>
+<p>Choose one ownership model and share a single configuration instance so only
+one SQLAlchemy engine and connection pool exists for the application:</p>
+<ul class="simple">
+<li><p><strong>External container owns both engine and sessions</strong> (<code class="docutils literal notranslate"><span class="pre">disable_di=True</span></code>):
+the plugin skips its lifespan handler, and your container calls
+<code class="docutils literal notranslate"><span class="pre">config.get_engine()</span></code> on startup, <code class="docutils literal notranslate"><span class="pre">engine.dispose()</span></code> on shutdown, and
+<code class="docutils literal notranslate"><span class="pre">config.get_session()</span></code> per request.</p></li>
+<li><p><strong>Plugin owns the engine pool, external container owns sessions</strong>
+(<code class="docutils literal notranslate"><span class="pre">disable_di=True,</span> <span class="pre">manage_lifespan=True</span></code>): the framework lifespan starts
+and disposes the single engine pool, and your container yields sessions from
+<code class="docutils literal notranslate"><span class="pre">config.get_session()</span></code> without disposing the engine itself.</p></li>
+</ul>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncIterator</span>
 </span><span data-line="2">
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy.ext.asyncio</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncEngine</span><span class="p">,</span> <span class="n">AsyncSession</span>
 </span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">sqlalchemy.orm</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapped</span>
 </span><span data-line="5">
 </span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">UUIDBase</span>
-</span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLAlchemyAsyncConfig</span>
+</span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.extensions.litestar</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLAlchemyAsyncConfig</span><span class="p">,</span> <span class="n">SQLAlchemyPlugin</span>
 </span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.repository</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLAlchemyAsyncRepository</span>
 </span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">advanced_alchemy.service</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLAlchemyAsyncRepositoryService</span>
 </span><span data-line="10">
@@ -517,23 +536,36 @@ inside request scope:</p>
 </span><span data-line="21">    <span class="n">repository_type</span> <span class="o">=</span> <span class="n">Repo</span>
 </span><span data-line="22">
 </span><span data-line="23">
-</span><span data-line="24"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">provide_engine</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">SQLAlchemyAsyncConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">AsyncEngine</span><span class="p">]:</span>
-</span><span data-line="25">    <span class="n">engine</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get_engine</span><span class="p">()</span>
-</span><span data-line="26">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="27">        <span class="k">yield</span> <span class="n">engine</span>
-</span><span data-line="28">    <span class="k">finally</span><span class="p">:</span>
-</span><span data-line="29">        <span class="k">await</span> <span class="n">engine</span><span class="o">.</span><span class="n">dispose</span><span class="p">()</span>
+</span><span data-line="24"><span class="n">db_config</span> <span class="o">=</span> <span class="n">SQLAlchemyAsyncConfig</span><span class="p">(</span>
+</span><span data-line="25">    <span class="n">connection_string</span><span class="o">=</span><span class="s2">"sqlite+aiosqlite:///:memory:"</span><span class="p">,</span>
+</span><span data-line="26">    <span class="n">disable_di</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="27"><span class="p">)</span>
+</span><span data-line="28"><span class="n">plugin</span> <span class="o">=</span> <span class="n">SQLAlchemyPlugin</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">db_config</span><span class="p">)</span>
+</span><span data-line="29">
 </span><span data-line="30">
-</span><span data-line="31">
-</span><span data-line="32"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">provide_session</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">SQLAlchemyAsyncConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">AsyncSession</span><span class="p">]:</span>
-</span><span data-line="33">    <span class="k">async</span> <span class="k">with</span> <span class="n">config</span><span class="o">.</span><span class="n">get_session</span><span class="p">()</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
-</span><span data-line="34">        <span class="k">yield</span> <span class="n">session</span>
-</span><span data-line="35">
-</span><span data-line="36">
-</span><span data-line="37"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">provide_item_service</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">AsyncSession</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">ItemService</span><span class="p">]:</span>
-</span><span data-line="38">    <span class="k">async</span> <span class="k">with</span> <span class="n">ItemService</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">session</span><span class="o">=</span><span class="n">session</span><span class="p">)</span> <span class="k">as</span> <span class="n">service</span><span class="p">:</span>
-</span><span data-line="39">        <span class="k">yield</span> <span class="n">service</span>
+</span><span data-line="31"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">provide_engine</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">SQLAlchemyAsyncConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">AsyncEngine</span><span class="p">]:</span>
+</span><span data-line="32">    <span class="n">engine</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get_engine</span><span class="p">()</span>
+</span><span data-line="33">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="34">        <span class="k">yield</span> <span class="n">engine</span>
+</span><span data-line="35">    <span class="k">finally</span><span class="p">:</span>
+</span><span data-line="36">        <span class="k">await</span> <span class="n">engine</span><span class="o">.</span><span class="n">dispose</span><span class="p">()</span>
+</span><span data-line="37">
+</span><span data-line="38">
+</span><span data-line="39"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">provide_session</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">SQLAlchemyAsyncConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">AsyncSession</span><span class="p">]:</span>
+</span><span data-line="40">    <span class="k">async</span> <span class="k">with</span> <span class="n">config</span><span class="o">.</span><span class="n">get_session</span><span class="p">()</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+</span><span data-line="41">        <span class="k">yield</span> <span class="n">session</span>
+</span><span data-line="42">
+</span><span data-line="43">
+</span><span data-line="44"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">provide_item_service</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">AsyncSession</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">ItemService</span><span class="p">]:</span>
+</span><span data-line="45">    <span class="k">async</span> <span class="k">with</span> <span class="n">ItemService</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">session</span><span class="o">=</span><span class="n">session</span><span class="p">)</span> <span class="k">as</span> <span class="n">service</span><span class="p">:</span>
+</span><span data-line="46">        <span class="k">yield</span> <span class="n">service</span>
 </span></pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Do not create separate <code class="docutils literal notranslate"><span class="pre">SQLAlchemyAsyncConfig</span></code> instances for the
+framework plugin and your external container, and do not call
+<code class="docutils literal notranslate"><span class="pre">engine.dispose()</span></code> in your container when <code class="docutils literal notranslate"><span class="pre">manage_lifespan=True</span></code>.</p>
 </div>
 <p>Keep query filter and pagination providers (such as
 <a class="reference internal" href="../../reference/extensions/litestar/index.html#advanced_alchemy.extensions.litestar.providers.create_filter_dependencies" title="advanced_alchemy.extensions.litestar.providers.create_filter_dependencies"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_filter_dependencies()</span></code></a>

@@ -2942,11 +2942,29 @@ Full class, provider, DTO, store, and CLI signatures for all five framework pack
 
 ## Using an External Dependency Injection Container
 
-You can wire Advanced Alchemy into any external dependency injection container
-without depending on framework-specific session hooks. Bind the database
-configuration and engine at application scope, yield a session per request, and
-construct services or [`ServiceGroup`](https://advanced-alchemy.litestar.dev/latest/reference/service_composition.html#advanced_alchemy.service.ServiceGroup) instances
-inside request scope:
+Every framework configuration (Litestar, FastAPI, Starlette, Sanic, and Flask)
+accepts two keyword-only options (on Python 3.10+) for integrating with an
+external dependency injection container without opening duplicate connection
+pools or running conflicting session hooks:
+
+- `disable_di=True` skips registering the framework’s built-in dependency
+providers, `before_send` hooks, and request session middleware while
+keeping CLI commands, serialization/DTO plugins, `signature_namespace`, and
+exception handlers active.
+- `manage_lifespan` controls engine startup, `create_all`, and shutdown
+disposal. It defaults to `not disable_di`.
+
+Choose one ownership model and share a single configuration instance so only
+one SQLAlchemy engine and connection pool exists for the application:
+
+- **External container owns both engine and sessions** (`disable_di=True`):
+the plugin skips its lifespan handler, and your container calls
+`config.get_engine()` on startup, `engine.dispose()` on shutdown, and
+`config.get_session()` per request.
+- **Plugin owns the engine pool, external container owns sessions**
+(`disable_di=True, manage_lifespan=True`): the framework lifespan starts
+and disposes the single engine pool, and your container yields sessions from
+`config.get_session()` without disposing the engine itself.
 
 ```python
 from collections.abc import AsyncIterator
@@ -2955,7 +2973,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from sqlalchemy.orm import Mapped
 
 from advanced_alchemy.base import UUIDBase
-from advanced_alchemy.config import SQLAlchemyAsyncConfig
+from advanced_alchemy.extensions.litestar import SQLAlchemyAsyncConfig, SQLAlchemyPlugin
 from advanced_alchemy.repository import SQLAlchemyAsyncRepository
 from advanced_alchemy.service import SQLAlchemyAsyncRepositoryService
 
@@ -2968,6 +2986,12 @@ class ItemService(SQLAlchemyAsyncRepositoryService[ItemModel]):
         model_type = ItemModel
 
     repository_type = Repo
+
+db_config = SQLAlchemyAsyncConfig(
+    connection_string="sqlite+aiosqlite:///:memory:",
+    disable_di=True,
+)
+plugin = SQLAlchemyPlugin(config=db_config)
 
 async def provide_engine(config: SQLAlchemyAsyncConfig) -> AsyncIterator[AsyncEngine]:
     engine = config.get_engine()
@@ -2984,6 +3008,10 @@ async def provide_item_service(session: AsyncSession) -> AsyncIterator[ItemServi
     async with ItemService.new(session=session) as service:
         yield service
 ```
+
+> **Note**: Do not create separate `SQLAlchemyAsyncConfig` instances for the
+> framework plugin and your external container, and do not call
+> `engine.dispose()` in your container when `manage_lifespan=True`.
 
 Keep query filter and pagination providers (such as
 [`create_filter_dependencies()`](https://advanced-alchemy.litestar.dev/latest/reference/extensions/litestar/index.html#advanced_alchemy.extensions.litestar.providers.create_filter_dependencies)
@@ -12961,7 +12989,7 @@ Given a value of indeterminate type, determine if this value is supported by the
 ### `advanced_alchemy.extensions.litestar.plugins.SQLAlchemyAsyncConfig`
 
 ```python
-class advanced_alchemy.extensions.litestar.plugins.SQLAlchemyAsyncConfig(create_engine_callable=<function _create_async_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.ext.asyncio.session.async_sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, alembic_config=<factory>, routing_config=None, before_send_handler=None, engine_dependency_key='db_engine', session_dependency_key='db_session', engine_app_state_key='db_engine', session_maker_app_state_key='session_maker_class', session_scope_key='_sqlalchemy_db_session', set_default_exception_handler=True, *, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None)
+class advanced_alchemy.extensions.litestar.plugins.SQLAlchemyAsyncConfig(create_engine_callable=<function _create_async_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.ext.asyncio.session.async_sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, alembic_config=<factory>, routing_config=None, before_send_handler=None, engine_dependency_key='db_engine', session_dependency_key='db_session', engine_app_state_key='db_engine', session_maker_app_state_key='session_maker_class', session_scope_key='_sqlalchemy_db_session', set_default_exception_handler=True, *, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None, disable_di=False, manage_lifespan=None)
 ```
 
 Bases: [`SQLAlchemyAsyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/asyncio.html#advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig)
@@ -13006,7 +13034,7 @@ Create all metadata
 ### `advanced_alchemy.extensions.litestar.plugins.SQLAlchemySyncConfig`
 
 ```python
-class advanced_alchemy.extensions.litestar.plugins.SQLAlchemySyncConfig(create_engine_callable=<function _create_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.orm.session.sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, alembic_config=<factory>, routing_config=None, before_send_handler=None, engine_dependency_key='db_engine', session_dependency_key='db_session', engine_app_state_key='db_engine', session_maker_app_state_key='session_maker_class', session_scope_key='_sqlalchemy_db_session', set_default_exception_handler=True, *, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None)
+class advanced_alchemy.extensions.litestar.plugins.SQLAlchemySyncConfig(create_engine_callable=<function _create_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.orm.session.sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, alembic_config=<factory>, routing_config=None, before_send_handler=None, engine_dependency_key='db_engine', session_dependency_key='db_session', engine_app_state_key='db_engine', session_maker_app_state_key='session_maker_class', session_scope_key='_sqlalchemy_db_session', set_default_exception_handler=True, *, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None, disable_di=False, manage_lifespan=None)
 ```
 
 Bases: [`SQLAlchemySyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/sync.html#advanced_alchemy.config.sync.SQLAlchemySyncConfig)
@@ -15301,7 +15329,7 @@ known Starlette issues with BaseHTTPMiddleware and generator dependencies.
 ### `advanced_alchemy.extensions.starlette.SQLAlchemyAsyncConfig`
 
 ```python
-class advanced_alchemy.extensions.starlette.SQLAlchemyAsyncConfig(create_engine_callable=<function _create_async_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.ext.asyncio.session.async_sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, alembic_config=<factory>, routing_config=None, app=None, commit_mode='manual', engine_key='db_engine', session_key='db_session', session_maker_key='session_maker_class', *, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None)
+class advanced_alchemy.extensions.starlette.SQLAlchemyAsyncConfig(create_engine_callable=<function _create_async_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.ext.asyncio.session.async_sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, alembic_config=<factory>, routing_config=None, app=None, commit_mode='manual', engine_key='db_engine', session_key='db_session', session_maker_key='session_maker_class', *, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None, disable_di=False, manage_lifespan=None)
 ```
 
 Bases: [`SQLAlchemyAsyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/asyncio.html#advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig)
@@ -15322,7 +15350,7 @@ The Starlette application instance.
 commit_mode: 'manual' | 'autocommit' | 'autocommit_include_redirect' = 'manual'
 ```
 
-The commit mode to use for database sessions.
+Commit mode for database sessions.
 
 ##### `engine_key`
 
@@ -15330,7 +15358,7 @@ The commit mode to use for database sessions.
 engine_key: str = 'db_engine'
 ```
 
-Key to use for the dependency injection of database engines.
+App state key for the database engine.
 
 ##### `session_key`
 
@@ -15338,7 +15366,7 @@ Key to use for the dependency injection of database engines.
 session_key: str = 'db_session'
 ```
 
-Key to use for the dependency injection of database sessions.
+Request state key for the database session.
 
 ##### `session_maker_key`
 
@@ -15346,7 +15374,7 @@ Key to use for the dependency injection of database sessions.
 session_maker_key: str = 'session_maker_class'
 ```
 
-Key under which to store the SQLAlchemy `sessionmaker` in the application state instance.
+App state key for the session maker.
 
 ##### `engine_config`
 
@@ -15354,9 +15382,23 @@ Key under which to store the SQLAlchemy `sessionmaker` in the application state 
 engine_config: EngineConfig
 ```
 
-Configuration for the SQLAlchemy engine.
+SQLAlchemy engine configuration.
 
-The configuration options are documented in the SQLAlchemy documentation.
+##### `disable_di`
+
+```python
+disable_di: bool = False
+```
+
+Disable `SessionMiddleware` request session management.
+
+##### `manage_lifespan`
+
+```python
+manage_lifespan: bool | None = None
+```
+
+Manage engine startup and shutdown in lifespan. Defaults to `not disable_di`.
 
 ##### `create_all_metadata`
 
@@ -15390,14 +15432,9 @@ Initialize the Starlette application with this configuration.
 create_session_maker()
 ```
 
-Get a session maker. If none exists yet, create one.
+Return or create the async session maker with configured listeners.
 
-Preserves `engine_instance` caching and then delegates to the
-base-class implementation so configured session listeners for file
-objects, timestamps, and cache invalidation are registered.
-
-- **Returns**: Session factory used by the plugin.
-- **Return type**: *Callable*[[], Session]
+- **Return type**: *Callable*[[], AsyncSession]
 
 ##### `session_handler`
 
@@ -15405,13 +15442,7 @@ objects, timestamps, and cache invalidation are registered.
 async session_handler(session, request, response)
 ```
 
-Handles the session after a request is processed.
-
-Applies the commit strategy and ensures the session is closed.
-
-- **Parameters**: - **session** (*AsyncSession*) – The database session.
-- **request** (*Request*) – The incoming HTTP request.
-- **response** (*Response*) – The outgoing HTTP response.
+Finalize and close the request session according to [`commit_mode`](https://advanced-alchemy.litestar.dev/latest/reference/extensions/starlette/index.html#advanced_alchemy.extensions.starlette.SQLAlchemyAsyncConfig.commit_mode).
 
 ##### `middleware_dispatch`
 
@@ -15419,18 +15450,8 @@ Applies the commit strategy and ensures the session is closed.
 async middleware_dispatch(request, call_next)
 ```
 
-Middleware dispatch function to handle requests and responses.
+Dispatch the request and finalize any non-generator-managed session.
 
-Processes the request, invokes the next middleware or route handler, and
-applies the session handler after the response is generated.
-
-For generator-managed sessions (e.g., from provide_service()), the middleware
-stores the response status but skips cleanup, allowing the generator to handle
-commit/rollback/close operations properly.
-
-- **Parameters**: - **request** (*Request*) – The incoming HTTP request.
-- **call_next** (*RequestResponseEndpoint*) – The next middleware or route handler.
-- **Returns**: The HTTP response.
 - **Return type**: Response
 
 ##### `close_engine`
@@ -15454,7 +15475,7 @@ Ensures that all connections are properly closed during application shutdown.
 ### `advanced_alchemy.extensions.starlette.SQLAlchemySyncConfig`
 
 ```python
-class advanced_alchemy.extensions.starlette.SQLAlchemySyncConfig(create_engine_callable=<function _create_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.orm.session.sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, alembic_config=<factory>, routing_config=None, app=None, commit_mode='manual', engine_key='db_engine', session_key='db_session', session_maker_key='session_maker_class', *, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None)
+class advanced_alchemy.extensions.starlette.SQLAlchemySyncConfig(create_engine_callable=<function _create_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.orm.session.sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, alembic_config=<factory>, routing_config=None, app=None, commit_mode='manual', engine_key='db_engine', session_key='db_session', session_maker_key='session_maker_class', *, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None, disable_di=False, manage_lifespan=None)
 ```
 
 Bases: [`SQLAlchemySyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/sync.html#advanced_alchemy.config.sync.SQLAlchemySyncConfig)
@@ -15475,7 +15496,7 @@ The Starlette application instance.
 commit_mode: 'manual' | 'autocommit' | 'autocommit_include_redirect' = 'manual'
 ```
 
-The commit mode to use for database sessions.
+Commit mode for database sessions.
 
 ##### `engine_key`
 
@@ -15483,7 +15504,7 @@ The commit mode to use for database sessions.
 engine_key: str = 'db_engine'
 ```
 
-Key to use for the dependency injection of database engines.
+App state key for the database engine.
 
 ##### `session_key`
 
@@ -15491,7 +15512,7 @@ Key to use for the dependency injection of database engines.
 session_key: str = 'db_session'
 ```
 
-Key to use for the dependency injection of database sessions.
+Request state key for the database session.
 
 ##### `session_maker_key`
 
@@ -15499,7 +15520,7 @@ Key to use for the dependency injection of database sessions.
 session_maker_key: str = 'session_maker_class'
 ```
 
-Key under which to store the SQLAlchemy `sessionmaker` in the application state instance.
+App state key for the session maker.
 
 ##### `engine_config`
 
@@ -15507,9 +15528,23 @@ Key under which to store the SQLAlchemy `sessionmaker` in the application state 
 engine_config: EngineConfig
 ```
 
-Configuration for the SQLAlchemy engine.
+SQLAlchemy engine configuration.
 
-The configuration options are documented in the SQLAlchemy documentation.
+##### `disable_di`
+
+```python
+disable_di: bool = False
+```
+
+Disable `SessionMiddleware` request session management.
+
+##### `manage_lifespan`
+
+```python
+manage_lifespan: bool | None = None
+```
+
+Manage engine startup and shutdown in lifespan. Defaults to `not disable_di`.
 
 ##### `create_all_metadata`
 
@@ -15543,13 +15578,8 @@ Initialize the Starlette application with this configuration.
 create_session_maker()
 ```
 
-Get a session maker. If none exists yet, create one.
+Return or create the sync session maker with configured listeners.
 
-Preserves `engine_instance` caching and then delegates to the
-base-class implementation so configured session listeners are
-registered.
-
-- **Returns**: Session factory used by the plugin.
 - **Return type**: *Callable*[[], Session]
 
 ##### `session_handler`
@@ -15558,13 +15588,7 @@ registered.
 async session_handler(session, request, response)
 ```
 
-Handles the session after a request is processed.
-
-Applies the commit strategy and ensures the session is closed.
-
-- **Parameters**: - **session** (*Session*) – The database session.
-- **request** (*Request*) – The incoming HTTP request.
-- **response** (*Response*) – The outgoing HTTP response.
+Finalize and close the request session according to [`commit_mode`](https://advanced-alchemy.litestar.dev/latest/reference/extensions/starlette/index.html#advanced_alchemy.extensions.starlette.SQLAlchemySyncConfig.commit_mode).
 
 ##### `middleware_dispatch`
 
@@ -15572,18 +15596,8 @@ Applies the commit strategy and ensures the session is closed.
 async middleware_dispatch(request, call_next)
 ```
 
-Middleware dispatch function to handle requests and responses.
+Dispatch the request and finalize any non-generator-managed session.
 
-Processes the request, invokes the next middleware or route handler, and
-applies the session handler after the response is generated.
-
-For generator-managed sessions (e.g., from provide_service()), the middleware
-stores the response status but skips cleanup, allowing the generator to handle
-commit/rollback/close operations properly.
-
-- **Parameters**: - **request** (*Request*) – The incoming HTTP request.
-- **call_next** (*RequestResponseEndpoint*) – The next middleware or route handler.
-- **Returns**: The HTTP response.
 - **Return type**: Response
 
 ##### `close_engine`
@@ -15612,14 +15626,7 @@ class advanced_alchemy.extensions.starlette.EngineConfig(connect_args=<class 'ad
 
 Bases: [`EngineConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/engine.html#advanced_alchemy.config.engine.EngineConfig)
 
-Configuration for SQLAlchemy’s Engine.
-
-This class extends the base EngineConfig with Starlette-specific JSON serialization options.
-
-For details see: [https://docs.sqlalchemy.org/en/20/core/engines.html](https://docs.sqlalchemy.org/en/20/core/engines.html)
-
-- **Variables**: - **json_deserializer** (*Callable**[**[**str**]**,**Any**]*) – Callable for converting JSON strings to Python objects.
-- **json_serializer** (*Callable**[**[**Any**]**,**str**]*) – Callable for converting Python objects to JSON strings.
+Configuration for SQLAlchemy’s Engine with Starlette JSON serialization defaults.
 
 ##### `json_deserializer`
 
@@ -15627,8 +15634,7 @@ For details see: [https://docs.sqlalchemy.org/en/20/core/engines.html](https://d
 json_deserializer(*, decode_bytes=True)
 ```
 
-For dialects that support the `JSON` datatype, this is a Python callable that will
-convert a JSON string to a Python object. But default, this uses the built-in serializers.
+Callable converting a JSON string to a Python object.
 
 - **Return type**: *Any*
 
@@ -15638,8 +15644,7 @@ convert a JSON string to a Python object. But default, this uses the built-in se
 json_serializer()
 ```
 
-For dialects that support the JSON datatype, this is a Python callable that will render a given object as JSON.
-By default, By default, the built-in serializer is used.
+Callable rendering a Python object as a JSON string.
 
 - **Return type**: *str*
 
@@ -15795,7 +15800,7 @@ Retrieve the Advanced Alchemy extension from the Flask application.
 ### `advanced_alchemy.extensions.flask.SQLAlchemyAsyncConfig`
 
 ```python
-class advanced_alchemy.extensions.flask.SQLAlchemyAsyncConfig(create_engine_callable=<function _create_async_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.ext.asyncio.session.async_sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, alembic_config=<factory>, routing_config=None, app=None, commit_mode='manual', *, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None)
+class advanced_alchemy.extensions.flask.SQLAlchemyAsyncConfig(create_engine_callable=<function _create_async_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.ext.asyncio.session.async_sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, alembic_config=<factory>, routing_config=None, app=None, commit_mode='manual', *, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None, disable_di=False, manage_lifespan=None)
 ```
 
 Bases: [`SQLAlchemyAsyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/asyncio.html#advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig)
@@ -15820,6 +15825,25 @@ commit_mode: 'manual' | 'autocommit' | 'autocommit_include_redirect' = 'manual'
 ```
 
 The commit mode to use for database sessions.
+
+##### `disable_di`
+
+```python
+disable_di: bool = False
+```
+
+Disable built-in Flask request session hooks.
+
+Startup metadata creation and portal lifecycle follow [`manage_lifespan`](https://advanced-alchemy.litestar.dev/latest/reference/extensions/flask/index.html#advanced_alchemy.extensions.flask.SQLAlchemyAsyncConfig.manage_lifespan), which defaults to `False` when
+`disable_di` is `True`.
+
+##### `manage_lifespan`
+
+```python
+manage_lifespan: bool | None = None
+```
+
+Run startup metadata creation and manage portal lifecycle on app init. Defaults to `not disable_di`.
 
 ##### `create_session_maker`
 
@@ -15868,7 +15892,7 @@ Create all metadata tables in the database.
 ### `advanced_alchemy.extensions.flask.SQLAlchemySyncConfig`
 
 ```python
-class advanced_alchemy.extensions.flask.SQLAlchemySyncConfig(create_engine_callable=<function _create_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.orm.session.sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, alembic_config=<factory>, routing_config=None, app=None, commit_mode='manual', *, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None)
+class advanced_alchemy.extensions.flask.SQLAlchemySyncConfig(create_engine_callable=<function _create_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.orm.session.sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, alembic_config=<factory>, routing_config=None, app=None, commit_mode='manual', *, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None, disable_di=False, manage_lifespan=None)
 ```
 
 Bases: [`SQLAlchemySyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/sync.html#advanced_alchemy.config.sync.SQLAlchemySyncConfig)
@@ -15893,6 +15917,25 @@ commit_mode: 'manual' | 'autocommit' | 'autocommit_include_redirect' = 'manual'
 ```
 
 The commit mode to use for database sessions.
+
+##### `disable_di`
+
+```python
+disable_di: bool = False
+```
+
+Disable built-in Flask request session hooks.
+
+Startup metadata creation follows [`manage_lifespan`](https://advanced-alchemy.litestar.dev/latest/reference/extensions/flask/index.html#advanced_alchemy.extensions.flask.SQLAlchemySyncConfig.manage_lifespan), which defaults to `False` when `disable_di` is
+`True`.
+
+##### `manage_lifespan`
+
+```python
+manage_lifespan: bool | None = None
+```
+
+Run startup metadata creation and manage engine lifecycle on app init. Defaults to `not disable_di`.
 
 ##### `create_session_maker`
 
@@ -16255,7 +16298,7 @@ Add an engine dependency to the Sanic app.
 ### `advanced_alchemy.extensions.sanic.SQLAlchemyAsyncConfig`
 
 ```python
-class advanced_alchemy.extensions.sanic.SQLAlchemyAsyncConfig(create_engine_callable=<function _create_async_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.ext.asyncio.session.async_sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, alembic_config=<factory>, routing_config=None, _app=None, commit_mode='manual', engine_key='db_engine', session_key='db_session', session_maker_key='session_maker_class', *, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None)
+class advanced_alchemy.extensions.sanic.SQLAlchemyAsyncConfig(create_engine_callable=<function _create_async_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.ext.asyncio.session.async_sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, alembic_config=<factory>, routing_config=None, _app=None, commit_mode='manual', engine_key='db_engine', session_key='db_session', session_maker_key='session_maker_class', *, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None, disable_di=False, manage_lifespan=None)
 ```
 
 Bases: [`SQLAlchemyAsyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/asyncio.html#advanced_alchemy.config.asyncio.SQLAlchemyAsyncConfig)
@@ -16268,7 +16311,7 @@ SQLAlchemy Async config for Sanic.
 commit_mode: 'manual' | 'autocommit' | 'autocommit_include_redirect' = 'manual'
 ```
 
-The commit mode to use for database sessions.
+Commit mode for database sessions.
 
 ##### `engine_key`
 
@@ -16276,7 +16319,7 @@ The commit mode to use for database sessions.
 engine_key: str = 'db_engine'
 ```
 
-Key to use for the dependency injection of database engines.
+App context key for the database engine.
 
 ##### `session_key`
 
@@ -16284,7 +16327,7 @@ Key to use for the dependency injection of database engines.
 session_key: str = 'db_session'
 ```
 
-Key to use for the dependency injection of database sessions.
+Request context key for the database session.
 
 ##### `session_maker_key`
 
@@ -16292,7 +16335,7 @@ Key to use for the dependency injection of database sessions.
 session_maker_key: str = 'session_maker_class'
 ```
 
-Key under which to store the SQLAlchemy `sessionmaker` in the application state instance.
+App context key for the session maker.
 
 ##### `engine_config`
 
@@ -16300,9 +16343,23 @@ Key under which to store the SQLAlchemy `sessionmaker` in the application state 
 engine_config: EngineConfig
 ```
 
-Configuration for the SQLAlchemy engine.
+SQLAlchemy engine configuration.
 
-The configuration options are documented in the SQLAlchemy documentation.
+##### `disable_di`
+
+```python
+disable_di: bool = False
+```
+
+Disable Sanic DI, request middleware, and disconnect cleanup.
+
+##### `manage_lifespan`
+
+```python
+manage_lifespan: bool | None = None
+```
+
+Manage engine startup and shutdown hooks. Defaults to `not disable_di`.
 
 ##### `create_all_metadata`
 
@@ -16357,14 +16414,9 @@ Initialize the Sanic application with this configuration.
 create_session_maker()
 ```
 
-Get a session maker. If none exists yet, create one.
+Return or create the async session maker with configured listeners.
 
-Preserves `engine_instance` caching and then delegates to the
-base-class implementation so configured session listeners for file
-objects, timestamps, and cache invalidation are registered.
-
-- **Returns**: Session factory used by the plugin.
-- **Return type**: *Callable*[[], Session]
+- **Return type**: *Callable*[[], *AsyncSession*]
 
 ##### `session_handler`
 
@@ -16372,15 +16424,7 @@ objects, timestamps, and cache invalidation are registered.
 async session_handler(session, request, response)
 ```
 
-Handles the session after a request is processed.
-
-Applies the commit strategy and ensures the session is closed. Commit failures on
-successful responses are logged at ERROR, rolled back, and re-raised so callers do
-not receive a false success response.
-
-- **Parameters**: - **session** (`sqlalchemy.ext.asyncio.AsyncSession`) – The database session.
-- **request** (`sanic.Request`) – The incoming HTTP request.
-- **response** (`sanic.response.BaseHTTPResponse`) – The outgoing HTTP response.
+Finalize and close the request session according to [`commit_mode`](https://advanced-alchemy.litestar.dev/latest/reference/extensions/sanic/index.html#advanced_alchemy.extensions.sanic.SQLAlchemyAsyncConfig.commit_mode).
 
 ##### `get_engine_from_request`
 
@@ -16390,9 +16434,7 @@ get_engine_from_request(request)
 
 Retrieve the engine from the request context.
 
-- **Parameters**: **request** (`sanic.Request`) – The incoming request.
-- **Returns**: The SQLAlchemy engine.
-- **Return type**: AsyncEngine
+- **Return type**: *AsyncEngine*
 
 ##### `get_sessionmaker_from_request`
 
@@ -16402,9 +16444,7 @@ get_sessionmaker_from_request(request)
 
 Retrieve the session maker from the request context.
 
-- **Parameters**: **request** (`sanic.Request`) – The incoming request.
-- **Returns**: The session maker.
-- **Return type**: [*SessionMakerT*](https://advanced-alchemy.litestar.dev/latest/reference/config/common.html#advanced_alchemy.config.common.SessionMakerT)
+- **Return type**: *async_sessionmaker*[*AsyncSession*]
 
 ##### `get_session_from_request`
 
@@ -16412,11 +16452,9 @@ Retrieve the session maker from the request context.
 get_session_from_request(request)
 ```
 
-Retrieve the session from the request context.
+Retrieve or create the session for the current request.
 
-- **Parameters**: **request** (`sanic.Request`) – The incoming request.
-- **Returns**: The session associated with the request.
-- **Return type**: [*SessionT*](https://advanced-alchemy.litestar.dev/latest/reference/config/common.html#advanced_alchemy.config.common.SessionT)
+- **Return type**: *AsyncSession*
 
 ##### `close_engine`
 
@@ -16439,12 +16477,12 @@ Ensures that all connections are properly closed during application shutdown.
 ### `advanced_alchemy.extensions.sanic.SQLAlchemySyncConfig`
 
 ```python
-class advanced_alchemy.extensions.sanic.SQLAlchemySyncConfig(create_engine_callable=<function _create_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.orm.session.sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, alembic_config=<factory>, routing_config=None, _app=None, commit_mode='manual', engine_key='db_engine', session_key='db_session', session_maker_key='session_maker_class', *, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None)
+class advanced_alchemy.extensions.sanic.SQLAlchemySyncConfig(create_engine_callable=<function _create_engine>, session_config=<factory>, session_maker_class=<class 'sqlalchemy.orm.session.sessionmaker'>, connection_string=None, engine_config=<factory>, session_maker=None, engine_instance=None, create_all=False, metadata=None, bind_key=None, enable_touch_updated_timestamp_listener=True, enable_file_object_listener=True, file_object_raise_on_error=True, cache_config=None, cache_manager=None, alembic_config=<factory>, routing_config=None, _app=None, commit_mode='manual', engine_key='db_engine', session_key='db_session', session_maker_key='session_maker_class', *, pagination_cursor_secret=None, pagination_cursor_ttl=None, pagination_cursor_encrypted=None, encryption_key=None, disable_di=False, manage_lifespan=None)
 ```
 
 Bases: [`SQLAlchemySyncConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/sync.html#advanced_alchemy.config.sync.SQLAlchemySyncConfig)
 
-SQLAlchemy Sync config for Starlette.
+SQLAlchemy Sync config for Sanic.
 
 ##### `commit_mode`
 
@@ -16452,7 +16490,7 @@ SQLAlchemy Sync config for Starlette.
 commit_mode: 'manual' | 'autocommit' | 'autocommit_include_redirect' = 'manual'
 ```
 
-The commit mode to use for database sessions.
+Commit mode for database sessions.
 
 ##### `engine_key`
 
@@ -16460,7 +16498,7 @@ The commit mode to use for database sessions.
 engine_key: str = 'db_engine'
 ```
 
-Key to use for the dependency injection of database engines.
+App context key for the database engine.
 
 ##### `session_key`
 
@@ -16468,7 +16506,7 @@ Key to use for the dependency injection of database engines.
 session_key: str = 'db_session'
 ```
 
-Key to use for the dependency injection of database sessions.
+Request context key for the database session.
 
 ##### `session_maker_key`
 
@@ -16476,7 +16514,7 @@ Key to use for the dependency injection of database sessions.
 session_maker_key: str = 'session_maker_class'
 ```
 
-Key under which to store the SQLAlchemy `sessionmaker` in the application state instance.
+App context key for the session maker.
 
 ##### `engine_config`
 
@@ -16484,9 +16522,23 @@ Key under which to store the SQLAlchemy `sessionmaker` in the application state 
 engine_config: EngineConfig
 ```
 
-Configuration for the SQLAlchemy engine.
+SQLAlchemy engine configuration.
 
-The configuration options are documented in the SQLAlchemy documentation.
+##### `disable_di`
+
+```python
+disable_di: bool = False
+```
+
+Disable Sanic DI, request middleware, and disconnect cleanup.
+
+##### `manage_lifespan`
+
+```python
+manage_lifespan: bool | None = None
+```
+
+Manage engine startup and shutdown hooks. Defaults to `not disable_di`.
 
 ##### `app`
 
@@ -16541,14 +16593,9 @@ Initialize the Sanic application with this configuration.
 create_session_maker()
 ```
 
-Get a session maker. If none exists yet, create one.
+Return or create the sync session maker with configured listeners.
 
-Preserves `engine_instance` caching and then delegates to the
-base-class implementation so configured session listeners are
-registered.
-
-- **Returns**: Session factory used by the plugin.
-- **Return type**: *Callable*[[], Session]
+- **Return type**: *Callable*[[], *Session*]
 
 ##### `session_handler`
 
@@ -16556,15 +16603,7 @@ registered.
 async session_handler(session, request, response)
 ```
 
-Handles the session after a request is processed.
-
-Applies the commit strategy and ensures the session is closed. Commit failures on
-successful responses are logged at ERROR, rolled back, and re-raised so callers do
-not receive a false success response.
-
-- **Parameters**: - **session** (`sqlalchemy.orm.Session`) – The database session.
-- **request** (`sanic.Request`) – The incoming HTTP request.
-- **response** (`sanic.response.BaseHTTPResponse`) – The outgoing HTTP response.
+Finalize and close the request session according to [`commit_mode`](https://advanced-alchemy.litestar.dev/latest/reference/extensions/sanic/index.html#advanced_alchemy.extensions.sanic.SQLAlchemySyncConfig.commit_mode).
 
 ##### `get_engine_from_request`
 
@@ -16574,9 +16613,7 @@ get_engine_from_request(request)
 
 Retrieve the engine from the request context.
 
-- **Parameters**: **request** (`sanic.Request`) – The incoming request.
-- **Returns**: The SQLAlchemy engine.
-- **Return type**: AsyncEngine
+- **Return type**: *Engine*
 
 ##### `get_sessionmaker_from_request`
 
@@ -16586,9 +16623,7 @@ get_sessionmaker_from_request(request)
 
 Retrieve the session maker from the request context.
 
-- **Parameters**: **request** (`sanic.Request`) – The incoming request.
-- **Returns**: The session maker.
-- **Return type**: [*SessionMakerT*](https://advanced-alchemy.litestar.dev/latest/reference/config/common.html#advanced_alchemy.config.common.SessionMakerT)
+- **Return type**: *sessionmaker*[*Session*]
 
 ##### `get_session_from_request`
 
@@ -16596,11 +16631,9 @@ Retrieve the session maker from the request context.
 get_session_from_request(request)
 ```
 
-Retrieve the session from the request context.
+Retrieve or create the session for the current request.
 
-- **Parameters**: **request** (`sanic.Request`) – The incoming request.
-- **Returns**: The session associated with the request.
-- **Return type**: [*SessionT*](https://advanced-alchemy.litestar.dev/latest/reference/config/common.html#advanced_alchemy.config.common.SessionT)
+- **Return type**: *Session*
 
 ##### `close_engine`
 
@@ -16628,14 +16661,7 @@ class advanced_alchemy.extensions.sanic.EngineConfig(connect_args=<class 'advanc
 
 Bases: [`EngineConfig`](https://advanced-alchemy.litestar.dev/latest/reference/config/engine.html#advanced_alchemy.config.engine.EngineConfig)
 
-Configuration for SQLAlchemy’s Engine.
-
-This class extends the base EngineConfig with Sanic-specific JSON serialization options.
-
-For details see: [https://docs.sqlalchemy.org/en/20/core/engines.html](https://docs.sqlalchemy.org/en/20/core/engines.html)
-
-- **Variables**: - **json_deserializer** (*Callable**[**[**str**]**,**Any**]*) – Callable for converting JSON strings to Python objects.
-- **json_serializer** (*Callable**[**[**Any**]**,**str**]*) – Callable for converting Python objects to JSON strings.
+Configuration for SQLAlchemy’s Engine with Sanic JSON serialization defaults.
 
 ##### `json_deserializer`
 
@@ -16643,8 +16669,7 @@ For details see: [https://docs.sqlalchemy.org/en/20/core/engines.html](https://d
 json_deserializer(*, decode_bytes=True)
 ```
 
-For dialects that support the `JSON` datatype, this is a Python callable that will
-convert a JSON string to a Python object. But default, this uses the built-in serializers.
+Callable converting a JSON string to a Python object.
 
 - **Return type**: *Any*
 
@@ -16654,8 +16679,7 @@ convert a JSON string to a Python object. But default, this uses the built-in se
 json_serializer()
 ```
 
-For dialects that support the JSON datatype, this is a Python callable that will render a given object as JSON.
-By default, By default, the built-in serializer is used.
+Callable rendering a Python object as a JSON string.
 
 - **Return type**: *str*
 
@@ -19636,11 +19660,11 @@ Source: https://advanced-alchemy.litestar.dev/latest/changelog.html
 > Flush pending changes in their original group before switching writers,
 > or use separate sessions for each group.
 > - On Python 3.10 and later, `close_resets_only`, `pagination_cursor_secret`,
-> `pagination_cursor_ttl`, `pagination_cursor_encrypted`, and `encryption_key`
-> are keyword-only, so existing positional configuration calls keep working.
-> Python 3.9 has no keyword-only dataclass fields. There, pass
-> `sync_session_class`, `alembic_config`, `routing_config`, and framework
-> options by keyword.
+> `pagination_cursor_ttl`, `pagination_cursor_encrypted`, `encryption_key`,
+> `disable_di`, and `manage_lifespan` are keyword-only, so existing
+> positional configuration calls keep working. Python 3.9 has no
+> keyword-only dataclass fields. There, pass `sync_session_class`,
+> `alembic_config`, `routing_config`, and framework options by keyword.
 > - On CockroachDB, use `OnConflictUpsert.create_upsert()` or
 > `create_upsert_many()` for `ON CONFLICT`. The `MERGE` builders
 > now raise `NotImplementedError` for this dialect.
@@ -19700,9 +19724,12 @@ and `SQLAlchemySyncSessionBackend.delete_all` with the base `store`
 parameter, narrows base64 decode handling with debug logging in
 `SQLAlchemyStore._decode_base64_value`, fixes OpenAPI titles on
 `sortOrder` and `searchIgnoreCase` filter parameters, raises the
-`litestar` extra to `litestar>=2.25.0` and `anyio>=3`, documents
-generic external DI container usage, and adds bare no-Click and
-`litestar@main` CI checks.
+`litestar` extra to `litestar>=2.25.0` and `anyio>=3`, adds
+`disable_di` and `manage_lifespan` options across the Litestar,
+FastAPI, Starlette, Sanic, and Flask configs so external DI containers
+can opt out of built-in session hooks and engine lifespan without
+duplicate pools, documents container-agnostic external DI usage, and
+adds bare no-Click and `litestar@main` CI checks.
 
 References: [https://github.com/litestar-org/advanced-alchemy/issues/855](https://github.com/litestar-org/advanced-alchemy/issues/855), [https://github.com/litestar-org/advanced-alchemy/pull/1016](https://github.com/litestar-org/advanced-alchemy/pull/1016)
 - **add AlembicCommands.use_connection() sync and async context manager**: Adds [`use_connection()`](https://advanced-alchemy.litestar.dev/latest/reference/alembic/commands.html#advanced_alchemy.alembic.commands.AlembicCommands.use_connection),

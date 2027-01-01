@@ -656,11 +656,11 @@ Starlette, Litestar and Sanic now propagate failed automatic commits.</p></li>
 Flush pending changes in their original group before switching writers,
 or use separate sessions for each group.</p></li>
 <li><p>On Python 3.10 and later, <code class="docutils literal notranslate"><span class="pre">close_resets_only</span></code>, <code class="docutils literal notranslate"><span class="pre">pagination_cursor_secret</span></code>,
-<code class="docutils literal notranslate"><span class="pre">pagination_cursor_ttl</span></code>, <code class="docutils literal notranslate"><span class="pre">pagination_cursor_encrypted</span></code>, and <code class="docutils literal notranslate"><span class="pre">encryption_key</span></code>
-are keyword-only, so existing positional configuration calls keep working.
-Python 3.9 has no keyword-only dataclass fields. There, pass
-<code class="docutils literal notranslate"><span class="pre">sync_session_class</span></code>, <code class="docutils literal notranslate"><span class="pre">alembic_config</span></code>, <code class="docutils literal notranslate"><span class="pre">routing_config</span></code>, and framework
-options by keyword.</p></li>
+<code class="docutils literal notranslate"><span class="pre">pagination_cursor_ttl</span></code>, <code class="docutils literal notranslate"><span class="pre">pagination_cursor_encrypted</span></code>, <code class="docutils literal notranslate"><span class="pre">encryption_key</span></code>,
+<code class="docutils literal notranslate"><span class="pre">disable_di</span></code>, and <code class="docutils literal notranslate"><span class="pre">manage_lifespan</span></code> are keyword-only, so existing
+positional configuration calls keep working. Python 3.9 has no
+keyword-only dataclass fields. There, pass <code class="docutils literal notranslate"><span class="pre">sync_session_class</span></code>,
+<code class="docutils literal notranslate"><span class="pre">alembic_config</span></code>, <code class="docutils literal notranslate"><span class="pre">routing_config</span></code>, and framework options by keyword.</p></li>
 <li><p>On CockroachDB, use <code class="docutils literal notranslate"><span class="pre">OnConflictUpsert.create_upsert()</span></code> or
 <code class="docutils literal notranslate"><span class="pre">create_upsert_many()</span></code> for <code class="docutils literal notranslate"><span class="pre">ON</span> <span class="pre">CONFLICT</span></code>. The <code class="docutils literal notranslate"><span class="pre">MERGE</span></code> builders
 now raise <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> for this dialect.</p></li>
@@ -723,9 +723,12 @@ and <code class="docutils literal notranslate"><span class="pre">SQLAlchemySyncS
 parameter, narrows base64 decode handling with debug logging in
 <code class="docutils literal notranslate"><span class="pre">SQLAlchemyStore._decode_base64_value</span></code>, fixes OpenAPI titles on
 <code class="docutils literal notranslate"><span class="pre">sortOrder</span></code> and <code class="docutils literal notranslate"><span class="pre">searchIgnoreCase</span></code> filter parameters, raises the
-<code class="docutils literal notranslate"><span class="pre">litestar</span></code> extra to <code class="docutils literal notranslate"><span class="pre">litestar&gt;=2.25.0</span></code> and <code class="docutils literal notranslate"><span class="pre">anyio&gt;=3</span></code>, documents
-generic external DI container usage, and adds bare no-Click and
-<code class="docutils literal notranslate"><span class="pre">litestar&#64;main</span></code> CI checks.</p>
+<code class="docutils literal notranslate"><span class="pre">litestar</span></code> extra to <code class="docutils literal notranslate"><span class="pre">litestar&gt;=2.25.0</span></code> and <code class="docutils literal notranslate"><span class="pre">anyio&gt;=3</span></code>, adds
+<code class="docutils literal notranslate"><span class="pre">disable_di</span></code> and <code class="docutils literal notranslate"><span class="pre">manage_lifespan</span></code> options across the Litestar,
+FastAPI, Starlette, Sanic, and Flask configs so external DI containers
+can opt out of built-in session hooks and engine lifespan without
+duplicate pools, documents container-agnostic external DI usage, and
+adds bare no-Click and <code class="docutils literal notranslate"><span class="pre">litestar&#64;main</span></code> CI checks.</p>
 <p>References: <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/issues/855">https://github.com/litestar-org/advanced-alchemy/issues/855</a></span>, <span><a class="reference external" href="https://github.com/litestar-org/advanced-alchemy/pull/1016">https://github.com/litestar-org/advanced-alchemy/pull/1016</a></span></p>
 </div>
 </dd>
